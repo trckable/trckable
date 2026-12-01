@@ -36,11 +36,11 @@ function shapeOf(r: Report, against?: string): Shape | null {
 }
 
 /** The overview's four cards: people, a goal (or views), money (or uptime), and who left after one page. */
-export function mapOverview(r: Report, o: { money?: (minor: number) => string; uptime: Uptime | null; now: ISODate; basis?: Basis; against?: string; once?: boolean }): Overview {
+export function mapOverview(r: Report, o: { money?: (minor: number) => string; uptime: Uptime | null; now: ISODate; basis?: Basis; against?: string; once?: boolean; off?: boolean }): Overview {
   const cur = r.current
   const prev = r.previous
   const base = !!prev && baseEnough(prev.kpis.visitors)
-  const pe = (s: Stat): Kc['note'] => noteOf(s, copy.vs[o.basis ?? 'usual'], o.basis && o.basis !== 'usual' ? copy.asBefore : copy.asUsual, '', prev ? copy.tooLittleBefore : '')
+  const pe = (s: Stat): Kc['note'] => o.off ? { c: '', t: '' } : noteOf(s, copy.vs[o.basis ?? 'usual'], o.basis && o.basis !== 'usual' ? copy.asBefore : copy.asUsual, '', prev ? copy.tooLittleBefore : '')
   const people = statOf(cur.kpis.visitors, prev?.kpis.visitors, base)
   const goal = (cur.goals ?? []).find((g) => g.visitors > 0)
   const gs = goal ? statOf(goal.visitors, prev?.goals?.find((g) => g.value === goal.value)?.visitors, base) : null
@@ -61,7 +61,7 @@ export function mapOverview(r: Report, o: { money?: (minor: number) => string; u
     icon: 'leave',
     label: copy.kc.leave,
     val: tooFew(cur.kpis.sessions) ? '–' : fmtPct(cur.kpis.bounce_rate),
-    note: { c: worse ? 'dn' : '', t: worse ? copy.higher : copy.asUsual },
+    note: o.off ? { c: '', t: '' } : { c: worse ? 'dn' : '', t: worse ? copy.higher : copy.asUsual },
     vals: series.flatMap((p) => (p.bounce_rate === undefined ? [] : [p.bounce_rate])),
     lo: 0,
     hi: 0.8,
