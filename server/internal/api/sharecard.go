@@ -85,7 +85,8 @@ type cardNumbers struct {
 	HasMilestone bool              `json:"has_milestone"`
 	HasBestDay   bool              `json:"has_bestday"`
 	HasBrand     bool              `json:"has_brand"`
-	BrandWhy     string            `json:"brand_why,omitempty"`  // why the brand picture cannot be made yet: search, error, young, few
+	BrandWhy     string            `json:"brand_why,omitempty"`  // why the brand picture cannot be made yet: search, error, none, young, few
+	BrandName    string            `json:"brand_name,omitempty"` // with none, the name searched for, so the person can see it is not theirs
 	BrandHave    int               `json:"brand_have,omitempty"` // with young the weeks of data, with few the searches in 28 days
 	brand        *brandLine        // the brand searches picture's words, when the site can make it
 	bestDay      *cards.Spec       // the best day's words, when the period has one

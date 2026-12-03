@@ -229,8 +229,14 @@ function addBrandWaiting(tabs: Tab[], words: CardWords | null): Tab[] {
   const why = words?.brand_why
   if (!why || words?.has_brand) return tabs
   const have = words.brand_have ?? 0
-  const reason = (w: BrandWhy, n: number) => (w === 'young' || w === 'few' ? copy.brandWhy[w](n) : copy.brandWhy[w])
-  const tile: Tile = { key: 'brand', card: 'brand', name: copy.cards.brand, why: reason(why, have) }
+  const said: Record<BrandWhy, string> = {
+    search: copy.brandWhy.search,
+    error: copy.brandWhy.error,
+    none: copy.brandWhy.none(words.brand_name ?? ''),
+    young: copy.brandWhy.young(have),
+    few: copy.brandWhy.few(have),
+  }
+  const tile: Tile = { key: 'brand', card: 'brand', name: copy.cards.brand, why: said[why] }
   const group = cardOf('brand').group
   return tabs.some((t) => t.group === group)
     ? tabs.map((t) => (t.group === group ? { ...t, tiles: [...t.tiles, tile] } : t))
