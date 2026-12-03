@@ -10,6 +10,34 @@ under Unreleased, into the release section.
 
 ## Unreleased
 
+## 0.10.0 (3 Dec 2026)
+
+- Every visit says how it opened your site: Desktop, iOS browser, iOS app, Android browser, Android app, or a social app. Overview shows how many used your app, Explore's Devices gets a "How they open it" bar you can filter by, and apps that hide what they are (Expo, Ionic Portals, Tauri, Electron, or any web view) are found, or told with `app`, `inApp()` or `?app=1`. `data-app` now also counts a desktop visit, shown as "Desktop app".
+- Live: a new visitor row glows for its own two seconds; on a busy site, later visits no longer keep earlier rows glowing.
+- Share cards: a new Brand searches picture shows how many people search Google for your site's name, from Search Console.
+- The Briefing is four cards (Today, What moved, Where they came from, What they looked at), with Google shown, clicked and arrived in one path; Notes and the daily email moved into the ⋯ menu.
+- Live Analytics, Devices: visits through your own app get their own row ("iPhone app", "Android phone app", "Mac app"), apart from the same device in a browser. Sites without an app see only the devices, as before.
+- Live's Analytics card names the devices: iPhone, iPad, Mac, Android phone, Android tablet, Windows PC, Linux and Other, each with its logo.
+- Every dialog keeps one fixed size, whatever step or tab it is on: the title bar and the buttons stay in place and only the middle scrolls, rows are compact, and each dialog has icons beside its words (on a phone it is a full-height sheet).
+- Explore: the page header is one row, the subtitle sits beside the title and the update time sits under the date.
+- Explore: the menu's Goals & sales row no longer shows a Connect mark under its arrow; on phones the date button no longer adds the update time.
+- Explore's menu has seven sections (Overview, Pages, Sources, Audience, Goals & sales, Site health, AI & web) and none shows what another does: Sources is one table with Seen, Clicked, People and Signed up, and a tap on Google opens what it shows and clicks beside it (the old Search address leads there); Site health holds speed and uptime; AI & web has one table of robots; the Overview's top lists are gone, they live in Pages and Sources.
+- Goals & sales is four pages (Goals, Funnels, Sales, Coming back), and each goal has its own page with each time it happened; the bell tells a day's goals as one card that says which stand out, and you can choose to hear of a goal only when it stands out.
+- The goals card in the bell keeps one size whichever goal you open, with an icon for each kind of goal and a flag, a source and a device mark on each time; goal names and times fit on a phone; share cards for 7 days, 30 days and 12 months print their dates again.
+- Live tells each number once: people on the site now sits in the top card only, today's people and how it compares to a usual day sit under it, and a site that is down shows one box.
+- Live's right-now list lines up: the source logo sits the same distance from its name in every row, every column keeps one place, and an in-app visit shows a small badge on the device icon instead of a text chip that repeated the source.
+- Live: today's people are the third figure beside the two big numbers, with how it stands against a usual weekday under it.
+- The weekly email and text, scheduled reports, share cards and widgets now write their numbers, money and changes through one set of words, so the same week reads the same everywhere: a count is grouped the way its language does, an amount is rounded to the nearest whole unit, and a change is up, down, about the same or new by one rule.
+- Everyone who arrives on your site is now called people, in the dashboard, emails, share pictures, milestones and widgets, in all five languages; on a site without cookies a count over more than one day says it is counted once per day.
+- In Explore, Sources and Goals & sales keep their entries open in the section list; the chevron still folds one away.
+- Share cards tell the same numbers as the dashboard: the last 7 and 30 days end today, the last 24 hours count the hour still running (a site with visitors never reads 0), and All time begins at the site's first recorded data, imported history included, instead of the day the site was added.
+
+The comparison on a card ("+12% vs previous 7 days") is told the dashboard's way: a period still running is set against the same stretch of the one before, not all of it. The Share dialog's period hint now says the period runs up to now. On the demo data, Engaged reads 0 because every seeded visit is a single page.
+- Sharing a card writes the post for you from what you picked: the number, the period's dates, the change against the period before and the top lines, shaped for the network (a line or two for X, Threads and Bluesky; a short post with a closing line for LinkedIn and Facebook). Your own edits stay, and Reset text brings the written one back.
+- The share studio shares any period: 7 days, 30 days, 12 months, all time or a custom range of days. The card says its period in words, a link keeps the period it was made with (a link made for 12 months now draws a 12-month card, not a 30-day one), and Post and Copy link work for all time.
+- Share is a studio on one screen that never scrolls: pick where the card goes (LinkedIn, X, Instagram, Threads, Facebook, Bluesky, a file or a link), pick a card (people, what changed, best day, each milestone, sources, Seen in Google, top page, leaderboard), style it (six backgrounds, six colours, kept for the site) and post it with the post written, download it or copy a link; each place gets the card at its own size.
+- Live's Speed card says what is true while it collects: how many readings it has, why a busy site with mostly iPhone visitors fills slowly (iPhones do not report load speed), and, once enough browsers report it, the time the first content appears, labelled as such. The script also reports the first contentful paint with the other Web Vitals (30 bytes more).
+
 ## 0.9.0 (20 Nov 2026)
 
 - Each site has an Allowed domains setting under General: add a staging site or an old domain so its visits count, with the hostnames refused this week offered as one-tap suggestions, and the bell notice about refused visits opens it directly.
