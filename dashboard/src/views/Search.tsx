@@ -2,7 +2,7 @@
 // showed the site, read with a service account: no Google app to register,
 // no redirect to your own address, so it works on localhost and behind a
 // firewall. The key is sealed on the server and never comes back here.
-import { Check, CircleCheck, ExternalLink, FileCheck2, FileUp, LockKeyhole, Search as SearchIcon, TriangleAlert } from 'lucide-react'
+import { Check, ExternalLink, FileCheck2, FileUp, LockKeyhole, Search as SearchIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { fail, type SearchConnection, type SearchProperty, type Site, more } from '../lib/apiMore'
 import { FieldError } from '../kit/FieldError'
@@ -15,33 +15,12 @@ import { useConfirm } from '../components/Confirm'
 import { toast, settle } from '../components/Toast'
 import './Search.css'
 import { Loading } from '../components/loading/Loading'
+import { BrandRow } from './BrandRow'
+import { statusOf } from './searchStatus'
 
 const CLOUD_ACCOUNTS = 'https://console.cloud.google.com/iam-admin/serviceaccounts'
 const CLOUD_API = 'https://console.cloud.google.com/apis/library/searchconsole.googleapis.com'
 const CONSOLE = 'https://search.google.com/search-console/users'
-
-function when(unix?: number) {
-  if (!unix) return 'never'
-  const m = Math.round((Date.now() / 1000 - unix) / 60)
-  if (m < 2) return 'just now'
-  if (m < 90) return `${m} minutes ago`
-  const h = Math.round(m / 60)
-  return h < 36 ? `${h} hours ago` : `${Math.round(h / 24)} days ago`
-}
-
-/** The top line: Google's last error, the property being read, or one still to pick. */
-function statusOf(conn: SearchConnection) {
-  if (conn.last_error)
-    return { tone: ' bad', icon: <TriangleAlert size={20} strokeWidth={1.75} />, title: 'Google said no the last time', text: conn.last_error }
-  if (conn.property)
-    return {
-      tone: '',
-      icon: <CircleCheck size={20} strokeWidth={1.75} />,
-      title: `Reading ${conn.property.replace(/^sc-domain:/, '')}`,
-      text: `Last answer from Google ${when(conn.last_ok_at)}. Read when you open the Search tab, at most once an hour; nothing is kept.`,
-    }
-  return { tone: ' warn', icon: <SearchIcon size={20} strokeWidth={1.75} />, title: 'Connected — pick the property to read', text: 'Choose which Search Console property belongs to this site.' }
-}
 
 export function SearchSettings({ site }: { site: Site }) {
   const [conn, setConn] = useState<SearchConnection | null | undefined>(undefined)
@@ -122,6 +101,7 @@ export function SearchSettings({ site }: { site: Site }) {
                 />
               )}
             </Row>
+            <BrandRow site={site} conn={conn} connected={connected} />
             <Row label="Service account" hint="The address Google knows trckable by. It needs to be a user of the property.">
               <Copyable value={conn.client_email} />
             </Row>

@@ -33,7 +33,9 @@ type cardLang struct {
 	changedPeople, homePage, theHomePage, direct, changedTitle                                           string
 	// The other pictures.
 	searchTitle, searchBadge, searchClicks, searchImpressions, aiTitle, aiVisits, aiMentions, aiRequests, aiPerVisitor, aiTop, aiRequestsOf, goalsTitle, salesTitle, salesRevenue, salesOrders string
-	noChanged, noSearch, noAI, noGoals, noSales, noMilestone, bestDay, noBestDay                                                                                                               string
+	// The brand searches picture: its title, what the multiplier says and its figures, the count's label and what its change is against, the foot, the legend of the bars and the line when there is too little.
+	brandTitle, brandMore, brandPerDays, brandCount, brandVs, brandLatest, brandLegend, brandNow, brandOld, noBrand string
+	noChanged, noSearch, noAI, noGoals, noSales, noMilestone, bestDay, noBestDay                                    string
 	// Periods: the pill, how a post says it, what a change is against.
 	last24, post24, postDays, postAll, postRange, since string
 	post12                                              string // how a post says "in the last 12 months"

@@ -203,3 +203,7 @@
     justify-self: start;
   }
 }
+.input.gsc-brand {
+  width: 220px;
+  max-width: 100%;
+}

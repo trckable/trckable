@@ -11,9 +11,9 @@ export const FORMATS = formats as { id: Shape; w: number; h: number }[]
 export const formatOf = (shape: Shape) => FORMATS.find((f) => f.id === shape) ?? FORMATS[0]
 
 /** The cards the studio shows: each is a card template of the server. */
-export type CardId = 'overview' | 'changed' | 'bestday' | 'milestone' | 'sources' | 'search' | 'toppage' | 'leaderboard'
+export type CardId = 'overview' | 'changed' | 'bestday' | 'milestone' | 'sources' | 'search' | 'brand' | 'toppage' | 'leaderboard'
 /** What a card needs of the site; without it the card is not offered. */
-export type Need = 'data' | 'changed' | 'bestday' | 'sources' | 'search'
+export type Need = 'data' | 'changed' | 'bestday' | 'sources' | 'search' | 'brand'
 export type Group = 'people' | 'milestones' | 'sources' | 'pages'
 export type Period = '7d' | '30d' | '12mo' | 'all' | 'custom'
 export const PERIODS: Period[] = ['7d', '30d', '12mo', 'all', 'custom']
@@ -28,6 +28,7 @@ export const CARDS: Card[] = [
   { id: 'milestone', group: 'milestones', need: null, sections: [] },
   { id: 'sources', group: 'sources', need: 'sources', sections: ['sources'] },
   { id: 'search', group: 'sources', need: 'search', sections: ['sources'] },
+  { id: 'brand', group: 'sources', need: 'brand', sections: ['sources'] },
   { id: 'toppage', group: 'pages', need: 'data', sections: ['pages'] },
   { id: 'leaderboard', group: 'pages', need: 'data', sections: ['pages'] },
 ]
@@ -53,8 +54,8 @@ export function linkPeriod(l: Pick<Look, 'card' | 'period' | 'from' | 'to'>, fir
 }
 
 export const cardOf = (id: CardId) => CARDS.find((c) => c.id === id) ?? CARDS[0]
-/** A milestone has no span of time; every other card is drawn for a period. */
-export const hasPeriod = (id: CardId) => id !== 'milestone'
+/** A milestone and the brand searches have no span of time of the person's choosing; every other card is drawn for a period. */
+export const hasPeriod = (id: CardId) => id !== 'milestone' && id !== 'brand'
 /** Only the people card has a chart to switch off. */
 export const hasChart = (id: CardId) => id === 'overview'
 
@@ -84,10 +85,10 @@ export type Fact = { name: string; value: string }
 export type Facts = { template: string; domain: string; big: string; label: string; /** The period's dates, or the day of a best day or milestone. */ foot: string; change?: string; dir?: number; vs?: string; rows?: Fact[]; stats?: Fact[]; /** Nothing behind the card: the post is the server's own line. */ empty?: boolean }
 
 /** The numbers in words, and the post's text; the has_ flags say which cards the site can make. */
-export type CardWords = { /** The site's first day with data, the earliest a period can start. */ first_day?: string; has_data: boolean; has_sources: boolean; has_changed: boolean; has_search: boolean; has_bestday: boolean; has_milestone: boolean; post: string; facts?: Facts }
+export type CardWords = { /** The site's first day with data, the earliest a period can start. */ first_day?: string; has_data: boolean; has_sources: boolean; has_changed: boolean; has_search: boolean; has_bestday: boolean; has_brand?: boolean; has_milestone: boolean; post: string; facts?: Facts }
 
 /** What the site has to show, by what a card needs. */
-export const hasOf = (w: CardWords | null): Record<Need, boolean> => ({ data: w?.has_data ?? true, sources: w?.has_sources ?? true, changed: w?.has_changed ?? true, search: w?.has_search ?? true, bestday: w?.has_bestday ?? true })
+export const hasOf = (w: CardWords | null): Record<Need, boolean> => ({ data: w?.has_data ?? true, sources: w?.has_sources ?? true, changed: w?.has_changed ?? true, search: w?.has_search ?? true, bestday: w?.has_bestday ?? true, brand: w?.has_brand ?? false })
 
 /** The choices that make the picture, as the card endpoint and a shared link's address read them. */
 export function pictureParams(l: Look): URLSearchParams {

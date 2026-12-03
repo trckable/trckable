@@ -19,7 +19,7 @@ import (
 // dialog shows it and downloads it, so preview and file are one picture.
 //
 //	GET /api/v1/sites/{site}/card
-//	t        overview | numbers | grid | leaderboard (the top pages) | sources | places | browsers | devices (top five with bars) | toppage | topsource | topplace (one hero) | changed | search | ai | goals | sales (a title, number cards and lines) | milestone (the biggest of the period) | bestday (the day with the most people) (default overview). numbers is the overview without its chart, grid is four numbers, two by two
+//	t        overview | numbers | grid | leaderboard (the top pages) | sources | places | browsers | devices (top five with bars) | toppage | topsource | topplace (one hero) | changed | search | ai | goals | sales (a title, number cards and lines) | milestone (the biggest of the period) | bestday (the day with the most people) | brand (how many people search Google for the site's name, from Search Console) (default overview). numbers is the overview without its chart, grid is four numbers, two by two
 //	period   24h | 7d | 30d | all | custom (default 7d); custom takes from and to (YYYY-MM-DD). A period ends today (or this hour), as the dashboard's does; all time begins at the site's first data
 //	compare  1: the change against the period just before, in a pill (off by default; not for all time)
 //	metric   visitors | pageviews | engaged | revenue (default visitors)
@@ -84,6 +84,8 @@ type cardNumbers struct {
 	HasGoals     bool              `json:"has_goals"`
 	HasMilestone bool              `json:"has_milestone"`
 	HasBestDay   bool              `json:"has_bestday"`
+	HasBrand     bool              `json:"has_brand"`
+	brand        *brandLine        // the brand searches picture's words, when the site can make it
 	bestDay      *cards.Spec       // the best day's words, when the period has one
 	digests      map[string]digest // the digest pictures, by t
 	milestone    *milestoneLine

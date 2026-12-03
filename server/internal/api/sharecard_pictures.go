@@ -19,6 +19,7 @@ import (
 //	sales      revenue and orders (only where the report shows money)
 //	milestone  the biggest milestone reached in the period, as its own card says it, or the one asked for with ms (kind~step)
 //	bestday    the day of the period with the most people, and how many
+//	brand      how many people searched Google for the site's own name in 28 days, against before (sharecard_brand.go)
 //
 // Each is asked for only by its own t (the dialog's json asks for all, to know which the site can make).
 
@@ -81,6 +82,9 @@ func (a *API) pictures(c cardReading, n *cardNumbers, hours bool, kind string) {
 	}
 	if want("milestone") {
 		a.milestonePicture(c, n)
+	}
+	if want("brand") {
+		a.brandPicture(c, n)
 	}
 	if want("bestday") {
 		n.bestDayPicture(c, hours)

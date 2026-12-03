@@ -71,7 +71,7 @@ func (n *cardNumbers) vouchMoney(spec *cards.Spec, t string) {
 	case "grid":
 		shows = n.moneyGrid
 	}
-	if _, ok := n.digests[t]; ok {
+	if _, ok := n.digests[t]; ok || t == "brand" { // the brand picture has its badge from brandOf
 		return
 	}
 	switch {
@@ -86,7 +86,7 @@ func (n *cardNumbers) vouchMoney(spec *cards.Spec, t string) {
 // Console has no numbers to vouch for there.
 func (n *cardNumbers) empty(spec *cards.Spec, t string) bool {
 	l := n.l()
-	return (spec.Big == l.noVisits && len(spec.Rows) == 0) || spec.Big == l.noMilestone || spec.Big == l.noBestDay || (t == "grid" && !n.HasData)
+	return (spec.Big == l.noVisits && len(spec.Rows) == 0) || spec.Big == l.noMilestone || spec.Big == l.noBestDay || spec.Big == l.noBrand || (t == "grid" && !n.HasData)
 }
 
 // pictureOf sets what the picture says on the spec: a list or hero from its items, and for every picture
@@ -117,6 +117,10 @@ func (n *cardNumbers) pictureOf(spec *cards.Spec, t string) {
 	}
 	if t == "bestday" {
 		n.bestDayOf(spec)
+		return
+	}
+	if t == "brand" {
+		n.brandOf(spec)
 		return
 	}
 	if (t == "overview" || t == "numbers" || t == "grid") && !n.HasData && n.Metric != "revenue" {

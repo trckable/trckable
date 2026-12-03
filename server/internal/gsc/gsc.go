@@ -269,6 +269,7 @@ type Query struct {
 	Page      string    // optional: only this path
 	Device    string    // optional: DESKTOP, MOBILE or TABLET
 	Country   string    // optional: ISO 3166-1 alpha-3, lowercase
+	Contains  string    // optional: only searches that contain this text (Google's own match, not case sensitive)
 	Limit     int
 }
 
@@ -300,6 +301,9 @@ func (c *Client) Search(ctx context.Context, property string, q Query) ([]Row, e
 	}
 	if q.Country != "" {
 		filters = append(filters, map[string]string{"dimension": "country", "operator": "equals", "expression": q.Country})
+	}
+	if q.Contains != "" {
+		filters = append(filters, map[string]string{"dimension": "query", "operator": "contains", "expression": strings.ToLower(q.Contains)})
 	}
 	if len(filters) > 0 {
 		body["dimensionFilterGroups"] = []any{map[string]any{"filters": filters}}

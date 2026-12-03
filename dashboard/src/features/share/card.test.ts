@@ -5,7 +5,7 @@ import { PLACES, sizeAt } from './places'
 
 const look: Look = { card: 'toppage', shape: 'post', period: '30d', ...DEFAULT_STYLE, style: 'paper', accent: '#4f8cff' }
 const q = (l: Look, f?: 'png' | 'json' | 'thumb') => Object.fromEntries(new URL(cardUrl('s 1', l, f), 'http://x').searchParams)
-const words = (o: Partial<CardWords> = {}): CardWords => ({ has_data: true, has_sources: true, has_changed: true, has_search: true, has_bestday: true, has_milestone: true, post: '', ...o })
+const words = (o: Partial<CardWords> = {}): CardWords => ({ has_data: true, has_sources: true, has_changed: true, has_search: true, has_bestday: true, has_brand: true, has_milestone: true, post: '', ...o })
 
 describe('cardUrl', () => {
   it('asks in the page\'s language, and says nothing for English', async () => {
@@ -89,11 +89,17 @@ describe('which cards are offered', () => {
     expect(ids(hasOf(words({ has_search: false })), 3)).not.toContain('search')
     expect(ids(hasOf(words({ has_search: false })), 3)).toContain('sources')
   })
+  it('offers Brand searches only when the server says the site can make it', () => {
+    expect(ids(hasOf(words()), 3)).toContain('brand')
+    expect(ids(hasOf(words({ has_brand: false })), 3)).not.toContain('brand')
+    expect(ids(hasOf(null), 3)).not.toContain('brand')
+    expect(ids(hasOf(words({ has_brand: false })), 3)).toContain('search')
+  })
   it('offers no Milestones group without a milestone', () => {
     expect(offered(hasOf(words()), 0).map((g) => g.group)).not.toContain('milestones')
   })
   it('leaves out a group with nothing in it, and a card the period cannot fill', () => {
-    expect(offered(hasOf(words({ has_sources: false, has_search: false })), 1).map((g) => g.group)).toEqual(['people', 'milestones', 'pages'])
+    expect(offered(hasOf(words({ has_sources: false, has_search: false, has_brand: false })), 1).map((g) => g.group)).toEqual(['people', 'milestones', 'pages'])
     expect(ids(hasOf(words({ has_changed: false, has_bestday: false })), 1)).not.toEqual(expect.arrayContaining(['changed', 'bestday']))
   })
 })

@@ -36,6 +36,7 @@ const sharePreviewQuery = "t=overview&period=7d&shape=link&theme=dark&stats=enga
 // changed names referrers, pages, countries and devices, so it needs every section.
 var linkCards = map[string][]string{
 	"overview": nil, "numbers": nil, "grid": nil, "bestday": nil, "milestone": nil,
+	"brand":       {"sources"},
 	"changed":     sqlite.ShareSections,
 	"leaderboard": {"pages"}, "toppage": {"pages"}, "sources": {"sources"}, "topsource": {"sources"}, "search": {"sources"},
 }

@@ -232,6 +232,16 @@ func spokenSpecs(l *cardLang, format, theme string) []cards.Spec {
 		add(cards.Spec{Template: "spotlight", Label: l.heroLabel[t], Big: l.noVisits, Foot: foot})
 	}
 	add(cards.Spec{Template: "spotlight", Big: l.noMilestone, Foot: foot})
+	weeks := []float64{3, 5, 4, 6, 2, 7, 5, 4, 9, 12, 8, 14, 10, 18, 25, 22, 30, 41, 38, 52, 64, 70, 88, 91, 99, 120}
+	brandSpec := func(big, mult string) cards.Spec {
+		return cards.Spec{Template: "brand", Title: l.brandTitle, Big: big, Label: l.brandCount, Detail: l.shortDay(time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC), false) + " – " + l.shortDay(time.Date(2026, 11, 28, 0, 0, 0, 0, time.UTC), false),
+			Change: "+250% " + l.brandVs, Dir: 1, Mult: mult, MultLabel: l.brandMore, MultDetail: fmt.Sprintf(l.brandPerDays, l.number(64), l.number(4396)), Series: weeks, Base: 4, Foot: fmt.Sprintf(l.brandLatest, l.number(1261)),
+			Legend: l.brandLegend, LegendNow: l.brandNow, LegendOld: l.brandOld, Badge: l.searchBadge, Source: cards.SourceSearch}
+	}
+	add(brandSpec(l.number(4396), l.brandTimes(68.2)))
+	add(brandSpec(l.number(12345678), l.brandTimes(1234.5)))
+	add(brandSpec(l.number(4396), ""))
+	add(cards.Spec{Template: "brand", Big: l.noBrand, Foot: foot})
 	digests := []struct {
 		title string
 		empty string

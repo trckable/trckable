@@ -387,7 +387,7 @@ export const more = {
   updateAnnotation: (site: string, id: string, day: string, text: string) => call<Annotation>('PATCH', `/sites/${site}/annotations/${id}`, { day, text }),
   deleteAnnotation: (site: string, id: string) => act('DELETE', `/sites/${site}/annotations/${id}`),
   searchConsole: (site: string) => call<{ connected: boolean; connection?: SearchConnection }>('GET', `/sites/${site}/search-console`),
-  setSearchConsole: (site: string, body: { key?: string; property?: string }) =>
+  setSearchConsole: (site: string, body: { key?: string; property?: string; brand?: string }) =>
     call<{ connected: boolean; connection: SearchConnection; properties?: SearchProperty[] }>('PUT', `/sites/${site}/search-console`, body),
   deleteSearchConsole: (site: string) => act('DELETE', `/sites/${site}/search-console`),
   searchProperties: (site: string) => call<{ properties: SearchProperty[] }>('GET', `/sites/${site}/search-console/properties`),
