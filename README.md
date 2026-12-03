@@ -103,7 +103,7 @@ Nothing is paid, limited or held back. The complete list: [features](https://doc
   <img src=".github/images/gallery/full.png" width="880" alt="Explore, Overview: the key numbers, the shape of the period against the one before, and the top pages and top sources beside each other">
 </p>
 <p align="center">
-  <img src=".github/images/gallery/money-trail.png" width="410" alt="Explore, Sources: each channel with its people, change, conversion and revenue">
+  <img src=".github/images/gallery/money-trail.png" width="410" alt="Explore, Goals &amp; sales: revenue, orders and customers, and the countries buyers came from">
   <img src=".github/images/gallery/script-records.png" width="410" alt="Settings, General: What the script records, each module with what it adds to the script in bytes">
 </p>
 <p align="center">
