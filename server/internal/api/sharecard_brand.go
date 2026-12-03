@@ -96,37 +96,37 @@ func (l *cardLang) brandTimes(m float64) string {
 	return l.float(math.Round(m*10)/10, -1) + "×"
 }
 
-// brandLine is the picture's words, ready for the spec.
+// brandLine is the picture's words, ready for the spec: the count's column (big, label, the dates it covers and the
+// change as a pill), the multiplier's (empty when it is not worth saying), the latest week and the weeks themselves.
 type brandLine struct {
-	big, label, detail, change string
-	dir                        int
-	weeks                      []float64
-	base                       float64 // the baseline, per week
+	big, label, dates, change   string
+	dir                         int
+	mult, multLabel, multDetail string
+	latest                      string
+	weeks                       []float64
+	base                        float64 // the baseline, per week
 }
 
-// brandWords says a reading in the language of the picture.
-func brandWords(l *cardLang, r brandReading) brandLine {
+// brandWords says a reading in the language of the picture; last is the last day it counts.
+func brandWords(l *cardLang, r brandReading, last time.Time) brandLine {
 	b := brandLine{weeks: r.weeks, base: r.baseline / 4}
-	var parts []string
+	b.big, b.label = l.number(int64(r.current)), l.brandCount
+	b.dates = l.shortDay(last.AddDate(0, 0, -27), false) + " – " + l.shortDay(last, false)
+	b.latest = fmt.Sprintf(l.brandLatest, l.number(int64(r.weeks[brandWeeks-1])))
 	if m, ok := r.multiplier(); ok {
-		b.big, b.label = l.brandTimes(m), l.brandMore
-		parts = append(parts, fmt.Sprintf(l.brandAtLeast, l.number(int64(r.current))))
-	} else {
-		b.big, b.label = l.number(int64(r.current)), l.brandCount
+		b.mult, b.multLabel = l.brandTimes(m), l.brandMore
+		b.multDetail = fmt.Sprintf(l.brandPerDays, l.number(int64(math.Round(r.baseline))), l.number(int64(r.current)))
 	}
 	if r.previous > 0 {
-		parts = append(parts, fmt.Sprintf(l.brandWas, l.number(int64(r.previous))))
 		d := (r.current - r.previous) / r.previous * 100
 		if math.Round(d) != 0 {
 			b.dir = 1
 			if d < 0 {
 				b.dir = -1
 			}
-			b.change = fmt.Sprintf("%+.0f%%", d)
-			parts = append(parts, b.change+" "+l.brandVs)
+			b.change = fmt.Sprintf("%+.0f%% %s", d, l.brandVs)
 		}
 	}
-	b.detail = strings.Join(parts, " · ")
 	return b
 }
 
@@ -157,7 +157,7 @@ func (a *API) brandPicture(c cardReading, n *cardNumbers) {
 	if !reading.offered() {
 		return
 	}
-	line := brandWords(n.l(), reading)
+	line := brandWords(n.l(), reading, last)
 	n.HasBrand, n.brand = true, &line
 }
 
@@ -167,12 +167,14 @@ func (n *cardNumbers) brandOf(spec *cards.Spec) {
 	l := n.l()
 	spec.Template, spec.Rows, spec.Stats = "brand", nil, nil
 	if n.brand == nil {
-		spec.Big, spec.Label, spec.Series, spec.Change, spec.Dir = l.noBrand, "", nil, "", 0
+		spec.Big, spec.Label, spec.Series, spec.Change, spec.Dir, spec.Mult = l.noBrand, "", nil, "", 0, ""
 		return
 	}
 	b := n.brand
-	spec.Title, spec.Big, spec.Label, spec.Detail, spec.Change, spec.Dir = l.brandTitle, b.big, b.label, b.detail, b.change, b.dir
-	spec.Series, spec.Base, spec.Foot = b.weeks, b.base, l.brandFoot
+	spec.Title, spec.Big, spec.Label, spec.Detail, spec.Change, spec.Dir = l.brandTitle, b.big, b.label, b.dates, b.change, b.dir
+	spec.Mult, spec.MultLabel, spec.MultDetail = b.mult, b.multLabel, b.multDetail
+	spec.Legend, spec.LegendNow, spec.LegendOld = l.brandLegend, l.brandNow, l.brandOld
+	spec.Series, spec.Base, spec.Foot = b.weeks, b.base, b.latest
 	if n.gscSource != "" {
 		spec.Badge, spec.Source = l.searchBadge, n.gscSource
 	}

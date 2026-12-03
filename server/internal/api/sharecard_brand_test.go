@@ -93,13 +93,15 @@ func TestBrandMultiplierRules(t *testing.T) {
 
 func TestBrandWords(t *testing.T) {
 	l := cardEN
-	r := brandReading{weeks: make([]float64, brandWeeks), current: 4396, previous: 1256, baseline: 64}
-	b := brandWords(l, r)
-	if b.big != "69×" || b.label != l.brandMore || b.change != "+250%" || b.dir != 1 || b.base != 16 {
-		t.Fatalf("with a multiplier: %+v", b)
+	weeks := make([]float64, brandWeeks)
+	weeks[brandWeeks-1] = 1261
+	last := time.Date(2026, 11, 28, 0, 0, 0, 0, time.UTC)
+	b := brandWords(l, brandReading{weeks: weeks, current: 4396, previous: 1256, baseline: 64}, last)
+	if b.mult != "69×" || b.multLabel != l.brandMore || b.multDetail != "64 → 4,396 per 28 days" || b.base != 16 {
+		t.Fatalf("multiplier column: %+v", b)
 	}
-	if b.detail != "at least 4,396 in 28 days · was 1,256 · +250% vs last 28 days" {
-		t.Fatalf("detail: %q", b.detail)
+	if b.big != "4,396" || b.label != l.brandCount || b.dates != "1 Nov – 28 Nov" || b.change != "+250% vs previous 28 days" || b.dir != 1 || b.latest != "Latest week: 1,261 searches" {
+		t.Fatalf("count column: %+v", b)
 	}
 	if got := l.brandTimes(9.96); got != "10×" {
 		t.Fatalf("9.96: %q", got)
@@ -107,27 +109,27 @@ func TestBrandWords(t *testing.T) {
 	if got := l.brandTimes(2.46); got != "2.5×" {
 		t.Errorf("small multiplier: %s", got)
 	}
-	// No multiplier (baseline under 5): the count is the number; no change when nothing came before.
-	b = brandWords(l, brandReading{weeks: make([]float64, brandWeeks), current: 4396, baseline: 3})
-	if b.big != "4,396" || b.label != l.brandCount || b.change != "" || b.dir != 0 || b.detail != "" {
+	// No multiplier (baseline under 5): the count column alone; no change when nothing came before.
+	b = brandWords(l, brandReading{weeks: weeks, current: 4396, baseline: 3}, last)
+	if b.big != "4,396" || b.mult != "" || b.multDetail != "" || b.change != "" || b.dir != 0 {
 		t.Fatalf("without a multiplier: %+v", b)
 	}
 	// A fall is signed and flat is left out.
-	if b = brandWords(l, brandReading{weeks: make([]float64, brandWeeks), current: 50, previous: 100, baseline: 1}); b.change != "−50%" && b.change != "-50%" || b.dir != -1 {
+	if b = brandWords(l, brandReading{weeks: weeks, current: 50, previous: 100, baseline: 1}, last); b.change != "-50% vs previous 28 days" || b.dir != -1 {
 		t.Fatalf("fall: %+v", b)
 	}
-	if b = brandWords(l, brandReading{weeks: make([]float64, brandWeeks), current: 100, previous: 100, baseline: 1}); b.change != "" || !strings.Contains(b.detail, "was 100") {
+	if b = brandWords(l, brandReading{weeks: weeks, current: 100, previous: 100, baseline: 1}, last); b.change != "" || b.dir != 0 {
 		t.Fatalf("flat: %+v", b)
 	}
 }
 
 func TestBrandPictureSpec(t *testing.T) {
-	line := brandWords(cardEN, brandOfRows(brandRows(brandLast, 1, 3, 5), brandLast))
+	line := brandWords(cardEN, brandOfRows(brandRows(brandLast, 1, 3, 5), brandLast), brandLast)
 	n := cardNumbers{w: cardEN, domain: "bazzly.com", gscSource: cards.SourceSearch, brand: &line, HasBrand: true}
 	spec := cards.Spec{Template: "brand", Domain: n.domain, Foot: "7 Nov – 6 Dec"}
 	n.pictureOf(&spec, "brand")
 	n.vouchMoney(&spec, "brand")
-	if spec.Template != "brand" || spec.Badge != cardEN.searchBadge || spec.Source != cards.SourceSearch || len(spec.Series) != brandWeeks || spec.Foot != cardEN.brandFoot || spec.Title != cardEN.brandTitle {
+	if spec.Template != "brand" || spec.Badge != cardEN.searchBadge || spec.Source != cards.SourceSearch || len(spec.Series) != brandWeeks || spec.Foot != line.latest || spec.Mult != "5×" || spec.Legend != cardEN.brandLegend || spec.Title != cardEN.brandTitle {
 		t.Fatalf("spec: %+v", spec)
 	}
 	svg, err := spec.SVG()
@@ -145,7 +147,7 @@ func TestBrandPictureSpec(t *testing.T) {
 	if !none.empty(&spec, "brand") {
 		t.Fatal("a brand picture with no numbers is empty")
 	}
-	if specPost(cards.Spec{Template: "brand", Big: "5×", Label: "more people search for us", Detail: "at least 140 in 28 days"}, "brand", n) == "" {
+	if specPost(cards.Spec{Template: "brand", Big: "5×", Label: "more people search for us", Change: "+10% vs previous 28 days", Mult: "5×", MultLabel: "more"}, "brand", n) == "" {
 		t.Fatal("no post")
 	}
 }
