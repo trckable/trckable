@@ -14,6 +14,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/trckable/trckable/server/internal/auth"
 	"github.com/trckable/trckable/server/internal/gsc"
@@ -149,6 +150,8 @@ func (a *API) setSearchConsole(w http.ResponseWriter, r *http.Request) {
 	var in struct {
 		Key      string `json:"key"`
 		Property string `json:"property"`
+		// Brand is the name people search for the site by; "" is the domain's own, nil leaves it as it is.
+		Brand *string `json:"brand"`
 	}
 	if err := decode(r, &in); err != nil {
 		fail(w, http.StatusBadRequest, "bad request")
@@ -221,6 +224,18 @@ func (a *API) setSearchConsole(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if err := a.Ctl.SetSearchConsoleProperty(r.Context(), site, in.Property); err != nil {
+			fail(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		a.forgetSearch(site)
+	}
+	if in.Brand != nil {
+		brand := strings.TrimSpace(*in.Brand)
+		if utf8.RuneCountInString(brand) > maxBrandName {
+			fail(w, http.StatusBadRequest, "the brand name is too long")
+			return
+		}
+		if err := a.Ctl.SetSearchConsoleBrand(r.Context(), site, brand); err != nil {
 			fail(w, http.StatusInternalServerError, err.Error())
 			return
 		}
@@ -338,7 +353,7 @@ func (a *API) searchReport(w http.ResponseWriter, r *http.Request) {
 // asked now. The map it returns is the caller's own copy. On failure the
 // status says whose fault it was.
 func (a *API) searchBody(ctx context.Context, site string, c sqlite.SearchConsole, loc *time.Location, q gsc.Query, from, last time.Time) (map[string]any, int, error) {
-	key := strings.Join([]string{site, c.Property, q.Dimension, from.Format("2006-01-02"), last.Format("2006-01-02"), q.Page, q.Device}, "|")
+	key := strings.Join([]string{site, c.Property, q.Dimension, from.Format("2006-01-02"), last.Format("2006-01-02"), q.Page, q.Device, q.Contains}, "|")
 	st := a.searchInit()
 	st.mu.Lock()
 	if ans, ok := st.answers[key]; ok && a.Now().Sub(ans.at) < searchTTL {

@@ -20,6 +20,8 @@ type SearchConsole struct {
 	Created     int64  `json:"created_at"`
 	LastOK      int64  `json:"last_ok_at,omitempty"`
 	LastError   string `json:"last_error,omitempty"`
+	// Brand is the name people search for the site by, "" for the domain's own first label (the brand searches card).
+	Brand string `json:"brand"`
 }
 
 // SearchConsoleOf returns the site's connection, or auth.ErrNotFound.
@@ -27,8 +29,8 @@ func (s *Store) SearchConsoleOf(ctx context.Context, site string) (SearchConsole
 	var c SearchConsole
 	var ok sql.NullInt64
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT site_id, key_enc, client_email, property, created_at, last_ok_at, last_error FROM search_console WHERE site_id = ?`, site).
-		Scan(&c.SiteID, &c.KeyEnc, &c.ClientEmail, &c.Property, &c.Created, &ok, &c.LastError)
+		`SELECT site_id, key_enc, client_email, property, brand, created_at, last_ok_at, last_error FROM search_console WHERE site_id = ?`, site).
+		Scan(&c.SiteID, &c.KeyEnc, &c.ClientEmail, &c.Property, &c.Brand, &c.Created, &ok, &c.LastError)
 	if errors.Is(err, sql.ErrNoRows) {
 		return c, auth.ErrNotFound
 	}
@@ -38,7 +40,7 @@ func (s *Store) SearchConsoleOf(ctx context.Context, site string) (SearchConsole
 
 // SearchConsolesOf returns the connections of every site of an account, by site.
 func (s *Store) SearchConsolesOf(ctx context.Context, account string) (map[string]SearchConsole, error) {
-	rows, err := s.DB.QueryContext(ctx, `SELECT c.site_id, c.key_enc, c.client_email, c.property, c.created_at, c.last_ok_at, c.last_error
+	rows, err := s.DB.QueryContext(ctx, `SELECT c.site_id, c.key_enc, c.client_email, c.property, c.brand, c.created_at, c.last_ok_at, c.last_error
 		FROM search_console c JOIN sites s ON s.id = c.site_id WHERE s.account_id = ?`, account)
 	if err != nil {
 		return nil, err
@@ -48,7 +50,7 @@ func (s *Store) SearchConsolesOf(ctx context.Context, account string) (map[strin
 	for rows.Next() {
 		var c SearchConsole
 		var ok sql.NullInt64
-		if err := rows.Scan(&c.SiteID, &c.KeyEnc, &c.ClientEmail, &c.Property, &c.Created, &ok, &c.LastError); err != nil {
+		if err := rows.Scan(&c.SiteID, &c.KeyEnc, &c.ClientEmail, &c.Property, &c.Brand, &c.Created, &ok, &c.LastError); err != nil {
 			return nil, err
 		}
 		c.LastOK = ok.Int64
@@ -72,6 +74,18 @@ func (s *Store) SetSearchConsoleKey(ctx context.Context, site, keyEnc, email str
 // SetSearchConsoleProperty picks which property the reports read.
 func (s *Store) SetSearchConsoleProperty(ctx context.Context, site, property string) error {
 	res, err := s.DB.ExecContext(ctx, `UPDATE search_console SET property = ? WHERE site_id = ?`, property, site)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return auth.ErrNotFound
+	}
+	return nil
+}
+
+// SetSearchConsoleBrand sets the name the brand searches card looks for; "" goes back to the domain's own.
+func (s *Store) SetSearchConsoleBrand(ctx context.Context, site, brand string) error {
+	res, err := s.DB.ExecContext(ctx, `UPDATE search_console SET brand = ? WHERE site_id = ?`, brand, site)
 	if err != nil {
 		return err
 	}

@@ -29,7 +29,7 @@ export const copy = defineCopy('share', {
   sizes: { wide: 'Wide', square: 'Square', post: 'Post', story: 'Story', preview: 'Link preview', pngWide: 'PNG wide', pngSquare: 'PNG square', pngStory: 'PNG story' },
   cardsLabel: 'Cards',
   groups: { people: 'People', milestones: 'Milestones', sources: 'Sources', pages: 'Pages' },
-  cards: { overview: 'People', changed: 'What changed', bestday: 'Best day', milestone: 'Milestone', sources: 'Top sources', search: 'Seen in Google', toppage: 'Top page', leaderboard: 'Leaderboard' },
+  cards: { overview: 'People', changed: 'What changed', bestday: 'Best day', milestone: 'Milestone', sources: 'Top sources', search: 'Seen in Google', brand: 'Brand searches', toppage: 'Top page', leaderboard: 'Leaderboard' },
   styleTitle: 'Style',
   background: 'Background',
   styles: { ink: 'Ink', paper: 'Paper', grid: 'Night grid', glow: 'Glow', sunset: 'Sunset', ocean: 'Ocean' },

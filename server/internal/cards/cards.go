@@ -79,6 +79,11 @@ type Spec struct {
 	// that come from a verified source; "" is none. Source is that source's id ("gsc", "stripe"…, see sources.go);
 	// one with no mark draws no badge.
 	Badge, Source string
+	// Title and Detail are the brand searches picture's own lines: what the card is under the domain, and the sentence
+	// under its label (Change, when it is in Detail, is drawn in the rise's or the fall's colour). Series is its weeks;
+	// Base is the dashed line across them, on the same scale.
+	Title, Detail string
+	Base          float64
 }
 
 // Backgrounds are the ones a card can have; anything else is the gradient. Sunset and ocean are colour fields of their
@@ -143,7 +148,7 @@ func luminance(hex string) float64 {
 
 // Key identifies what a card draws, for a cache.
 func (s Spec) Key() string {
-	return fmt.Sprintf("%s|%s|%s|%v|%s|%s|%s|%s|%s|%v|%v|%s|%d|%s|%t|%s|%s|%s", s.Template, s.Lang, FormatOf(s.Format).ID, s.Theme, s.ink(), s.Domain, s.Big, s.Label, s.Foot, s.Rows, s.Series, s.Change, s.Dir, statsKey(s.Stats), s.NoBrand, s.bg(), s.Badge, s.Source)
+	return fmt.Sprintf("%s|%s|%s|%v|%s|%s|%s|%s|%s|%v|%v|%s|%d|%s|%t|%s|%s|%s|%s|%s|%v", s.Template, s.Lang, FormatOf(s.Format).ID, s.Theme, s.ink(), s.Domain, s.Big, s.Label, s.Foot, s.Rows, s.Series, s.Change, s.Dir, statsKey(s.Stats), s.NoBrand, s.bg(), s.Badge, s.Source, s.Title, s.Detail, s.Base)
 }
 
 // statsKey is the small numbers as text, an icon as a mark that there is one.

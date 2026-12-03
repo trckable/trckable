@@ -232,6 +232,10 @@ func spokenSpecs(l *cardLang, format, theme string) []cards.Spec {
 		add(cards.Spec{Template: "spotlight", Label: l.heroLabel[t], Big: l.noVisits, Foot: foot})
 	}
 	add(cards.Spec{Template: "spotlight", Big: l.noMilestone, Foot: foot})
+	weeks := []float64{3, 5, 4, 6, 2, 7, 5, 4, 9, 12, 8, 14, 10, 18, 25, 22, 30, 41, 38, 52, 64, 70, 88, 91, 99, 120}
+	add(cards.Spec{Template: "brand", Title: l.brandTitle, Big: l.brandTimes(68.2), Label: l.brandMore, Detail: "at least 4,396 in 28 days · was 1,256 · +250% vs last 28 days", Change: "+250%", Dir: 1, Series: weeks, Base: 4, Foot: l.brandFoot, Badge: l.searchBadge, Source: cards.SourceSearch})
+	add(cards.Spec{Template: "brand", Title: l.brandTitle, Big: l.number(12345678), Label: l.brandCount, Series: weeks, Foot: l.brandFoot})
+	add(cards.Spec{Template: "brand", Big: l.noBrand, Foot: l.brandFoot})
 	digests := []struct {
 		title string
 		empty string

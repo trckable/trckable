@@ -19,6 +19,10 @@ import { Loading } from '../components/loading/Loading'
 const CLOUD_ACCOUNTS = 'https://console.cloud.google.com/iam-admin/serviceaccounts'
 const CLOUD_API = 'https://console.cloud.google.com/apis/library/searchconsole.googleapis.com'
 const CONSOLE = 'https://search.google.com/search-console/users'
+const MAX_BRAND = 60
+
+/** The name the brand searches card looks for when none is set: the domain's first label, without www. (the server's own rule) */
+const brandOf = (domain: string) => domain.toLowerCase().replace(/^www\./, '').split(/[.:/]/)[0]
 
 function when(unix?: number) {
   if (!unix) return 'never'
@@ -121,6 +125,26 @@ export function SearchSettings({ site }: { site: Site }) {
                   items={props.map((p) => ({ id: p.url, label: p.url.replace(/^sc-domain:/, '') + (p.url.startsWith('sc-domain:') ? ' (whole domain)' : ''), hint: p.permission.replace(/^site/, '').replace(/User$/, ' user') }))}
                 />
               )}
+            </Row>
+            <Row label="Brand name" hint={`The name people search Google for, to count brand searches. Empty uses ${brandOf(site.domain)}.`}>
+              <input
+                className="input gsc-brand"
+                defaultValue={conn.brand ?? ''}
+                key={conn.brand ?? ''}
+                maxLength={MAX_BRAND}
+                placeholder={brandOf(site.domain)}
+                aria-label="Brand name"
+                spellCheck={false}
+                onBlur={(e) => {
+                  const brand = e.target.value.trim()
+                  if (brand === (conn.brand ?? '')) return
+                  more
+                    .setSearchConsole(site.id, { brand })
+                    .then(connected)
+                    .catch((err: unknown) => toast(words(err), 'error'))
+                }}
+                onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+              />
             </Row>
             <Row label="Service account" hint="The address Google knows trckable by. It needs to be a user of the property.">
               <Copyable value={conn.client_email} />

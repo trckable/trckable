@@ -250,6 +250,29 @@ func TestSearchAsksForWhatTheReportShows(t *testing.T) {
 	}
 }
 
+func TestSearchNarrowsToSearchesContainingTheBrand(t *testing.T) {
+	raw, pk := testKey(t)
+	g := newFakeGoogle(t, &pk.PublicKey)
+	pointAt(t, g)
+	k, _ := ParseKey(raw)
+	from := time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC)
+	to := time.Date(2026, 11, 30, 0, 0, 0, 0, time.UTC)
+	if _, err := New(k).Search(context.Background(), "sc-domain:example.com", Query{From: from, To: to, Dimension: "date", Contains: "Bazzly", Limit: 1000}); err != nil {
+		t.Fatal(err)
+	}
+	if got := g.lastQuery["dimensions"].([]any); len(got) != 1 || got[0] != "date" {
+		t.Errorf("dimensions = %v, want [date]", got)
+	}
+	filters := g.lastQuery["dimensionFilterGroups"].([]any)[0].(map[string]any)["filters"].([]any)
+	if len(filters) != 1 {
+		t.Fatalf("filters = %v", filters)
+	}
+	f := filters[0].(map[string]any)
+	if f["dimension"] != "query" || f["operator"] != "contains" || f["expression"] != "bazzly" {
+		t.Errorf("brand filter = %v", f)
+	}
+}
+
 func TestPageRegexMatchesThePageOnAnyScheme(t *testing.T) {
 	re := regexp.MustCompile(PageRegex("/docs/a.b+c"))
 	for _, u := range []string{"https://example.com/docs/a.b+c", "http://www.example.com/docs/a.b+c?x=1"} {

@@ -42,6 +42,7 @@ function lines(f: Facts): { change?: string; items: string[] } {
     case 'toppage':
       return { items: items.slice(0, 1).map(item) }
     case 'bestday':
+    case 'brand':
       return { items: [] }
     default:
       return { items: items.slice(0, BULLETS).map(item) }
@@ -64,6 +65,8 @@ function head(f: Facts): string {
       return t.head.sources(domain, period)
     case 'search':
       return t.head.search(domain, period)
+    case 'brand':
+      return t.head.brand(domain, big, label)
     case 'toppage':
       return t.head.toppage(domain, period)
     default:

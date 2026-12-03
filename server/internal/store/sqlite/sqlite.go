@@ -1175,6 +1175,8 @@ var migrations = []string{
 		goal    TEXT NOT NULL,
 		PRIMARY KEY (user_id, site_id, goal)
 	) WITHOUT ROWID;`,
+	// 91: the name people search for the site by (the brand searches card): empty is the domain's first label.
+	`ALTER TABLE search_console ADD COLUMN brand TEXT NOT NULL DEFAULT '';`,
 }
 
 // migrationApplied reports migrations (1-based) whose effect is already in the

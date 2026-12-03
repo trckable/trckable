@@ -1,0 +1,179 @@
+package api
+
+import (
+	"fmt"
+	"math"
+	"strings"
+	"time"
+
+	"github.com/trckable/trckable/server/internal/cards"
+	"github.com/trckable/trckable/server/internal/gsc"
+)
+
+// The brand searches picture: how many people search Google for the site's own name, from Search Console. The weeks
+// are 26 blocks of seven days ending at the last day Google has settled; the last four are the 28 days the number
+// counts, the four before them what it is told against, and the first eight the baseline (their mean, per week, is the
+// dashed line; times four it is a 28-day figure). Read from Google when the picture is asked for, kept as a search is.
+
+const (
+	brandWeeks   = 26
+	brandBase    = 8  // weeks the baseline is read from, the first of the 26
+	brandMinData = 8  // weeks of data a site needs before the picture is offered
+	brandMinNow  = 20 // searches in 28 days a site needs before it is offered
+	brandMinBase = 5  // a baseline under this (28 days) is noise: no multiplier
+	brandMinMult = 2  // a multiplier under this is not worth saying
+	brandLagDays = 3  // Google revises its last days; the picture ends before them
+	maxBrandName = 60
+)
+
+// brandDefault is the name people search the site by when none is set: the domain's first label, without www.
+func brandDefault(domain string) string {
+	d := strings.ToLower(strings.TrimSpace(domain))
+	d = strings.TrimPrefix(d, "www.")
+	if i := strings.IndexAny(d, ".:/"); i > 0 {
+		d = d[:i]
+	}
+	return d
+}
+
+// brandReading is what the weeks add up to.
+type brandReading struct {
+	weeks                       []float64 // brandWeeks of them, the oldest first
+	current, previous, baseline float64   // 28 days each (the baseline is the first weeks' mean times four)
+	dataWeeks                   int       // weeks from the first one with a search to the last
+}
+
+// brandOfRows adds a row a day (key YYYY-MM-DD, impressions) into weeks counted back from last.
+func brandOfRows(rows []gsc.Row, last time.Time) brandReading {
+	last = time.Date(last.Year(), last.Month(), last.Day(), 0, 0, 0, 0, time.UTC)
+	r := brandReading{weeks: make([]float64, brandWeeks)}
+	for _, row := range rows {
+		day, err := time.Parse(time.DateOnly, row.Key)
+		if err != nil {
+			continue
+		}
+		back := int(last.Sub(day).Hours() / 24)
+		if back < 0 || back >= brandWeeks*7 {
+			continue
+		}
+		r.weeks[brandWeeks-1-back/7] += row.Impressions
+		switch {
+		case back < 28:
+			r.current += row.Impressions
+		case back < 56:
+			r.previous += row.Impressions
+		}
+	}
+	first := 0
+	for first < brandWeeks && r.weeks[first] == 0 {
+		first++
+	}
+	r.dataWeeks = brandWeeks - first
+	for _, v := range r.weeks[:brandBase] {
+		r.baseline += v
+	}
+	r.baseline /= brandBase / 4
+	return r
+}
+
+// offered says whether the site has enough to make the picture.
+func (r brandReading) offered() bool { return r.dataWeeks >= brandMinData && r.current >= brandMinNow }
+
+// multiplier is the 28 days against the baseline, and whether it is worth saying.
+func (r brandReading) multiplier() (float64, bool) {
+	if r.baseline < brandMinBase {
+		return 0, false
+	}
+	m := r.current / r.baseline
+	return m, m >= brandMinMult
+}
+
+// brandTimes is a multiplier as the picture says it: a decimal under ten, whole from ten.
+func (l *cardLang) brandTimes(m float64) string {
+	if m >= 10 {
+		return l.float(math.Round(m), 0) + "×"
+	}
+	return l.float(math.Round(m*10)/10, -1) + "×"
+}
+
+// brandLine is the picture's words, ready for the spec.
+type brandLine struct {
+	big, label, detail, change string
+	dir                        int
+	weeks                      []float64
+	base                       float64 // the baseline, per week
+}
+
+// brandWords says a reading in the language of the picture.
+func brandWords(l *cardLang, r brandReading) brandLine {
+	b := brandLine{weeks: r.weeks, base: r.baseline / 4}
+	var parts []string
+	if m, ok := r.multiplier(); ok {
+		b.big, b.label = l.brandTimes(m), l.brandMore
+		parts = append(parts, fmt.Sprintf(l.brandAtLeast, l.number(int64(r.current))))
+	} else {
+		b.big, b.label = l.number(int64(r.current)), l.brandCount
+	}
+	if r.previous > 0 {
+		parts = append(parts, fmt.Sprintf(l.brandWas, l.number(int64(r.previous))))
+		d := (r.current - r.previous) / r.previous * 100
+		if math.Round(d) != 0 {
+			b.dir = 1
+			if d < 0 {
+				b.dir = -1
+			}
+			b.change = fmt.Sprintf("%+.0f%%", d)
+			parts = append(parts, b.change+" "+l.brandVs)
+		}
+	}
+	b.detail = strings.Join(parts, " · ")
+	return b
+}
+
+// brandPicture reads the weeks from Search Console and says whether the site can make the picture.
+func (a *API) brandPicture(c cardReading, n *cardNumbers) {
+	if !a.moduleOn(c.r, c.site, "search") {
+		return
+	}
+	conn, err := a.Ctl.SearchConsoleOf(c.r.Context(), c.site)
+	if err != nil || conn.Property == "" {
+		return
+	}
+	brand := strings.TrimSpace(conn.Brand)
+	if brand == "" {
+		brand = brandDefault(c.domain)
+	}
+	if brand == "" {
+		return
+	}
+	last := startOfDay(a.Now().In(c.loc), c.loc).AddDate(0, 0, -brandLagDays)
+	from := last.AddDate(0, 0, -(brandWeeks*7 - 1))
+	body, _, err := a.searchBody(c.r.Context(), c.site, conn, c.loc, gsc.Query{From: from, To: last, Dimension: "date", Contains: brand, Limit: 1000}, from, last)
+	if err != nil {
+		return
+	}
+	rows, _ := body["rows"].([]gsc.Row)
+	reading := brandOfRows(rows, last)
+	if !reading.offered() {
+		return
+	}
+	line := brandWords(n.l(), reading)
+	n.HasBrand, n.brand = true, &line
+}
+
+// brandOf makes the spec the brand searches picture: its numbers and the Search Console badge that stands behind them,
+// or, for a site that cannot make it yet, the one line that says so.
+func (n *cardNumbers) brandOf(spec *cards.Spec) {
+	l := n.l()
+	spec.Template, spec.Rows, spec.Stats = "brand", nil, nil
+	if n.brand == nil {
+		spec.Big, spec.Label, spec.Series, spec.Change, spec.Dir = l.noBrand, "", nil, "", 0
+		return
+	}
+	b := n.brand
+	spec.Title, spec.Big, spec.Label, spec.Detail, spec.Change, spec.Dir = l.brandTitle, b.big, b.label, b.detail, b.change, b.dir
+	spec.Series, spec.Base, spec.Foot = b.weeks, b.base, l.brandFoot
+	if n.gscSource != "" {
+		spec.Badge, spec.Source = l.searchBadge, n.gscSource
+	}
+}

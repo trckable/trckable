@@ -29,6 +29,11 @@ func specPost(s cards.Spec, tpl string, n cardNumbers) string {
 		}
 		return fmt.Sprintf("%s: %s %s", n.domain, strings.Join(parts, " "), l.counted)
 	}
+	if s.Template == "brand" {
+		say(s.Big + " " + s.Label)
+		say(s.Detail)
+		return fmt.Sprintf("%s: %s %s", n.domain, strings.Join(parts, " "), l.counted)
+	}
 	if len(s.Stats) == 0 && len(s.Rows) == 0 {
 		say(s.Big)
 		return fmt.Sprintf("%s: %s %s", n.domain, strings.Join(parts, " "), l.counted)

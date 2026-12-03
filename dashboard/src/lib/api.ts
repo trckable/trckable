@@ -342,6 +342,8 @@ export interface ScrollReport {
 export interface SearchConnection {
   client_email: string
   property: string
+  /** The name people search the site by, for the brand searches card; empty is the domain's own. */
+  brand?: string
   created_at: number
   last_ok_at?: number
   last_error?: string

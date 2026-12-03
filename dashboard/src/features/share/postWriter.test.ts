@@ -13,6 +13,7 @@ const FACTS: Record<string, Facts> = {
   milestone: { ...base, template: 'milestone', big: '10,000', label: 'people', foot: '20 Oct 2026' },
   sources: { ...base, template: 'sources', big: '', rows: [{ name: 'Google', value: '4,100' }, { name: 'Direct', value: '3,000' }, { name: 'Reddit', value: '900' }, { name: 'Bing', value: '10' }] },
   search: { ...base, template: 'search', big: '', label: 'Found on Google', stats: [{ name: 'Clicks', value: '320' }, { name: 'Impressions', value: '9,100' }], rows: [{ name: 'web analytics', value: '40' }] },
+  brand: { ...base, template: 'brand', big: '68×', label: 'more people search for us', foot: 'Last 6 months · dashed = before' },
   toppage: { ...base, template: 'toppage', big: '/pricing', rows: [{ name: '/pricing', value: '2,210' }] },
   leaderboard: { ...base, template: 'leaderboard', big: '', rows: [{ name: '/', value: '5,000' }, { name: '/pricing', value: '2,210' }] },
 }
