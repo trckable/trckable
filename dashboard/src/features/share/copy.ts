@@ -83,6 +83,12 @@ export const copy = defineCopy('share', {
   remove: 'Remove',
   resetColour: 'Reset',
   hideBrand: 'Hide trckable branding',
+  brandWhy: {
+    search: 'Connect Google Search Console',
+    error: 'Google Search Console did not answer',
+    young: (weeks: number) => `Needs 8 weeks of Search Console data (${weeks} so far)`,
+    few: (n: number) => `Needs 20 brand searches in 28 days (${n} so far)`,
+  },
   domain: 'Domain',
   domainHint: 'reports.example.com',
   domainRefused: 'That domain can’t be used. Write the host only, like reports.example.com; it may belong to another site.',

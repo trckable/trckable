@@ -289,6 +289,20 @@
   border-color: var(--accent);
   color: var(--text);
 }
+.sd-tile[aria-disabled='true'] {
+  cursor: default;
+}
+.sd-tile[aria-disabled='true'] img {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+.sd-tile small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--text-3, var(--text-2));
+  white-space: normal;
+}
 .sd-tile img {
   display: block;
   width: 100%;
