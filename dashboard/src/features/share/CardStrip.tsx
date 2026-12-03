@@ -24,9 +24,11 @@ export function CardStrip({ site, look, tabs, group, onGroup, onPick, label }: P
           if (t.why)
             return (
               <div key={t.key} className="sd-tile" aria-disabled="true" title={t.why}>
-                <img src={cardUrl(site, { ...look, card: t.card, ms: t.ms }, 'thumb')} alt="" loading="lazy" decoding="async" />
+                <div className="sd-why">
+                  <img src={cardUrl(site, { ...look, card: t.card, ms: t.ms }, 'thumb')} alt="" loading="lazy" decoding="async" />
+                  <small>{t.why}</small>
+                </div>
                 <span>{t.name}</span>
-                <small>{t.why}</small>
               </div>
             )
           const on = t.card === look.card && t.ms === look.ms
