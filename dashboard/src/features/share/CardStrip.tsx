@@ -2,7 +2,8 @@
 // Each tile is the card itself as the server draws it, in the style picked.
 import { cardUrl, type CardId, type Group, type Look } from './card'
 
-export type Tile = { key: string; card: CardId; ms?: string; name: string }
+/** A tile with `why` is a card the site cannot make yet: greyed out, not picked, the reason under its name. */
+export type Tile = { key: string; card: CardId; ms?: string; name: string; why?: string }
 export type Tab = { group: Group; name: string; tiles: Tile[] }
 
 type Props = { site: string; look: Look; tabs: Tab[]; group: Group; onGroup: (g: Group) => void; onPick: (t: Tile) => void; label: string }
@@ -14,12 +15,22 @@ export function CardStrip({ site, look, tabs, group, onGroup, onPick, label }: P
       <div className="sd-tabs" role="group" aria-label={label}>
         {tabs.map((t) => (
           <button key={t.group} type="button" className="sd-chip" aria-pressed={t.group === group} onClick={() => onGroup(t.group)}>
-            {t.name} <span className="sd-px">{t.tiles.length}</span>
+            {t.name} <span className="sd-px">{t.tiles.filter((x) => !x.why).length}</span>
           </button>
         ))}
       </div>
       <div className="sd-tiles" role="radiogroup" aria-label={label}>
         {tiles.map((t) => {
+          if (t.why)
+            return (
+              <div key={t.key} className="sd-tile" aria-disabled="true" title={t.why}>
+                <div className="sd-why">
+                  <img src={cardUrl(site, { ...look, card: t.card, ms: t.ms }, 'thumb')} alt="" loading="lazy" decoding="async" />
+                  <small>{t.why}</small>
+                </div>
+                <span>{t.name}</span>
+              </div>
+            )
           const on = t.card === look.card && t.ms === look.ms
           return (
             <button key={t.key} type="button" role="radio" aria-checked={on} className="sd-tile" onClick={() => onPick(t)}>

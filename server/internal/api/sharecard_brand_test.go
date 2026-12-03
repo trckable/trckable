@@ -52,8 +52,8 @@ func TestBrandReadingNumbers(t *testing.T) {
 		t.Fatalf("weeks = %v", r.weeks)
 	}
 	m, ok := r.multiplier()
-	if !ok || m != 5 || !r.offered() {
-		t.Fatalf("multiplier %v %v offered %v", m, ok, r.offered())
+	if !ok || m != 5 || !offered(r) {
+		t.Fatalf("multiplier %v %v offered %v", m, ok, offered(r))
 	}
 	// Days outside the 26 weeks, and rows that are not days, are left out.
 	extra := append(brandRows(brandLast, 1, 3, 5), gsc.Row{Key: "2020-01-01", Impressions: 999}, gsc.Row{Key: "later", Impressions: 999}, gsc.Row{Key: "2026-12-05", Impressions: 999})
@@ -77,8 +77,8 @@ func TestBrandMultiplierRules(t *testing.T) {
 	for _, c := range cases {
 		r := brandOfRows(brandRows(brandLast, c.base, c.mid, c.now), brandLast)
 		_, ok := r.multiplier()
-		if ok != c.multiplier || r.offered() != c.offered {
-			t.Errorf("%s: multiplier %v offered %v, reading %+v", c.name, ok, r.offered(), r)
+		if ok != c.multiplier || offered(r) != c.offered {
+			t.Errorf("%s: multiplier %v offered %v, reading %+v", c.name, ok, offered(r), r)
 		}
 	}
 	// Under eight weeks of data: not offered, however much there is.
@@ -86,8 +86,8 @@ func TestBrandMultiplierRules(t *testing.T) {
 	for back := 0; back < 7*7; back++ {
 		rows = append(rows, gsc.Row{Key: brandLast.AddDate(0, 0, -back).Format(time.DateOnly), Impressions: 50})
 	}
-	if r := brandOfRows(rows, brandLast); r.dataWeeks != 7 || r.offered() {
-		t.Errorf("seven weeks of data: %+v offered %v", r, r.offered())
+	if r := brandOfRows(rows, brandLast); r.dataWeeks != 7 || offered(r) {
+		t.Errorf("seven weeks of data: %+v offered %v", r, offered(r))
 	}
 }
 
@@ -149,5 +149,24 @@ func TestBrandPictureSpec(t *testing.T) {
 	}
 	if specPost(cards.Spec{Template: "brand", Big: "5×", Label: "more people search for us", Change: "+10% vs previous 28 days", Mult: "5×", MultLabel: "more"}, "brand", n) == "" {
 		t.Fatal("no post")
+	}
+}
+
+func offered(r brandReading) bool { why, _ := r.why(); return why == "" }
+
+func TestBrandWhy(t *testing.T) {
+	rows := []gsc.Row{}
+	for d := 0; d < 7*7; d++ {
+		rows = append(rows, gsc.Row{Key: brandLast.AddDate(0, 0, -d).Format(time.DateOnly), Impressions: 5})
+	}
+	if why, have := brandOfRows(rows, brandLast).why(); why != brandWhyYoung || have != 7 {
+		t.Errorf("seven weeks: %q %d", why, have)
+	}
+	rows = rows[:0]
+	for w := 0; w < 10; w++ {
+		rows = append(rows, gsc.Row{Key: brandLast.AddDate(0, 0, -w*7).Format(time.DateOnly), Impressions: 3})
+	}
+	if why, have := brandOfRows(rows, brandLast).why(); why != brandWhyFew || have != 12 {
+		t.Errorf("few searches: %q %d", why, have)
 	}
 }

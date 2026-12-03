@@ -76,8 +76,16 @@ func brandOfRows(rows []gsc.Row, last time.Time) brandReading {
 	return r
 }
 
-// offered says whether the site has enough to make the picture.
-func (r brandReading) offered() bool { return r.dataWeeks >= brandMinData && r.current >= brandMinNow }
+// why says what the site still lacks to make the picture ("" when it has enough) and how much of it it has.
+func (r brandReading) why() (string, int) {
+	switch {
+	case r.dataWeeks < brandMinData:
+		return brandWhyYoung, r.dataWeeks
+	case r.current < brandMinNow:
+		return brandWhyFew, int(r.current)
+	}
+	return "", 0
+}
 
 // multiplier is the 28 days against the baseline, and whether it is worth saying.
 func (r brandReading) multiplier() (float64, bool) {
@@ -130,8 +138,17 @@ func brandWords(l *cardLang, r brandReading, last time.Time) brandLine {
 	return b
 }
 
-// brandPicture reads the weeks from Search Console and says whether the site can make the picture.
+// Why a site cannot make the brand searches picture yet, as the dialog says it on the greyed-out card.
+const (
+	brandWhySearch = "search" // Search Console is off or not connected to a property
+	brandWhyError  = "error"  // Google did not answer
+	brandWhyYoung  = "young"  // fewer than brandMinData weeks of data
+	brandWhyFew    = "few"    // fewer than brandMinNow searches in the 28 days
+)
+
+// brandPicture reads the weeks from Search Console and says whether the site can make the picture, and if not, why.
 func (a *API) brandPicture(c cardReading, n *cardNumbers) {
+	n.BrandWhy = brandWhySearch
 	if !a.moduleOn(c.r, c.site, "search") {
 		return
 	}
@@ -150,11 +167,13 @@ func (a *API) brandPicture(c cardReading, n *cardNumbers) {
 	from := last.AddDate(0, 0, -(brandWeeks*7 - 1))
 	body, _, err := a.searchBody(c.r.Context(), c.site, conn, c.loc, gsc.Query{From: from, To: last, Dimension: "date", Contains: brand, Limit: 1000}, from, last)
 	if err != nil {
+		n.BrandWhy = brandWhyError
 		return
 	}
 	rows, _ := body["rows"].([]gsc.Row)
 	reading := brandOfRows(rows, last)
-	if !reading.offered() {
+	n.BrandWhy, n.BrandHave = reading.why()
+	if n.BrandWhy != "" {
 		return
 	}
 	line := brandWords(n.l(), reading, last)

@@ -14,7 +14,7 @@ import { toast } from '../../components/Toast'
 import { fail } from '../../components/toastBus'
 import { todayIn } from '../../lib/dates'
 import { isMoney, say } from '../milestones/words'
-import { cardOf, cardOfTopic, cardUrl, fileName, formatOf, hasOf, offered, type CardWords, type Group, type Look, type Period, type Style, type Topic } from './card'
+import { cardOf, cardOfTopic, cardUrl, fileName, formatOf, hasOf, offered, type BrandWhy, type CardWords, type Group, type Look, type Period, type Style, type Topic } from './card'
 import { CardStrip, type Tab, type Tile } from './CardStrip'
 import { LinkPanel } from './LinkPanel'
 import { cardLink, linkFor } from './link'
@@ -102,7 +102,7 @@ export default function ShareDialog({ site, period = '30d', topic, onClose }: Pr
   const today = todayIn(site.timezone)
   const tabs: Tab[] = useMemo(
     () =>
-      offered(has, reachedList.length).map(({ group: g, cards }) => ({
+      addBrandWaiting(offered(has, reachedList.length).map(({ group: g, cards }) => ({
         group: g,
         name: copy.groups[g],
         tiles: cards.flatMap((id): Tile[] =>
@@ -110,15 +110,15 @@ export default function ShareDialog({ site, period = '30d', topic, onClose }: Pr
             ? reachedList.map((m) => ({ key: `${m.kind}~${m.step}`, card: id, ms: `${m.kind}~${m.step}`, name: [say(m).big, say(m).label].filter(Boolean).join(' ') }))
             : [{ key: id, card: id, name: copy.cards[id] }],
         ),
-      })),
+      })), words),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `has` is read from the words
     [reachedList, words],
   )
   // A card the site cannot make in this period (or no longer has) gives way to the first it can.
   useEffect(() => {
     if (!words || !reachedAll) return
-    const now = tabs.flatMap((t) => t.tiles).some((t) => t.card === look.card && t.ms === look.ms)
-    const first = tabs[0]?.tiles[0]
+    const now = tabs.flatMap((t) => t.tiles).some((t) => !t.why && t.card === look.card && t.ms === look.ms)
+    const first = tabs.flatMap((t) => t.tiles).find((t) => !t.why)
     // eslint-disable-next-line react-hooks/set-state-in-effect -- a card the site cannot make gives way once the words say so
     if (!now && first) set({ card: first.card, ms: first.ms })
     if (!tabs.some((t) => t.group === group) && tabs[0]) setGroup(tabs[0].group)
@@ -132,7 +132,7 @@ export default function ShareDialog({ site, period = '30d', topic, onClose }: Pr
   const pickPeriod = (p: Period) => set(p === 'custom' && !(look.from && look.to) ? { period: p, ...openRange(today, first) } : { period: p })
   const pickGroup = (g: Group) => {
     setGroup(g)
-    const t = tabs.find((x) => x.group === g)?.tiles[0]
+    const t = tabs.find((x) => x.group === g)?.tiles.find((x) => !x.why)
     if (t && cardOf(look.card).group !== g) set({ card: t.card, ms: t.ms })
   }
   // Trckable is named unless the card hides its brand.
@@ -222,4 +222,17 @@ export default function ShareDialog({ site, period = '30d', topic, onClose }: Pr
       )}
     </Modal>
   )
+}
+
+/** The brand searches card a site cannot make yet stays in its group, greyed out with the reason (accuracy: never just gone). */
+function addBrandWaiting(tabs: Tab[], words: CardWords | null): Tab[] {
+  const why = words?.brand_why
+  if (!why || words?.has_brand) return tabs
+  const have = words.brand_have ?? 0
+  const reason = (w: BrandWhy, n: number) => (w === 'young' || w === 'few' ? copy.brandWhy[w](n) : copy.brandWhy[w])
+  const tile: Tile = { key: 'brand', card: 'brand', name: copy.cards.brand, why: reason(why, have) }
+  const group = cardOf('brand').group
+  return tabs.some((t) => t.group === group)
+    ? tabs.map((t) => (t.group === group ? { ...t, tiles: [...t.tiles, tile] } : t))
+    : [...tabs, { group, name: copy.groups[group], tiles: [tile] }]
 }
