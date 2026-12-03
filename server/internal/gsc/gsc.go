@@ -270,6 +270,7 @@ type Query struct {
 	Device    string    // optional: DESKTOP, MOBILE or TABLET
 	Country   string    // optional: ISO 3166-1 alpha-3, lowercase
 	Contains  string    // optional: only searches that contain this text (Google's own match, not case sensitive)
+	Matches   string    // optional: only searches that match this RE2 pattern (see BrandRegex)
 	Limit     int
 }
 
@@ -304,6 +305,9 @@ func (c *Client) Search(ctx context.Context, property string, q Query) ([]Row, e
 	}
 	if q.Contains != "" {
 		filters = append(filters, map[string]string{"dimension": "query", "operator": "contains", "expression": strings.ToLower(q.Contains)})
+	}
+	if q.Matches != "" {
+		filters = append(filters, map[string]string{"dimension": "query", "operator": "includingRegex", "expression": q.Matches})
 	}
 	if len(filters) > 0 {
 		body["dimensionFilterGroups"] = []any{map[string]any{"filters": filters}}
@@ -343,6 +347,28 @@ func PathOf(u string) string {
 		return "/"
 	}
 	return p.Path
+}
+
+// BrandRegex matches a brand name however people space it: "kalendarfestash" also finds "kalendar festash",
+// "kalendar-festash" and "Kalendar.Festash", since each letter may be followed by a space, dot or dash.
+func BrandRegex(name string) string {
+	var b strings.Builder
+	b.WriteString("(?i)")
+	first := true
+	for _, r := range strings.ToLower(name) {
+		if strings.ContainsRune(" .-_", r) {
+			continue
+		}
+		if !first {
+			b.WriteString(`[\s.\-_]?`)
+		}
+		first = false
+		if strings.ContainsRune(`\.+*?()|[]{}^$`, r) {
+			b.WriteByte('\\')
+		}
+		b.WriteRune(r)
+	}
+	return b.String()
 }
 
 // PageRegex matches one path on any scheme and with or without www — a

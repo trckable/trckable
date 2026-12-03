@@ -505,7 +505,7 @@ export default {
   'share.hideBrand': 'trckable-branding verbergen',
   'share.brandWhy.search': 'Koppel Search Console',
   'share.brandWhy.error': 'Search Console gaf geen antwoord',
-  'share.brandWhy.none': (name: string) => `Nog geen zoekopdrachten naar ‘${name}’. Controleer de merknaam`,
+  'share.brandWhy.none': (name: string) => `Search Console heeft geen zoekopdrachten met ‘${name}’. Stel je merknaam in`,
   'share.brandWhy.young': (weeks: number) => `Heeft 8 weken data nodig (${weeks} tot nu toe)`,
   'share.brandWhy.few': (n: number) => `Heeft 20 zoekopdrachten in 28 dagen nodig (${n} tot nu toe)`,
   'share.domain': 'Domein',

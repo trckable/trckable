@@ -86,7 +86,7 @@ export const copy = defineCopy('share', {
   brandWhy: {
     search: 'Connect Search Console',
     error: 'Search Console did not answer',
-    none: (name: string) => `No searches for “${name}” yet. Check the brand name`,
+    none: (name: string) => `Search Console has no searches with “${name}”. Set your brand name`,
     young: (weeks: number) => `Needs 8 weeks of data (${weeks} so far)`,
     few: (n: number) => `Needs 20 searches in 28 days (${n} so far)`,
   },

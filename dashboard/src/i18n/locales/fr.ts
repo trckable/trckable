@@ -506,7 +506,7 @@ export default {
   'share.hideBrand': 'Masquer la marque trckable',
   'share.brandWhy.search': 'Connectez Search Console',
   'share.brandWhy.error': 'Search Console n’a pas répondu',
-  'share.brandWhy.none': (name: string) => `Aucune recherche de « ${name} » pour l’instant. Vérifiez le nom de marque`,
+  'share.brandWhy.none': (name: string) => `Search Console n’a aucune recherche avec « ${name} ». Indiquez votre marque`,
   'share.brandWhy.young': (weeks: number) => `Il faut 8 semaines de données (${weeks} pour l’instant)`,
   'share.brandWhy.few': (n: number) => `Il faut 20 recherches en 28 jours (${n} pour l’instant)`,
   'share.domain': 'Domaine',
