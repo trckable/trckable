@@ -101,6 +101,9 @@ func TestBrandWords(t *testing.T) {
 	if b.detail != "at least 4,396 in 28 days · was 1,256 · +250% vs last 28 days" {
 		t.Fatalf("detail: %q", b.detail)
 	}
+	if got := l.brandTimes(9.96); got != "10×" {
+		t.Fatalf("9.96: %q", got)
+	}
 	if got := l.brandTimes(2.46); got != "2.5×" {
 		t.Errorf("small multiplier: %s", got)
 	}

@@ -90,7 +90,7 @@ func (r brandReading) multiplier() (float64, bool) {
 
 // brandTimes is a multiplier as the picture says it: a decimal under ten, whole from ten.
 func (l *cardLang) brandTimes(m float64) string {
-	if m >= 10 {
+	if m >= 9.95 { // 9.96 reads "10×", never "10.0×"
 		return l.float(math.Round(m), 0) + "×"
 	}
 	return l.float(math.Round(m*10)/10, -1) + "×"
