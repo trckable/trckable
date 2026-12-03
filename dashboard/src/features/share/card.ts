@@ -12,7 +12,7 @@ export const formatOf = (shape: Shape) => FORMATS.find((f) => f.id === shape) ??
 
 /** The cards the studio shows: each is a card template of the server. */
 export type CardId = 'overview' | 'changed' | 'bestday' | 'milestone' | 'sources' | 'search' | 'brand' | 'toppage' | 'leaderboard'
-export type BrandWhy = 'search' | 'error' | 'young' | 'few'
+export type BrandWhy = 'search' | 'error' | 'none' | 'young' | 'few'
 /** What a card needs of the site; without it the card is not offered. */
 export type Need = 'data' | 'changed' | 'bestday' | 'sources' | 'search' | 'brand'
 export type Group = 'people' | 'milestones' | 'sources' | 'pages'
@@ -86,7 +86,7 @@ export type Fact = { name: string; value: string }
 export type Facts = { template: string; domain: string; big: string; label: string; /** The period's dates, or the day of a best day or milestone. */ foot: string; change?: string; dir?: number; vs?: string; rows?: Fact[]; stats?: Fact[]; /** Nothing behind the card: the post is the server's own line. */ empty?: boolean }
 
 /** The numbers in words, and the post's text; the has_ flags say which cards the site can make. */
-export type CardWords = { /** The site's first day with data, the earliest a period can start. */ first_day?: string; has_data: boolean; has_sources: boolean; has_changed: boolean; has_search: boolean; has_bestday: boolean; has_brand?: boolean; /** Why the brand picture cannot be made yet, and how much of it the site has. */ brand_why?: BrandWhy; brand_have?: number; has_milestone: boolean; post: string; facts?: Facts }
+export type CardWords = { /** The site's first day with data, the earliest a period can start. */ first_day?: string; has_data: boolean; has_sources: boolean; has_changed: boolean; has_search: boolean; has_bestday: boolean; has_brand?: boolean; /** Why the brand picture cannot be made yet, and how much of it the site has. */ brand_why?: BrandWhy; brand_have?: number; brand_name?: string; has_milestone: boolean; post: string; facts?: Facts }
 
 /** What the site has to show, by what a card needs. */
 export const hasOf = (w: CardWords | null): Record<Need, boolean> => ({ data: w?.has_data ?? true, sources: w?.has_sources ?? true, changed: w?.has_changed ?? true, search: w?.has_search ?? true, bestday: w?.has_bestday ?? true, brand: w?.has_brand ?? false })

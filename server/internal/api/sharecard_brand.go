@@ -79,6 +79,8 @@ func brandOfRows(rows []gsc.Row, last time.Time) brandReading {
 // why says what the site still lacks to make the picture ("" when it has enough) and how much of it it has.
 func (r brandReading) why() (string, int) {
 	switch {
+	case r.dataWeeks == 0:
+		return brandWhyNone, 0
 	case r.dataWeeks < brandMinData:
 		return brandWhyYoung, r.dataWeeks
 	case r.current < brandMinNow:
@@ -142,6 +144,7 @@ func brandWords(l *cardLang, r brandReading, last time.Time) brandLine {
 const (
 	brandWhySearch = "search" // Search Console is off or not connected to a property
 	brandWhyError  = "error"  // Google did not answer
+	brandWhyNone   = "none"   // not one search for the brand name: most likely the name is not what people type
 	brandWhyYoung  = "young"  // fewer than brandMinData weeks of data
 	brandWhyFew    = "few"    // fewer than brandMinNow searches in the 28 days
 )
@@ -165,7 +168,7 @@ func (a *API) brandPicture(c cardReading, n *cardNumbers) {
 	}
 	last := startOfDay(a.Now().In(c.loc), c.loc).AddDate(0, 0, -brandLagDays)
 	from := last.AddDate(0, 0, -(brandWeeks*7 - 1))
-	body, _, err := a.searchBody(c.r.Context(), c.site, conn, c.loc, gsc.Query{From: from, To: last, Dimension: "date", Contains: brand, Limit: 1000}, from, last)
+	body, _, err := a.searchBody(c.r.Context(), c.site, conn, c.loc, gsc.Query{From: from, To: last, Dimension: "date", Matches: gsc.BrandRegex(brand), Limit: 1000}, from, last)
 	if err != nil {
 		n.BrandWhy = brandWhyError
 		return
@@ -173,6 +176,9 @@ func (a *API) brandPicture(c cardReading, n *cardNumbers) {
 	rows, _ := body["rows"].([]gsc.Row)
 	reading := brandOfRows(rows, last)
 	n.BrandWhy, n.BrandHave = reading.why()
+	if n.BrandWhy == brandWhyNone {
+		n.BrandName = brand
+	}
 	if n.BrandWhy != "" {
 		return
 	}

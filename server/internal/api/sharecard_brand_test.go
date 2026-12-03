@@ -155,6 +155,9 @@ func TestBrandPictureSpec(t *testing.T) {
 func offered(r brandReading) bool { why, _ := r.why(); return why == "" }
 
 func TestBrandWhy(t *testing.T) {
+	if why, _ := brandOfRows(nil, brandLast).why(); why != brandWhyNone {
+		t.Errorf("no searches: %q", why)
+	}
 	rows := []gsc.Row{}
 	for d := 0; d < 7*7; d++ {
 		rows = append(rows, gsc.Row{Key: brandLast.AddDate(0, 0, -d).Format(time.DateOnly), Impressions: 5})

@@ -353,7 +353,7 @@ func (a *API) searchReport(w http.ResponseWriter, r *http.Request) {
 // asked now. The map it returns is the caller's own copy. On failure the
 // status says whose fault it was.
 func (a *API) searchBody(ctx context.Context, site string, c sqlite.SearchConsole, loc *time.Location, q gsc.Query, from, last time.Time) (map[string]any, int, error) {
-	key := strings.Join([]string{site, c.Property, q.Dimension, from.Format("2006-01-02"), last.Format("2006-01-02"), q.Page, q.Device, q.Contains}, "|")
+	key := strings.Join([]string{site, c.Property, q.Dimension, from.Format("2006-01-02"), last.Format("2006-01-02"), q.Page, q.Device, q.Contains, q.Matches}, "|")
 	st := a.searchInit()
 	st.mu.Lock()
 	if ans, ok := st.answers[key]; ok && a.Now().Sub(ans.at) < searchTTL {
