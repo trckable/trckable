@@ -141,8 +141,7 @@ test('looking at just one source filters the period, with the standard chip, and
   await open(page, 'sources')
   const rows = card(page).locator('.xt .xrw')
   await expect(rows).toHaveCount(4)
-  await rows.filter({ hasText: 'google.com' }).click()
-  // Google's details open under its row, inside the table card.
+  // Google's details are open under its row by default, inside the table card.
   const panel = card(page).locator('[data-xpanel="google"]')
   await expect(panel).toBeVisible()
   await panel.getByRole('button', { name: 'Look at just this source' }).click()
@@ -199,7 +198,7 @@ test('what needs payments shows no figures that are not there', async ({ page })
     await expect(lock).not.toContainText(/\$\s?\d/)
   }
   await open(page, 'sources')
-  await card(page).locator('.xrw', { hasText: 'google.com' }).click()
+  // Google's details are open by default.
   const panel = card(page).locator('[data-xpanel="google"]')
   await expect(panel.locator('.lkc')).toBeVisible()
   await expect(panel.locator('.lkc .lkc-s')).toHaveCount(0)
