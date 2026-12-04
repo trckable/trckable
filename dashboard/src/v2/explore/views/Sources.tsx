@@ -2,7 +2,7 @@
 // signups. A tap on Google opens what Google says in a panel beside the table.
 import { X } from 'lucide-react'
 import { fmtInt } from '../../../lib/format'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { answersApi, type AnswersReport, type Engine } from '../../../features/answers/api'
 import { hasAnswers } from '../../../lib/me'
 import { XNote } from '../../ui/XBits'
@@ -125,6 +125,15 @@ export function SourcesView({ x, d }: { x: XCtx; d: Table }) {
   const quality = asked.state === 'ok' ? (asked.data as QualityModel) : null
   const answers = useMentions(x.site.id, x.query)
   const row = d.rows.find((r) => isGoogle(r.val))?.val
+  // Google's details open by themselves the first time Sources shows, so the table never looks like there is nothing to open;
+  // once closed they stay closed while the page is open.
+  const opened = useRef(false)
+  const unfiltered = valueOf(x.filters, 'referrer') === null
+  useEffect(() => {
+    if (opened.current || row === undefined || !unfiltered) return
+    opened.current = true
+    if (x.source !== GOOGLE) x.setSource(GOOGLE)
+  }, [row, unfiltered, x])
   if (d.rows.length === 0) {
     // Nothing came from anywhere in this period; the table says so by the section's name, and Google's details, when asked for, still open.
     return (
@@ -145,6 +154,13 @@ export function SourcesView({ x, d }: { x: XCtx; d: Table }) {
       {seenNote(d, g) && <XNote>{seenNote(d, g)}</XNote>}
       {quality?.say === copy.qTooFew && <XNote>{copy.qTooFew}</XNote>}
       {valueOf(x.filters, 'referrer') === null && <XNote>{rowWords().source}</XNote>}
+      {x.conn.rev && (
+        <XNote>
+          <button type="button" className="xb" onClick={() => x.goTo('earners')}>
+            {copy.revenueBySource} {'›'}
+          </button>
+        </XNote>
+      )}
     </>
   )
 }

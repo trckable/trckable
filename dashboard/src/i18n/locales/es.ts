@@ -2417,6 +2417,7 @@ export default {
   'v2explore.done': 'Listo',
   'v2explore.deleteView': (name: string) => `Eliminar la vista ${name}`,
   'v2explore.pageDetails': 'Detalles de la página',
+  'v2explore.revenueBySource': 'Ingresos por fuente',
   'v2explore.pageDetailsHint': 'Mapa de calor, profundidad de scroll, velocidad',
   'v2explore.exportCsv': 'Exportar CSV',
   'v2explore.exportHint': 'Esta tabla, con tus filtros',

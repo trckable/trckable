@@ -56,7 +56,6 @@ function Note({ tab, x }: { tab: Tab; x: XCtx }) {
         )}
       </XNote>
     )
-  if (tab === 'sources') return <XNote>{rowWords().source}</XNote>
   if (tab === 'utm') return <XNote>{copy.noteUtm}</XNote>
   if (tab === 'outbound') return <XNote>{copy.noteLinks}</XNote>
   return null

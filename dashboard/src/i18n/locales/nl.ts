@@ -2411,6 +2411,7 @@ export default {
   'v2explore.done': 'Klaar',
   'v2explore.deleteView': (name: string) => `Weergave ${name} verwijderen`,
   'v2explore.pageDetails': 'Paginadetails',
+  'v2explore.revenueBySource': 'Omzet per bron',
   'v2explore.pageDetailsHint': 'Heatmap, scrolldiepte, snelheid',
   'v2explore.exportCsv': 'CSV exporteren',
   'v2explore.exportHint': 'Deze tabel, met je filters',

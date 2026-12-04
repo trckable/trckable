@@ -2412,6 +2412,7 @@ export default {
   'v2explore.done': 'Terminé',
   'v2explore.deleteView': (name: string) => `Supprimer la vue ${name}`,
   'v2explore.pageDetails': 'Détails de la page',
+  'v2explore.revenueBySource': 'Revenus par source',
   'v2explore.pageDetailsHint': 'Heatmap, profondeur de défilement, vitesse',
   'v2explore.exportCsv': 'Exporter en CSV',
   'v2explore.exportHint': 'Ce tableau, avec vos filtres',

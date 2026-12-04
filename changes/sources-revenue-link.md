@@ -1,0 +1,1 @@
+Explore → Sources opens with Google's details already open under its row, so it is clear there is more to see. With payments connected, the All sources table ends with a "Revenue by source" link that opens Sources that pay.
