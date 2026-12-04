@@ -51,6 +51,6 @@ describe('a dialog keeps its size across steps', () => {
 
   it('Add a site: every step of the wizard is one frame, one size', () => {
     const src = readFileSync(join(import.meta.dirname, '../features/install/AddWizard.tsx'), 'utf8')
-    expect([...src.matchAll(/size: '(sm|md|lg)'/g)].map((m) => m[1])).toEqual(['lg'])
+    expect([...src.matchAll(/size: '(sm|md|lg)'/g)].map((m) => m[1])).toEqual(['md'])
   })
 })
