@@ -173,3 +173,16 @@ func TestBrandWhy(t *testing.T) {
 		t.Errorf("few searches: %q %d", why, have)
 	}
 }
+
+func TestBrandName(t *testing.T) {
+	for _, c := range []struct{ set, domain, want string }{
+		{"", "kalendarfestash.com", "kalendarfestash"},
+		{"kalendarfestash.com", "kalendarfestash.com", "kalendarfestash"},
+		{" www.Shop.de ", "x.com", "shop"},
+		{"Kalendar Festash", "kalendarfestash.com", "Kalendar Festash"},
+	} {
+		if got := brandName(c.set, c.domain); got != c.want {
+			t.Errorf("brandName(%q, %q) = %q, want %q", c.set, c.domain, got, c.want)
+		}
+	}
+}
