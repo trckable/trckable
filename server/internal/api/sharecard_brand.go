@@ -3,6 +3,7 @@ package api
 import (
 	"fmt"
 	"math"
+	"regexp"
 	"strings"
 	"time"
 
@@ -34,6 +35,22 @@ func brandDefault(domain string) string {
 		d = d[:i]
 	}
 	return d
+}
+
+// domainLike is a name written as an address ("kalendarfestash.com", "www.shop.de"): no spaces, a dot, and an ending of letters.
+var domainLike = regexp.MustCompile(`^(?i)[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,24}$`)
+
+// brandName is the name the picture counts searches for: the one set, else the domain's. A name set as an address counts
+// as its first label, since people search "kalendarfestash", not "kalendarfestash.com".
+func brandName(set, domain string) string {
+	b := strings.TrimSpace(set)
+	if b == "" || domainLike.MatchString(b) {
+		if b == "" {
+			b = domain
+		}
+		return brandDefault(b)
+	}
+	return b
 }
 
 // brandReading is what the weeks add up to.
@@ -159,10 +176,7 @@ func (a *API) brandPicture(c cardReading, n *cardNumbers) {
 	if err != nil || conn.Property == "" {
 		return
 	}
-	brand := strings.TrimSpace(conn.Brand)
-	if brand == "" {
-		brand = brandDefault(c.domain)
-	}
+	brand := brandName(conn.Brand, c.domain)
 	if brand == "" {
 		return
 	}
