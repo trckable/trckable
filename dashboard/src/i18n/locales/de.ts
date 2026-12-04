@@ -2414,6 +2414,7 @@ export default {
   'v2explore.done': 'Fertig',
   'v2explore.deleteView': (name: string) => `Ansicht ${name} löschen`,
   'v2explore.pageDetails': 'Seitendetails',
+  'v2explore.revenueBySource': 'Umsatz nach Quelle',
   'v2explore.pageDetailsHint': 'Heatmap, Scrolltiefe, Tempo',
   'v2explore.exportCsv': 'CSV exportieren',
   'v2explore.exportHint': 'Diese Tabelle, mit deinen Filtern',

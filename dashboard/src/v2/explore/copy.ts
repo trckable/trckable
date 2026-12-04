@@ -30,6 +30,7 @@ export const copy = defineCopy('v2explore', {
   done: 'Done',
   deleteView: (name: string) => `Delete view ${name}`,
   pageDetails: 'Page details',
+  revenueBySource: 'Revenue by source',
   pageDetailsHint: 'Heatmap, scroll depth, speed',
   exportCsv: 'Export CSV',
   exportHint: 'This table, with your filters',
