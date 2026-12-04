@@ -35,6 +35,16 @@ describe('the overview', () => {
     expect(o.kcs[0]).toMatchObject({ note: { c: 'up', t: '2× vs usual' }, st: '' })
     expect(mapOverview(report(result(40), result(100)), none).kcs[0]).toMatchObject({ note: { c: 'dn' }, st: 'dn' })
   })
+  it('says nothing against any period when the comparison is off', () => {
+    const cur = result(200, { goals: [{ value: 'signup', label: 'signed up', visitors: 12 }], money: money(30500) })
+    const o = mapOverview(report(cur, result(100)), { ...none, money: (m) => `$${m / 100}`, off: true })
+    expect(o.kcs.map((k) => k.icon)).toEqual(['people', 'goal', 'sales', 'leave'])
+    expect(o.kcs.map((k) => k.note)).toEqual([{ c: '', t: '' }, { c: '', t: '' }, { c: '', t: '' }, { c: '', t: '' }])
+    const down = mapOverview(report(result(40), result(100)), { ...none, off: true })
+    expect(down.kcs.map((k) => k.st)).toEqual(['', '', '', ''])
+    expect(mapOverview(report(result(40), result(100)), none).kcs[0].st).toBe('dn')
+    expect(mapOverview(report(result(200), result(100)), none).kcs[0].note.t).toBe('2× vs usual')
+  })
   it('names the first goal that anyone reached, and puts money in the third place when it is on', () => {
     const cur = result(100, { goals: [{ value: 'signup', label: 'signed up', visitors: 12 }], money: money(30500) })
     const o = mapOverview(report(cur, result(100)), { ...none, money: (m) => `$${m / 100}` })

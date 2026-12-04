@@ -36,37 +36,38 @@ function shapeOf(r: Report, against?: string): Shape | null {
 }
 
 /** The overview's four cards: people, a goal (or views), money (or uptime), and who left after one page. */
-export function mapOverview(r: Report, o: { money?: (minor: number) => string; uptime: Uptime | null; now: ISODate; basis?: Basis; against?: string; once?: boolean }): Overview {
+export function mapOverview(r: Report, o: { money?: (minor: number) => string; uptime: Uptime | null; now: ISODate; basis?: Basis; against?: string; once?: boolean; off?: boolean }): Overview {
   const cur = r.current
   const prev = r.previous
   const base = !!prev && baseEnough(prev.kpis.visitors)
-  const pe = (s: Stat): Kc['note'] => noteOf(s, copy.vs[o.basis ?? 'usual'], o.basis && o.basis !== 'usual' ? copy.asBefore : copy.asUsual, '', prev ? copy.tooLittleBefore : '')
+  const dn = (s: Stat): 'dn' | '' => (!o.off && s.st === 'dn' ? 'dn' : '')
+  const pe = (s: Stat): Kc['note'] => o.off ? { c: '', t: '' } : noteOf(s, copy.vs[o.basis ?? 'usual'], o.basis && o.basis !== 'usual' ? copy.asBefore : copy.asUsual, '', prev ? copy.tooLittleBefore : '')
   const people = statOf(cur.kpis.visitors, prev?.kpis.visitors, base)
   const goal = (cur.goals ?? []).find((g) => g.visitors > 0)
   const gs = goal ? statOf(goal.visitors, prev?.goals?.find((g) => g.value === goal.value)?.visitors, base) : null
   const views = statOf(cur.kpis.pageviews, prev?.kpis.pageviews, base)
   const series = cur.series ?? []
   const kcs: Kc[] = [
-    { icon: 'people', label: copy.people, val: fmtInt(people.v), ...(o.once ? { unit: copy.oncePerDay } : {}), note: pe(people), vals: series.map((p) => p.visitors), st: people.st === 'dn' ? 'dn' : '', ...appChip(cur.dims.device_app, cur.kpis.visitors) },
+    { icon: 'people', label: copy.people, val: fmtInt(people.v), ...(o.once ? { unit: copy.oncePerDay } : {}), note: pe(people), vals: series.map((p) => p.visitors), st: dn(people), ...appChip(cur.dims.device_app, cur.kpis.visitors) },
     goal && gs
-      ? { icon: 'goal', label: cap(goal.label || goal.value), val: fmtInt(goal.visitors), note: pe(gs), vals: [], share: people.v ? goal.visitors / people.v : 0, col: 'var(--mk-blue)', st: gs.st === 'dn' ? 'dn' : '' }
-      : { icon: 'eye', label: copy.kc.views, val: fmtInt(views.v), note: pe(views), vals: series.map((p) => p.pageviews), col: 'var(--mk-blue)', st: views.st === 'dn' ? 'dn' : '' },
+      ? { icon: 'goal', label: cap(goal.label || goal.value), val: fmtInt(goal.visitors), note: pe(gs), vals: [], share: people.v ? goal.visitors / people.v : 0, col: 'var(--mk-blue)', st: dn(gs) }
+      : { icon: 'eye', label: copy.kc.views, val: fmtInt(views.v), note: pe(views), vals: series.map((p) => p.pageviews), col: 'var(--mk-blue)', st: dn(views) },
   ]
   if (cur.money && o.money) {
     const m = statOf(cur.money.revenue, prev?.money?.revenue, base)
-    kcs.push({ icon: 'sales', label: copy.kc.money, val: o.money(cur.money.revenue), unit: copy.net, note: pe(m), vals: series.map((p) => p.revenue ?? 0), st: m.st === 'dn' ? 'dn' : '' })
+    kcs.push({ icon: 'sales', label: copy.kc.money, val: o.money(cur.money.revenue), unit: copy.net, note: pe(m), vals: series.map((p) => p.revenue ?? 0), st: dn(m) })
   } else kcs.push(uptimeKc(o.uptime))
   const worse = !tooFew(cur.kpis.sessions) && base && cur.kpis.bounce_rate > (prev?.kpis.bounce_rate ?? 1) + 0.04
   kcs.push({
     icon: 'leave',
     label: copy.kc.leave,
     val: tooFew(cur.kpis.sessions) ? '–' : fmtPct(cur.kpis.bounce_rate),
-    note: { c: worse ? 'dn' : '', t: worse ? copy.higher : copy.asUsual },
+    note: o.off ? { c: '', t: '' } : { c: worse ? 'dn' : '', t: worse ? copy.higher : copy.asUsual },
     vals: series.flatMap((p) => (p.bounce_rate === undefined ? [] : [p.bounce_rate])),
     lo: 0,
     hi: 0.8,
     col: 'var(--mk-blue)',
-    st: worse ? 'dn' : '',
+    st: o.off || !worse ? '' : 'dn',
   })
   return {
     kcs,

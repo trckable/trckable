@@ -178,13 +178,13 @@ export async function loadTab(tab: Tab, c: DataCtx, signal: AbortSignal, soon?: 
     {
       // Measured against the same period as the changes below it: the cards and the table have to agree.
       const [report, uptime, google] = await Promise.all([cachedReport(c.site.id, plainQuery(c), undefined, signal), periodUptime(c), c.filters.length === 0 ? googleSeen(c, today, signal) : null])
-      return { ...mapOverview(report, { money: c.money, uptime, now: today, once: once(c), basis: 'previous', against: againstName(c.view.period, c.view.compare === 'none' ? 'previous' : c.view.compare, c.range) }), report, google }
+      return { ...mapOverview(report, { money: c.money, uptime, now: today, once: once(c), basis: 'previous', off: c.view.compare === 'none', against: againstName(c.view.period, c.view.compare === 'none' ? 'previous' : c.view.compare, c.range) }), report, google }
     }
     case 'overview': {
       const pre = basisOf({ range: c.range, filters: c.filters, compare: c.view.compare }) === 'usual' ? earlyOf(c) : null
       const [raw, uptime] = await Promise.all([cachedReport(c.site.id, plainQuery(c), undefined, signal), periodUptime(c)])
       const against = c.view.compare === 'none' ? undefined : againstName(c.view.period, c.view.compare, c.range)
-      const cards = (report: Report, basis: Basis) => mapOverview(report, { money: c.money, uptime, now: today, once: once(c), basis, against })
+      const cards = (report: Report, basis: Basis) => mapOverview(report, { money: c.money, uptime, now: today, once: once(c), basis, against, off: c.view.compare === 'none' })
       // The cards show from the plain report at once; the numbers told against the usual replace them when they are here.
       if (pre) soon?.({ ...cards(raw, 'previous'), report: raw })
       const { report, basis } = await toBasis(c, raw, pre)
