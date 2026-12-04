@@ -349,26 +349,31 @@ func PathOf(u string) string {
 	return p.Path
 }
 
-// BrandRegex matches a brand name however people space it: "kalendarfestash" also finds "kalendar festash",
+// BrandRegex matches any of the names however people space them: "kalendarfestash" also finds "kalendar festash",
 // "kalendar-festash" and "Kalendar.Festash", since each letter may be followed by a space, dot or dash.
-func BrandRegex(name string) string {
-	var b strings.Builder
-	b.WriteString("(?i)")
-	first := true
-	for _, r := range strings.ToLower(name) {
-		if strings.ContainsRune(" .-_", r) {
-			continue
+func BrandRegex(names ...string) string {
+	var alts []string
+	seen := map[string]bool{}
+	for _, name := range names {
+		var b strings.Builder
+		for _, r := range strings.ToLower(name) {
+			if strings.ContainsRune(" .-_", r) {
+				continue
+			}
+			if b.Len() > 0 {
+				b.WriteString(`[\s.\-_]?`)
+			}
+			if strings.ContainsRune(`\.+*?()|[]{}^$`, r) {
+				b.WriteByte('\\')
+			}
+			b.WriteRune(r)
 		}
-		if !first {
-			b.WriteString(`[\s.\-_]?`)
+		if a := b.String(); a != "" && !seen[a] {
+			seen[a] = true
+			alts = append(alts, a)
 		}
-		first = false
-		if strings.ContainsRune(`\.+*?()|[]{}^$`, r) {
-			b.WriteByte('\\')
-		}
-		b.WriteRune(r)
 	}
-	return b.String()
+	return "(?i)(?:" + strings.Join(alts, "|") + ")"
 }
 
 // PageRegex matches one path on any scheme and with or without www — a

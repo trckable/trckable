@@ -23,4 +23,8 @@ func TestBrandRegex(t *testing.T) {
 	if !regexp.MustCompile(BrandRegex("a+b")).MatchString("a+b") {
 		t.Error("special characters are not escaped")
 	}
+	two := regexp.MustCompile(BrandRegex("Festash App", "kalendarfestash", "kalendarfestash"))
+	if !two.MatchString("festash app login") || !two.MatchString("kalendar festash") || two.MatchString("festash") {
+		t.Error("two names: each must match on its own, and nothing else")
+	}
 }

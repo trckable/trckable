@@ -292,7 +292,8 @@
 .sd-tile[aria-disabled='true'] {
   cursor: default;
 }
-.sd-tile[aria-disabled='true'] img {
+.sd-tile[aria-disabled='true'] img,
+.sd-tile[data-why] img {
   opacity: 0.4;
   filter: grayscale(1);
 }
