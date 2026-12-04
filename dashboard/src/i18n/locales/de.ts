@@ -515,7 +515,7 @@ export default {
   'share.hideBrand': 'trckable-Branding ausblenden',
   'share.brandWhy.search': 'Search Console verbinden',
   'share.brandWhy.error': 'Search Console hat nicht geantwortet',
-  'share.brandWhy.none': (name: string) => `Search Console hat keine Suchen mit „${name}“. Markennamen festlegen`,
+  'share.brandWhy.none': (name: string) => `Noch niemand hat bei Google nach „${name}“ gesucht`,
   'share.brandWhy.young': (weeks: number) => `Braucht 8 Wochen Daten (bisher ${weeks})`,
   'share.brandWhy.few': (n: number) => `Braucht 20 Suchen in 28 Tagen (bisher ${n})`,
   'share.domain': 'Domain',

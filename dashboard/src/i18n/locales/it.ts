@@ -512,7 +512,7 @@ export default {
   'share.hideBrand': 'Nascondi il marchio trckable',
   'share.brandWhy.search': 'Collega Search Console',
   'share.brandWhy.error': 'Search Console non ha risposto',
-  'share.brandWhy.none': (name: string) => `Search Console non ha ricerche con «${name}». Imposta il tuo brand`,
+  'share.brandWhy.none': (name: string) => `Nessuno ha ancora cercato «${name}» su Google`,
   'share.brandWhy.young': (weeks: number) => `Servono 8 settimane di dati (${weeks} finora)`,
   'share.brandWhy.few': (n: number) => `Servono 20 ricerche in 28 giorni (${n} finora)`,
   'share.domain': 'Dominio',
