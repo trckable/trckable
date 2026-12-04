@@ -506,6 +506,7 @@ export default {
   'share.hideBrand': 'Masquer la marque trckable',
   'share.brandWhy.search': 'Connectez Search Console',
   'share.brandWhy.error': 'Search Console n’a pas répondu',
+  'share.brandWhy.seeSearch': 'Personne ne cherche encore votre nom. Ouvrir Vu sur Google →',
   'share.brandWhy.none': (name: string) => `Personne n’a encore cherché « ${name} » sur Google`,
   'share.brandWhy.young': (weeks: number) => `Il faut 8 semaines de données (${weeks} pour l’instant)`,
   'share.brandWhy.few': (n: number) => `Il faut 20 recherches en 28 jours (${n} pour l’instant)`,

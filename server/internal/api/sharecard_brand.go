@@ -182,7 +182,7 @@ func (a *API) brandPicture(c cardReading, n *cardNumbers) {
 	}
 	last := startOfDay(a.Now().In(c.loc), c.loc).AddDate(0, 0, -brandLagDays)
 	from := last.AddDate(0, 0, -(brandWeeks*7 - 1))
-	body, _, err := a.searchBody(c.r.Context(), c.site, conn, c.loc, gsc.Query{From: from, To: last, Dimension: "date", Matches: gsc.BrandRegex(brand), Limit: 1000}, from, last)
+	body, _, err := a.searchBody(c.r.Context(), c.site, conn, c.loc, gsc.Query{From: from, To: last, Dimension: "date", Matches: gsc.BrandRegex(brand, brandDefault(c.domain)), Limit: 1000}, from, last)
 	if err != nil {
 		n.BrandWhy = brandWhyError
 		return

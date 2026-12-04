@@ -505,6 +505,7 @@ export default {
   'share.hideBrand': 'trckable-branding verbergen',
   'share.brandWhy.search': 'Koppel Search Console',
   'share.brandWhy.error': 'Search Console gaf geen antwoord',
+  'share.brandWhy.seeSearch': 'Nog niemand zoekt op je naam. Open Gezien op Google →',
   'share.brandWhy.none': (name: string) => `Nog niemand zocht op Google naar ‘${name}’`,
   'share.brandWhy.young': (weeks: number) => `Heeft 8 weken data nodig (${weeks} tot nu toe)`,
   'share.brandWhy.few': (n: number) => `Heeft 20 zoekopdrachten in 28 dagen nodig (${n} tot nu toe)`,

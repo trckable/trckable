@@ -236,7 +236,9 @@ function addBrandWaiting(tabs: Tab[], words: CardWords | null): Tab[] {
     young: copy.brandWhy.young(have),
     few: copy.brandWhy.few(have),
   }
-  const tile: Tile = { key: 'brand', card: 'brand', name: copy.cards.brand, why: said[why] }
+  // No brand searches yet but Google has the topic searches: the tile says so and opens Seen in Google, the card with numbers.
+  const see = (why === 'none' || why === 'few') && words.has_search
+  const tile: Tile = { key: 'brand', card: 'brand', name: copy.cards.brand, why: see ? copy.brandWhy.seeSearch : said[why], go: see ? 'search' : undefined }
   const group = cardOf('brand').group
   return tabs.some((t) => t.group === group)
     ? tabs.map((t) => (t.group === group ? { ...t, tiles: [...t.tiles, tile] } : t))
