@@ -65,10 +65,10 @@ func (q Q) slowCost(ctx context.Context, p Params) (*SlowCost, error) {
 	if p.TZ == "" {
 		p.TZ = "UTC"
 	}
-	if err := acquireReport(ctx); err != nil {
+	if err := acquireRead(ctx); err != nil {
 		return nil, err
 	}
-	defer releaseReport()
+	defer releaseRead()
 	conn, err := q.conn(ctx, p.Site)
 	if err != nil {
 		return nil, err

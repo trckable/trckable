@@ -25,6 +25,11 @@ import (
 // Store wraps the control-plane database and an in-memory site cache.
 type Store struct {
 	DB *sql.DB
+	// Read is a second pool on the same file that can only read (query_only,
+	// WAL readers): who someone is, their sites and accounts are answered from
+	// it, so a writer holding the write lock never holds up a page load. Use
+	// reader(), which falls back to DB for a Store built without it.
+	Read *sql.DB
 	// Sealer encrypts what the store keeps for people's second step and the
 	// tokens of share links, with the instance key. Nil (tests, commands that
 	// never check a code) keeps new secrets as they are, refuses sealed ones,
@@ -75,7 +80,22 @@ func OpenUnmigrated(path string) (*Store, error) {
 		return nil, err
 	}
 	db.SetMaxOpenConns(4)
-	return &Store{DB: db, sites: map[string]ingest.Site{}}, nil
+	// No _txlock here: a read never takes the write lock, not even in a transaction.
+	read, err := sql.Open("sqlite", "file:"+path+"?_pragma=busy_timeout(5000)&_pragma=foreign_keys(ON)&_pragma=query_only(1)")
+	if err != nil {
+		db.Close()
+		return nil, err
+	}
+	read.SetMaxOpenConns(4)
+	return &Store{DB: db, Read: read, sites: map[string]ingest.Site{}}, nil
+}
+
+// reader is the pool for reads that must not wait for a writer.
+func (s *Store) reader() *sql.DB {
+	if s.Read != nil {
+		return s.Read
+	}
+	return s.DB
 }
 
 // Migrate applies the pending migrations and loads the sites.
@@ -1501,7 +1521,7 @@ func (s *Store) SiteRowOf(ctx context.Context, id string) (SiteRow, error) {
 }
 
 func (s *Store) listSites(ctx context.Context, where string, args ...any) ([]SiteRow, error) {
-	rows, err := s.DB.QueryContext(ctx, `SELECT id, domain, name, timezone, currency, proxy_key, last_event_at, created_at, max(created_at, coalesce((SELECT since FROM site_watch WHERE site_id = sites.id), 0)) FROM sites `+where+` ORDER BY created_at`, args...) //nolint:gosec // where is a constant fragment from the two callers above; values are bound as parameters
+	rows, err := s.reader().QueryContext(ctx, `SELECT id, domain, name, timezone, currency, proxy_key, last_event_at, created_at, max(created_at, coalesce((SELECT since FROM site_watch WHERE site_id = sites.id), 0)) FROM sites `+where+` ORDER BY created_at`, args...) //nolint:gosec // where is a constant fragment from the two callers above; values are bound as parameters
 	if err != nil {
 		return nil, err
 	}
@@ -1547,7 +1567,12 @@ func (s *Store) PruneSalts(ctx context.Context) {
 func (s *Store) Ping(ctx context.Context) error { return s.DB.PingContext(ctx) }
 
 // Close closes the database.
-func (s *Store) Close() error { return s.DB.Close() }
+func (s *Store) Close() error {
+	if s.Read != nil {
+		_ = s.Read.Close()
+	}
+	return s.DB.Close()
+}
 
 // normalizeDomain accepts whatever people paste ("https://www.Example.com/"):
 // scheme first, then "www.", then any path — events arrive as bare hostnames.
@@ -1581,7 +1606,7 @@ func NewSiteID() string {
 // SiteZone is a site's time zone; UTC when the site is not found.
 func (s *Store) SiteZone(ctx context.Context, site string) string {
 	var tz string
-	if err := s.DB.QueryRowContext(ctx, `SELECT timezone FROM sites WHERE id = ?`, site).Scan(&tz); err != nil {
+	if err := s.reader().QueryRowContext(ctx, `SELECT timezone FROM sites WHERE id = ?`, site).Scan(&tz); err != nil {
 		return "UTC"
 	}
 	return tz
@@ -1590,7 +1615,7 @@ func (s *Store) SiteZone(ctx context.Context, site string) string {
 // SiteAccount is the account a site belongs to.
 func (s *Store) SiteAccount(ctx context.Context, site string) (string, error) {
 	var account string
-	err := s.DB.QueryRowContext(ctx, `SELECT account_id FROM sites WHERE id = ?`, site).Scan(&account)
+	err := s.reader().QueryRowContext(ctx, `SELECT account_id FROM sites WHERE id = ?`, site).Scan(&account)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", auth.ErrNotFound
 	}

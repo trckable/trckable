@@ -265,21 +265,42 @@ func maxRows(export bool) int {
 	return 100
 }
 
-// concurrentReports is how many reports read the store at the same time.
-const concurrentReports = 4
+// concurrentReads is how many analytics reads use the store at the same time:
+// DuckDB has two threads, so more only fight over them and make every read slow.
+const concurrentReads = 2
 
-var reportSlots = make(chan struct{}, concurrentReports)
+// readWait is how long a read waits for a free slot before it answers ErrBusy.
+// A variable for the tests.
+var readWait = 5 * time.Second
 
-func acquireReport(ctx context.Context) error {
+// ErrBusy is a read that found every slot taken for readWait. It is a time
+// out, so what answers a read that ran out of time answers it too (a busy
+// message with a moment to wait, never a hang).
+var ErrBusy = fmt.Errorf("the analytics store is busy: %w", context.DeadlineExceeded)
+
+var readSlots = make(chan struct{}, concurrentReads)
+
+// acquireRead takes a slot to read the store, waiting for one at most readWait
+// (ErrBusy) or until ctx ends (its own error). Give it back with releaseRead.
+func acquireRead(ctx context.Context) error {
 	select {
-	case reportSlots <- struct{}{}:
+	case readSlots <- struct{}{}:
 		return nil
+	default:
+	}
+	t := time.NewTimer(readWait)
+	defer t.Stop()
+	select {
+	case readSlots <- struct{}{}:
+		return nil
+	case <-t.C:
+		return ErrBusy
 	case <-ctx.Done():
 		return ctx.Err()
 	}
 }
 
-func releaseReport() { <-reportSlots }
+func releaseRead() { <-readSlots }
 
 // Report runs a full report.
 func (q Q) Report(ctx context.Context, p Params) (*Result, error) {
@@ -314,10 +335,10 @@ func (q Q) report(ctx context.Context, p Params) (*Result, error) {
 	// Only a few reports read at once: a burst of them (a launch) queues here
 	// instead of fighting over memory and cores, and a caller whose time runs
 	// out while waiting gives up with its context's error.
-	if err := acquireReport(ctx); err != nil {
+	if err := acquireRead(ctx); err != nil {
 		return nil, err
 	}
-	defer releaseReport()
+	defer releaseRead()
 	conn, err := q.DB.Conn(ctx)
 	if err != nil {
 		return nil, err

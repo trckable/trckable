@@ -137,11 +137,10 @@ type API struct {
 	nowCache   nowCache     // Live mode's answers, two seconds each
 	suggested  suggestCache // Answers' suggested questions, ten minutes each
 	surges     surge.Book   // each site's busy spell, if it has one
-	storyMu    sync.Mutex
-	stories    map[string]storyEntry // how each site's surge went, kept half a minute
-	busier     busierCache           // each site's "busier than usual" answer, kept half a minute
-	bell       bellCache             // each person's bell list, kept half a minute
-	refIcons   *refIcons             // the icons of referring sites, fetched and kept here
+	looks      surgeLooks   // what the last look at each site's surge found
+	busier     busierCache  // each site's "busier than usual" answer, kept half a minute
+	bell       bellCache    // each person's bell list, kept half a minute
+	refIcons   *refIcons    // the icons of referring sites, fetched and kept here
 	search     *searchState
 	searchOnce sync.Once
 	loginRate  *attempts
@@ -157,6 +156,9 @@ type API struct {
 	// SiteChanged is told whenever a site's settings or modules change (empty:
 	// all of them), so what is built from them can be rebuilt.
 	SiteChanged func(site string)
+
+	// surgeCompute replaces the look at a site's surge; tests only.
+	surgeCompute func(ctx context.Context, site string) (*surge.Surge, *surge.Story, bool)
 
 	// ReservedHosts are names that can never be a share domain, besides the
 	// dashboard's own address (TRCKABLE_RESERVED_HOSTS).

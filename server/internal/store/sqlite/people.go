@@ -229,7 +229,7 @@ func (s *Store) SetMustChange(ctx context.Context, id string, must bool) error {
 // MustChange reports whether someone still has a password chosen for them.
 func (s *Store) MustChange(ctx context.Context, id string) bool {
 	var v int
-	err := s.DB.QueryRowContext(ctx, `SELECT must_change FROM users WHERE id = ?`, id).Scan(&v)
+	err := s.reader().QueryRowContext(ctx, `SELECT must_change FROM users WHERE id = ?`, id).Scan(&v)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		// Unknown, so ask for the change: a failed read must not let someone
 		// skip it.

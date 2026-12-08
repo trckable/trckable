@@ -9,12 +9,8 @@ import (
 	"time"
 )
 
-const (
-	// Cooldown is the least between two surges starting on one site.
-	Cooldown = 3 * time.Hour
-	// Fresh is how long a reading is reused: asking again sooner changes nothing.
-	Fresh = 30 * time.Second
-)
+// Cooldown is the least between two surges starting on one site.
+const Cooldown = 3 * time.Hour
 
 // Why is what the people online have in common, in real numbers.
 type Why struct {
@@ -72,9 +68,8 @@ const (
 )
 
 type track struct {
-	cur     *Surge
-	last    time.Time // when the last surge began
-	checked time.Time
+	cur  *Surge
+	last time.Time // when the last surge began
 }
 
 // Book follows each site's surge in memory: whether one is on, and when the
@@ -131,17 +126,6 @@ func (b *Book) Active(site string) bool {
 	return t != nil && t.cur != nil
 }
 
-// Recent is the surge on now, when the last look was within Fresh: no need to look again.
-func (b *Book) Recent(site string, now time.Time) (*Surge, bool) {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	t := b.sites[site]
-	if t == nil || t.checked.IsZero() || now.Sub(t.checked) >= Fresh || now.Before(t.checked) {
-		return nil, false
-	}
-	return copyOf(t.cur), true
-}
-
 func copyOf(s *Surge) *Surge {
 	if s == nil {
 		return nil
@@ -156,7 +140,6 @@ func (b *Book) Step(site string, now time.Time, r Reading) (Act, *Surge) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	t := b.of(site)
-	t.checked = now
 	if t.cur != nil {
 		if r.Busy {
 			if r.Online > t.cur.Online {

@@ -86,6 +86,9 @@ func (a *API) busierNow(w http.ResponseWriter, r *http.Request) {
 		loc = time.UTC
 	}
 	out, err := a.busierRead(r.Context(), q, site, now, loc)
+	if readBusy(w, err) {
+		return
+	}
 	if err != nil {
 		fail(w, http.StatusInternalServerError, err.Error())
 		return

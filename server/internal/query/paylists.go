@@ -63,10 +63,10 @@ func (q Q) payList(ctx context.Context, p Params, customers bool, limit, offset 
 		cur = "USD"
 	}
 	out := &PayPage{Currency: cur, Exponent: fx.Exponent(cur)}
-	if err := acquireReport(ctx); err != nil {
+	if err := acquireRead(ctx); err != nil {
 		return nil, err
 	}
-	defer releaseReport()
+	defer releaseRead()
 	facts, enabled, err := q.Payments(ctx, p.Site, cur, p.From, p.To, p.Test)
 	if err != nil || !enabled || len(facts) == 0 {
 		return out, err

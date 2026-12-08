@@ -22,6 +22,10 @@ func (q Q) SurgeUsualFrom(ctx context.Context, site string, now time.Time, loc *
 	if len(hosts) == 0 {
 		return 0, nil
 	}
+	if err := acquireRead(ctx); err != nil {
+		return 0, err
+	}
+	defer releaseRead()
 	marks, args := "", make([]any, 0, len(hosts))
 	for i, h := range hosts {
 		if i > 0 {
@@ -104,6 +108,10 @@ const SurgeAhead = 15 * time.Minute
 
 // SurgeWho reads the people online now. Every list counts distinct visitors.
 func (q Q) SurgeWho(ctx context.Context, site string, now time.Time) (*SurgeWho, error) {
+	if err := acquireRead(ctx); err != nil {
+		return nil, err
+	}
+	defer releaseRead()
 	now = now.UTC()
 	out := &SurgeWho{}
 	from := now.Add(-NowIdle)
@@ -166,6 +174,10 @@ const SurgeSlices = 12
 // five-minute slices, oldest first; the last slice ends at now, so it is the
 // online count itself.
 func (q Q) SurgeSeries(ctx context.Context, site string, now time.Time) ([]int64, error) {
+	if err := acquireRead(ctx); err != nil {
+		return nil, err
+	}
+	defer releaseRead()
 	now = now.UTC()
 	start := now.Add(-SurgeSlices * surgeBucket)
 	rows, err := q.DB.QueryContext(ctx, `SELECT (epoch_ms(ts) - ?) // 300000 AS b, count(DISTINCT visitor_id) FROM events
@@ -191,6 +203,10 @@ func (q Q) SurgeSeries(ctx context.Context, site string, now time.Time) ([]int64
 // from `from` to `to` (stored events, so it works for a moment long past),
 // oldest first. The window is cut to whole slices ending at `to`.
 func (q Q) SurgeSeriesBetween(ctx context.Context, site string, from, to time.Time) ([]int64, error) {
+	if err := acquireRead(ctx); err != nil {
+		return nil, err
+	}
+	defer releaseRead()
 	to = to.UTC()
 	n := int(to.Sub(from.UTC()) / surgeBucket)
 	if n < 1 {

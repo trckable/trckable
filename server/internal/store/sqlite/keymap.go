@@ -22,7 +22,7 @@ var (
 // UserKeymap returns a person's changed shortcuts (empty: all defaults).
 func (s *Store) UserKeymap(ctx context.Context, user string) (Keymap, error) {
 	var raw string
-	if err := s.DB.QueryRowContext(ctx, `SELECT keymap FROM users WHERE id = ?`, user).Scan(&raw); err != nil {
+	if err := s.reader().QueryRowContext(ctx, `SELECT keymap FROM users WHERE id = ?`, user).Scan(&raw); err != nil {
 		return nil, err
 	}
 	km := Keymap{}
