@@ -2811,6 +2811,7 @@ export default {
   'v2explore.savedHint': 'Du findest sie unter Ansichten',
   'bell.title': 'Benachrichtigungen',
   'bell.markAll': 'Alle als gelesen markieren',
+  'bell.markAllFailed': 'Konnte nicht alles als gelesen markieren. Versuche es noch einmal.',
   'bell.settings': 'Alarm-Einstellungen',
   'bell.emptyTitle': 'Alles erledigt',
   'bell.emptyBody': 'Wir melden uns, wenn der Traffic steigt, eine Seite ausfällt oder dich jemand erwähnt.',

@@ -7,6 +7,7 @@ import { setEmail } from '../../lib/me'
 import { more } from '../../lib/apiMore'
 import { Bell } from './Bell'
 import { clearFeed, loadFeed, saveFeed, type FeedRow } from './feed'
+import { forgetRead } from './readState'
 import { useNotices } from './useNotices'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -37,6 +38,7 @@ const open = () => act(() => document.querySelector<HTMLButtonElement>('#bellBtn
 beforeEach(() => setEmail('a@x.com'))
 
 afterEach(() => {
+  forgetRead()
   setEmail()
   vi.restoreAllMocks()
   document.body.innerHTML = ''

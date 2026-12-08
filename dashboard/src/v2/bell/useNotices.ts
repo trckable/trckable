@@ -9,6 +9,8 @@ import { currentScope, isShared } from '../../lib/me'
 import { useV2Extras } from '../slots'
 import { onNowAnswer } from '../../features/live/api'
 import { visibleInterval } from '../../lib/visibleInterval'
+import { toast } from '../../components/Toast'
+import { copy } from './copy'
 import { useReadSet } from './readState'
 import { loadFeed, readFeed, saveFeed, type FeedRow } from './feed'
 import { arrange, fromFeed, fromSetup, withFeed } from './notices'
@@ -76,7 +78,16 @@ export function useNotices(sites: Site[]) {
   useEffect(() => {
     refreshExtra.current = bellRefresh
   })
-  const { read, mark: send, synced, sync: syncRead } = useReadSet(can)
+  const { read: marked, upto, mark: send, markAll: sendAll, synced, sync: syncRead } = useReadSet(can)
+  // What is read: what was marked (here, or as the account has it), the rows the server says are read (marked, or read up to a
+  // time), and, for what the server's list does not hold (a site's setup, a build's own rows), what is older than that time.
+  const read = useMemo(() => {
+    const fromServer = new Set(rows.map((r) => r.id))
+    const all = new Set(marked)
+    for (const r of rows) if (r.read) all.add(r.id)
+    for (const i of items) if (!fromServer.has(i.id) && i.at > 0 && i.at <= upto) all.add(i.id)
+    return all
+  }, [marked, upto, rows, items])
   const tell = useRef(send)
   useEffect(() => {
     tell.current = send
@@ -179,10 +190,12 @@ export function useNotices(sites: Site[]) {
   }, [sitesKey, can, refresh])
   const mark = useCallback((id: string | string[]) => send(Array.isArray(id) ? id : [id]), [send])
   const markAll = useCallback(() => {
-    bellMore?.readAll()
-    // Every row of this scope, the ones past the menu's cap too.
-    send([...new Set([...fromFeed(rows, sites, now).map((i) => i.id), ...items.map((i) => i.id)])])
-  }, [send, items, bellMore, rows, sites, now])
+    // Every row of this scope, the ones past the menu's cap too, read at once; the server keeps one time, not their ids. The build's own list is told too.
+    // Each part puts its own rows back to unread when it is not taken, and the person is told if either was not.
+    const ids = [...new Set([...fromFeed(rows, sites, now).map((i) => i.id), ...items.map((i) => i.id)])]
+    const own = bellMore ? Promise.resolve().then(() => bellMore.readAll()).then(() => true, () => false) : Promise.resolve(true)
+    void Promise.all([sendAll(ids), own]).then((done) => done.every(Boolean) || toast(copy.markAllFailed, 'error'))
+  }, [sendAll, items, bellMore, rows, sites, now])
   // Ready when the whole list can be drawn at once: the server's rows, what the account has read (or the list of last time, with this browser's marks) and the build's own rows.
   const complete = loaded && (synced || kept) && (bellMore?.ready ?? true)
   // Once the whole list has been drawn it stays drawn: a read of it again (here or in a build's own list) never brings the placeholder back.

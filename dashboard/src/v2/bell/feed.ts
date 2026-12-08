@@ -54,6 +54,8 @@ export interface FeedRow {
   /** Mention: the post's own address. */
   link?: string
   milestone?: Milestone
+  /** Whether this person has read it: the server's word (marked one by one, or read up to a time). */
+  read?: boolean
 }
 
 const KEY = 'trckable:bell:feed'

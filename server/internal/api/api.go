@@ -1109,8 +1109,8 @@ func (a *API) setKeys(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"keys": in.Keys})
 }
 
-// bellRead lists the notices this person has read, so the bell shows the same
-// unread count in any browser.
+// bellRead tells what this person has read, so the bell shows the same unread count in any browser: the ids marked one by
+// one, and `upto`, the time up to which they marked everything read (unix seconds, 0 when never).
 func (a *API) bellRead(w http.ResponseWriter, r *http.Request) {
 	p := r.Context().Value(ctxKey{}).(principal)
 	if p.user == nil {
@@ -1122,11 +1122,17 @@ func (a *API) bellRead(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"read": ids})
+	upto, err := a.Ctl.BellReadUpto(r.Context(), p.user.ID)
+	if err != nil {
+		fail(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	w.Header().Set("Cache-Control", "private, no-store")
+	writeJSON(w, http.StatusOK, map[string]any{"read": ids, "upto": upto})
 }
 
 // markBellRead adds notices to this person's read list: the ids given (one row, or a group's own id and its members), or
-// `all` for every row the bell lists now.
+// `all` for everything the bell has until now, however many rows that is: the time is kept, not a list of ids.
 func (a *API) markBellRead(w http.ResponseWriter, r *http.Request) {
 	p := r.Context().Value(ctxKey{}).(principal)
 	if p.user == nil {
@@ -1141,18 +1147,22 @@ func (a *API) markBellRead(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, "bad request")
 		return
 	}
+	now := a.Now().Unix()
 	if in.All {
-		rows, _, ok := a.bellList(r, p)
-		if !ok {
-			fail(w, http.StatusInternalServerError, "could not read the bell")
+		// What the time cannot vouch for yet (a day's row, the hour still going) is kept by id; a list that cannot be built
+		// leaves only the time, which still reads everything that has settled.
+		var keep []string
+		if rows, partial, ok := a.bellList(r, p); ok && !partial {
+			keep = unsettled(rows, now)
+		}
+		if err := a.Ctl.MarkBellReadAll(r.Context(), p.user.ID, keep, now, now); err != nil {
+			fail(w, http.StatusBadRequest, err.Error())
 			return
 		}
-		for _, x := range rows {
-			in.Read = append(in.Read, x.ID)
-		}
-		in.Read = in.Read[:min(len(in.Read), 100)]
+		writeJSON(w, http.StatusOK, map[string]any{"upto": now})
+		return
 	}
-	if err := a.Ctl.MarkBellRead(r.Context(), p.user.ID, in.Read, time.Now().Unix()); err != nil {
+	if err := a.Ctl.MarkBellRead(r.Context(), p.user.ID, in.Read, now); err != nil {
 		fail(w, http.StatusBadRequest, err.Error())
 		return
 	}

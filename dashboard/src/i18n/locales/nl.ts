@@ -2808,6 +2808,7 @@ export default {
   'v2explore.savedHint': 'Vind hem onder Weergaven',
   'bell.title': 'Meldingen',
   'bell.markAll': 'Alles als gelezen markeren',
+  'bell.markAllFailed': 'Kon niet alles als gelezen markeren. Probeer het opnieuw.',
   'bell.settings': 'Meldingsinstellingen',
   'bell.emptyTitle': 'Je bent helemaal bij',
   'bell.emptyBody': 'We laten het weten als het verkeer piekt, een site uitvalt of iemand je noemt.',

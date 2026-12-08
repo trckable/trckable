@@ -4,6 +4,7 @@ import { defineCopy } from '../../i18n'
 export const copy = defineCopy('bell', {
   title: 'Notifications',
   markAll: 'Mark all read',
+  markAllFailed: 'Could not mark everything as read. Try again.',
   settings: 'Alert settings',
   emptyTitle: 'You’re all caught up',
   emptyBody: 'We’ll tell you when traffic spikes, a site goes down or someone mentions you.',

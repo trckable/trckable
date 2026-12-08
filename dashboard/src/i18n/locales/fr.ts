@@ -2809,6 +2809,7 @@ export default {
   'v2explore.savedHint': 'Retrouvez-la dans Vues',
   'bell.title': 'Notifications',
   'bell.markAll': 'Tout marquer comme lu',
+  'bell.markAllFailed': 'Impossible de tout marquer comme lu. Réessayez.',
   'bell.settings': 'Réglages des alertes',
   'bell.emptyTitle': 'Tout est à jour',
   'bell.emptyBody': 'Nous vous prévenons quand le trafic monte, qu’un site tombe ou qu’on vous mentionne.',

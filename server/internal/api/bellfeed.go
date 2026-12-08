@@ -70,6 +70,8 @@ type bellRow struct {
 	Link string `json:"link,omitempty"`
 	// Milestone: the row as the milestone page tells it.
 	Milestone *sqlite.Milestone `json:"milestone,omitempty"`
+	// Found is when the bell first had the row, for what is told at the time it happened and found later (a mention).
+	Found int64 `json:"-"`
 }
 
 // bellGoal is one goal's count in the day's goals row, and when it was last reached (unix seconds).
@@ -208,12 +210,42 @@ func (a *API) bellFeed(w http.ResponseWriter, r *http.Request) {
 			done[id] = true
 		}
 	}
+	upto, _ := a.Ctl.BellReadUpto(r.Context(), p.user.ID)
 	out := make([]bellItem, len(rows))
 	for i, x := range rows {
-		out[i] = bellItem{bellRow: x, Read: done[x.ID]}
+		out[i] = bellItem{bellRow: x, Read: isRead(x, done, upto)}
 	}
 	w.Header().Set("Cache-Control", "private, no-store")
 	writeJSON(w, http.StatusOK, map[string]any{"user": p.user.ID, "account": p.account, "notifications": out, "partial": partial, "first": first})
+}
+
+// settled is the time from which a row can be called read by the time alone: when nothing more can come to it. A row kept by the
+// day, and one of an hour (a busy hour, a sale hour), is told at the start of its period but is still taking in until the end;
+// a mention is told at its post's time, but the bell had it only when it was found.
+func (x bellRow) settled() int64 {
+	switch {
+	case x.Day != "":
+		return x.At + 86400
+	case x.Kind == "sale", x.Kind == "busy" && x.What == "spike":
+		return x.At + 3600
+	}
+	return max(x.At, x.Found)
+}
+
+// isRead: marked one by one, or settled by the time everything was marked read up to.
+func isRead(x bellRow, marked map[string]bool, upto int64) bool {
+	return marked[x.ID] || (upto > 0 && x.settled() <= upto)
+}
+
+// unsettled is the ids of the rows the time `upto` cannot vouch for yet.
+func unsettled(rows []bellRow, upto int64) []string {
+	var out []string
+	for _, x := range rows {
+		if x.settled() > upto {
+			out = append(out, x.ID)
+		}
+	}
+	return out
 }
 
 // bellRows puts the sites' week together: one list, in the one order (at, then id). The second value is true when a source could not be read.
@@ -364,7 +396,7 @@ func (a *API) bellSite(r *http.Request, s sqlite.SiteRow, now time.Time, from in
 			ok = false
 		} else {
 			for _, m := range list {
-				out = append(out, bellRow{ID: "mention:" + strconv.FormatInt(m.ID, 10), Kind: "mention", Site: s.ID, At: m.PostedAt, Source: m.Source, Host: m.Host, Text: m.Title, Link: m.URL})
+				out = append(out, bellRow{ID: "mention:" + strconv.FormatInt(m.ID, 10), Kind: "mention", Site: s.ID, At: m.PostedAt, Found: m.FoundAt, Source: m.Source, Host: m.Host, Text: m.Title, Link: m.URL})
 			}
 		}
 	}
@@ -552,6 +584,10 @@ func (a *API) bellSite(r *http.Request, s sqlite.SiteRow, now time.Time, from in
 				}
 				x.goals = kept
 				row := bellRow{ID: id, Kind: "goal", Site: s.ID, At: x.last, Day: d, Goal: x.key, Goals: x.goals}
+				if row.At == 0 && derr == nil {
+					// A row has a time of its own whatever the store knew: the day's start.
+					row.At = day.Unix()
+				}
 				for _, g := range x.goals {
 					row.Count += g.Count
 				}

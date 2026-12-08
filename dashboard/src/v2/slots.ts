@@ -55,7 +55,8 @@ export interface V2Extras {
     refresh?: () => void
     /** False until the build's own list has been read once: the bell shows its single placeholder until then, so its rows and the public ones arrive together. Left out, the list counts as read. */
     ready?: boolean
-    readAll: () => void
+    /** Marks the build's own list read; rejects when it could not, and the build puts its rows back to unread. */
+    readAll: () => Promise<void>
     dismiss: (id: string) => void
     archive: { items: Notice[]; load: () => void; loading: boolean; words: { none: string } }
   }

@@ -20,6 +20,7 @@ import { useSettingsAddress } from "./features/settingsAddress";
 import { useLatest } from "./lib/update";
 import { setAccount, setAppVersion, setEmail, setRole } from "./lib/me";
 import { clearFeed } from "./v2/bell/feed";
+import { forgetRead } from "./v2/bell/readState";
 import { can } from "./lib/permissions";
 import { NoneShared, NoSites, useGate } from "./features/onboarding/Gate";
 // The header of every page is its own chunk, fetched at once after the first paint: the first load carries only the page's boxes.
@@ -65,6 +66,7 @@ function App() {
       const me = await early.me;
       if (!me) {
         clearFeed();
+        forgetRead();
         setBoot({ state: "login" });
         return;
       }
