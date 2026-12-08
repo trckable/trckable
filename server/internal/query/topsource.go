@@ -14,10 +14,10 @@ func (q Q) TopSource(ctx context.Context, p Params) (string, error) {
 		p.TZ = "UTC"
 	}
 	p.Filters = nil
-	if err := acquireRead(ctx); err != nil {
+	if err := acquireReport(ctx); err != nil {
 		return "", err
 	}
-	defer releaseRead()
+	defer releaseReport()
 	conn, err := q.conn(ctx, p.Site)
 	if err != nil {
 		return "", err

@@ -59,10 +59,10 @@ func (q Q) Links(ctx context.Context, p Params) ([]Link, error) {
 	if limit <= 0 || limit > 100 {
 		limit = 50
 	}
-	if err := acquireRead(ctx); err != nil {
+	if err := acquireReport(ctx); err != nil {
 		return nil, err
 	}
-	defer releaseRead()
+	defer releaseReport()
 	conn, err := q.conn(ctx, p.Site)
 	if err != nil {
 		return nil, err

@@ -265,12 +265,29 @@ func maxRows(export bool) int {
 	return 100
 }
 
-// concurrentReads is how many analytics reads use the store at the same time:
-// DuckDB has two threads, so more only fight over them and make every read slow.
+// concurrentReports is how many reports read the store at the same time.
+const concurrentReports = 4
+
+var reportSlots = make(chan struct{}, concurrentReports)
+
+func acquireReport(ctx context.Context) error {
+	select {
+	case reportSlots <- struct{}{}:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+func releaseReport() { <-reportSlots }
+
+// concurrentReads is how many of the polled background reads (the busier and
+// surge scans) use the store at the same time: DuckDB has two threads, so more
+// only fight over them and make every read slow. Reports keep their own slots above.
 const concurrentReads = 2
 
-// readWait is how long a read waits for a free slot before it answers ErrBusy.
-// A variable for the tests.
+// readWait is how long such a read waits for a free slot before it answers
+// ErrBusy. A variable for the tests.
 var readWait = 5 * time.Second
 
 // ErrBusy is a read that found every slot taken for readWait. It is a time
@@ -280,8 +297,8 @@ var ErrBusy = fmt.Errorf("the analytics store is busy: %w", context.DeadlineExce
 
 var readSlots = make(chan struct{}, concurrentReads)
 
-// acquireRead takes a slot to read the store, waiting for one at most readWait
-// (ErrBusy) or until ctx ends (its own error). Give it back with releaseRead.
+// acquireRead takes a slot for a busier or surge read, waiting for one at most
+// readWait (ErrBusy) or until ctx ends (its own error). Give it back with releaseRead.
 func acquireRead(ctx context.Context) error {
 	select {
 	case readSlots <- struct{}{}:
