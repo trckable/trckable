@@ -1177,11 +1177,14 @@ var migrations = []string{
 	) WITHOUT ROWID;`,
 	// 91: the name people search for the site by (the brand searches card): empty is the domain's first label.
 	`ALTER TABLE search_console ADD COLUMN brand TEXT NOT NULL DEFAULT '';`,
-	// 92: the time up to which a person has read the whole bell (bellread.go): "mark all read" sets it, so no list of ids
-	// has to hold every row. A plain IF NOT EXISTS table, so a database stepped back and forward is safe.
+	// 92: the time up to which a person has read the whole bell of one team (bellread.go): "mark all read" sets it, so no list of
+	// ids has to hold every row. One row per person and team, so marking one team's bell never reads another's. A plain
+	// IF NOT EXISTS table, so a database stepped back and forward is safe.
 	`CREATE TABLE IF NOT EXISTS bell_read_upto (
-		user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-		upto    INTEGER NOT NULL
+		user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+		upto       INTEGER NOT NULL,
+		PRIMARY KEY (user_id, account_id)
 	) WITHOUT ROWID;`,
 }
 

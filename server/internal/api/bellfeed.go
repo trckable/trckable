@@ -210,7 +210,7 @@ func (a *API) bellFeed(w http.ResponseWriter, r *http.Request) {
 			done[id] = true
 		}
 	}
-	upto, _ := a.Ctl.BellReadUpto(r.Context(), p.user.ID)
+	upto, _ := a.Ctl.BellReadUpto(r.Context(), p.user.ID, p.account)
 	out := make([]bellItem, len(rows))
 	for i, x := range rows {
 		out[i] = bellItem{bellRow: x, Read: isRead(x, done, upto)}
@@ -221,13 +221,19 @@ func (a *API) bellFeed(w http.ResponseWriter, r *http.Request) {
 
 // settled is the time from which a row can be called read by the time alone: when nothing more can come to it. A row kept by the
 // day, and one of an hour (a busy hour, a sale hour), is told at the start of its period but is still taking in until the end;
-// a mention is told at its post's time, but the bell had it only when it was found.
+// a mention is told at its post's time, but the bell had it only when it was found; a site that is down, and a surge, are read
+// by id only, since they can reach the bell after the time they began.
 func (x bellRow) settled() int64 {
 	switch {
+	case x.Kind == "down" && x.Ended == nil, x.Kind == "busy" && x.What == "surge":
+		// Still going, or told when it began and found later: read only by its id, never by the time.
+		return math.MaxInt64
 	case x.Day != "":
 		return x.At + 86400
 	case x.Kind == "sale", x.Kind == "busy" && x.What == "spike":
 		return x.At + 3600
+	case x.Ended != nil:
+		return max(x.At, *x.Ended)
 	}
 	return max(x.At, x.Found)
 }

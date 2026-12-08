@@ -53,8 +53,8 @@ func TestBellMarkAllReadsEverythingAtAnySize(t *testing.T) {
 	}
 	url := g.srv.URL + "/api/v1/me/bell-read"
 	code, out := do(t, owner, "POST", url, `{"all":true}`, csrf, "1")
-	if code != 200 || int64(out["upto"].(float64)) != now.Unix() {
-		t.Fatalf("mark all: %d %v", code, out)
+	if _, answers := out["read"]; code != 200 || !answers || int64(out["upto"].(float64)) != now.Unix() {
+		t.Fatalf("mark all answers the ids it kept and the time: %d %v", code, out)
 	}
 	if left := unreadOf(feedOf(t, g, owner)); len(left) != 0 {
 		t.Fatalf("after marking all, unread: %v", left)
@@ -125,6 +125,7 @@ func TestBellMarkAllKeepsTodaysRowsRead(t *testing.T) {
 // Whether a row is read: marked by id, or settled at or before the time everything was marked read up to.
 func TestBellRowReadByTheTime(t *testing.T) {
 	marked := map[string]bool{"a": true}
+	ended, later := int64(60), int64(150)
 	cases := []struct {
 		name string
 		row  bellRow
@@ -136,6 +137,10 @@ func TestBellRowReadByTheTime(t *testing.T) {
 		{"at the time", bellRow{ID: "x", At: 100}, 100, true},
 		{"newer than the time", bellRow{ID: "x", At: 101}, 100, false},
 		{"marked by id, newer", bellRow{ID: "a", At: 500}, 100, true},
+		{"a site still down, begun before the time", bellRow{ID: "x", Kind: "down", At: 50}, 100, false},
+		{"a site that was down and is up again", bellRow{ID: "x", Kind: "down", At: 50, Ended: &ended}, 100, true},
+		{"back up after the time", bellRow{ID: "x", Kind: "down", At: 50, Ended: &later}, 100, false},
+		{"a surge, begun before the time", bellRow{ID: "x", Kind: "busy", What: "surge", At: 50}, 100, false},
 		{"a sale hour still going", bellRow{ID: "x", Kind: "sale", At: 100}, 3000, false},
 		{"a sale hour that is over", bellRow{ID: "x", Kind: "sale", At: 100}, 3700, true},
 		{"a day still going", bellRow{ID: "x", Kind: "milestone", Day: "2026-09-22", At: 100}, 5000, false},
@@ -158,6 +163,39 @@ func TestBellRowReadByTheTime(t *testing.T) {
 		if isRead(x, nil, 1000) && x.At > 1000 {
 			t.Fatalf("a row newer than the time is unread: %v", x.ID)
 		}
+	}
+}
+
+// A site that is down is read by its id only: one that reaches the bell after the time everything was read up to, though it
+// began before it, is unread; one that was open when everything was read stays read.
+func TestBellMarkAllNeverReadsAnOpenDownByTime(t *testing.T) {
+	g := newRig(t)
+	ctx := context.Background()
+	owner := client()
+	g.setup(t, owner)
+	url := g.srv.URL + "/api/v1/me/bell-read"
+	if code, _ := do(t, owner, "POST", url, `{"all":true}`, csrf, "1"); code != 200 {
+		t.Fatalf("mark all: %d", code)
+	}
+	g.advance(30 * time.Minute)
+	if _, err := g.ctl.StartIncident(ctx, g.site, "down", g.now.Add(-time.Hour).Unix(), "timeout"); err != nil {
+		t.Fatal(err)
+	}
+	open, _ := g.ctl.OpenIncident(ctx, g.site)
+	g.api.bell = bellCache{}
+	if left := unreadOf(feedOf(t, g, owner)); len(left) != 1 || left[0] != "down:"+open.ID {
+		t.Fatalf("a down row older than the time, reaching the bell after it, is unread: %v", left)
+	}
+	// Marked read by its id, it stays read when the site comes back up.
+	if code, _ := do(t, owner, "POST", url, `{"read":["down:`+open.ID+`"]}`, csrf, "1"); code != 200 {
+		t.Fatalf("mark one: %d", code)
+	}
+	if err := g.ctl.EndIncident(ctx, open.ID, g.advance(0).Unix(), nil); err != nil {
+		t.Fatal(err)
+	}
+	g.api.bell = bellCache{}
+	if left := unreadOf(feedOf(t, g, owner)); len(left) != 0 {
+		t.Fatalf("read by its id, up again: %v", left)
 	}
 }
 

@@ -3,7 +3,7 @@ import { act, StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { more } from '../../lib/apiMore'
-import { forgetRead, syncRead, useReadSet } from './readState'
+import { dropOldReadCopy, forgetRead, syncRead, useReadSet } from './readState'
 
 beforeEach(() => forgetRead())
 afterEach(() => vi.restoreAllMocks())
@@ -40,6 +40,18 @@ function mount() {
   act(() => root.render(<StrictMode><Probe /></StrictMode>))
   return { out, stop: () => act(() => root.unmount()) }
 }
+
+describe('the old local copy', () => {
+  afterEach(() => localStorage.clear())
+
+  it('is taken away at startup, and nothing else is', () => {
+    localStorage.setItem('trckable:bell:read', '["a"]')
+    localStorage.setItem('trckable:bell:feed', '{}')
+    dropOldReadCopy()
+    expect(localStorage.getItem('trckable:bell:read')).toBeNull()
+    expect(localStorage.getItem('trckable:bell:feed')).toBe('{}')
+  })
+})
 
 describe('the read set a bell shows', () => {
   afterEach(() => localStorage.clear())
@@ -139,6 +151,39 @@ describe('the read set a bell shows', () => {
     expect(out.current?.read.has('c')).toBe(true)
     expect(out.current?.upto).toBe(100)
     stop()
+  })
+
+  it('keeps what the server confirmed meanwhile when mark all is not taken, and tells what it confirmed', async () => {
+    let answer: (v: { read: string[]; upto: number }) => void = () => undefined
+    vi.spyOn(more, 'bellRead').mockReturnValue(new Promise((r) => (answer = r)))
+    vi.spyOn(more, 'markBellRead').mockResolvedValue({ read: [] })
+    let fail: (e: Error) => void = () => undefined
+    vi.spyOn(more, 'markAllBellRead').mockReturnValue(new Promise((_, r) => (fail = r)))
+    const saved = vi.fn()
+    const out: { current: ReturnType<typeof useReadSet> | null } = { current: null }
+    const Probe = () => {
+      out.current = useReadSet(true, 0, saved)
+      return null
+    }
+    const root = createRoot(document.createElement('div'))
+    act(() => root.render(<Probe />))
+    await act(() => new Promise((r) => setTimeout(r, 5)))
+    let done: Promise<boolean> = Promise.resolve(true)
+    act(() => {
+      done = out.current?.markAll(['a', 'b']) ?? done
+    })
+    // The account's list says 'a' is read while the mark is in flight.
+    answer({ read: ['a'], upto: 0 })
+    await act(() => Promise.resolve())
+    fail(new Error('offline'))
+    await act(async () => {
+      await done
+    })
+    expect(await done).toBe(false)
+    expect(out.current?.read.has('a')).toBe(true)
+    expect(out.current?.read.has('b')).toBe(false)
+    expect(saved).toHaveBeenCalledWith(new Set(['a']))
+    act(() => root.unmount())
   })
 
   it('does not let a read that was on its way when a mark was made take the mark back', async () => {

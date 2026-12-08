@@ -33,11 +33,11 @@ func (s *Store) BellRead(ctx context.Context, user string) ([]string, error) {
 	return out, rows.Err()
 }
 
-// BellReadUpto is the time (unix seconds) up to which a person has read the whole bell: every notice at or before it is read.
-// 0 when they never marked all.
-func (s *Store) BellReadUpto(ctx context.Context, user string) (int64, error) {
+// BellReadUpto is the time (unix seconds) up to which a person has read the whole bell of one team: every notice of it at or
+// before that time is read. 0 when they never marked all there.
+func (s *Store) BellReadUpto(ctx context.Context, user, account string) (int64, error) {
 	var upto int64
-	err := s.DB.QueryRowContext(ctx, `SELECT upto FROM bell_read_upto WHERE user_id = ?`, user).Scan(&upto)
+	err := s.DB.QueryRowContext(ctx, `SELECT upto FROM bell_read_upto WHERE user_id = ? AND account_id = ?`, user, account).Scan(&upto)
 	if errors.Is(err, sql.ErrNoRows) {
 		return 0, nil
 	}
@@ -59,16 +59,16 @@ func (s *Store) MarkBellRead(ctx context.Context, user string, ids []string, now
 	if len(ids) > bellPerPut {
 		return ErrBellRead
 	}
-	return s.markBellRead(ctx, user, ids, 0, now)
+	return s.markBellRead(ctx, user, "", ids, 0, now)
 }
 
-// MarkBellReadAll marks the whole bell read up to `upto` (it never goes back), and keeps `ids` besides: the rows whose own
+// MarkBellReadAll marks the whole bell of a team read up to `upto` (it never goes back; other teams' bells are not touched), and keeps `ids` besides: the rows whose own
 // time has not settled yet (a day's row, the hour still going), which the time alone would not read; no more than the list keeps.
-func (s *Store) MarkBellReadAll(ctx context.Context, user string, ids []string, upto, now int64) error {
-	return s.markBellRead(ctx, user, ids[:min(len(ids), bellKeep)], upto, now)
+func (s *Store) MarkBellReadAll(ctx context.Context, user, account string, ids []string, upto, now int64) error {
+	return s.markBellRead(ctx, user, account, ids[:min(len(ids), bellKeep)], upto, now)
 }
 
-func (s *Store) markBellRead(ctx context.Context, user string, ids []string, upto, now int64) error {
+func (s *Store) markBellRead(ctx context.Context, user, account string, ids []string, upto, now int64) error {
 	if err := checkBellIDs(ids); err != nil {
 		return err
 	}
@@ -78,8 +78,8 @@ func (s *Store) markBellRead(ctx context.Context, user string, ids []string, upt
 	}
 	defer tx.Rollback()
 	if upto > 0 {
-		if _, err := tx.ExecContext(ctx, `INSERT INTO bell_read_upto (user_id, upto) VALUES (?, ?)
-			ON CONFLICT(user_id) DO UPDATE SET upto = MAX(upto, excluded.upto)`, user, upto); err != nil {
+		if _, err := tx.ExecContext(ctx, `INSERT INTO bell_read_upto (user_id, account_id, upto) VALUES (?, ?, ?)
+			ON CONFLICT(user_id, account_id) DO UPDATE SET upto = MAX(upto, excluded.upto)`, user, account, upto); err != nil {
 			return err
 		}
 	}

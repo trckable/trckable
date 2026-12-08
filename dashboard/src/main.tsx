@@ -20,7 +20,7 @@ import { useSettingsAddress } from "./features/settingsAddress";
 import { useLatest } from "./lib/update";
 import { setAccount, setAppVersion, setEmail, setRole } from "./lib/me";
 import { clearFeed } from "./v2/bell/feed";
-import { forgetRead } from "./v2/bell/readState";
+import { dropOldReadCopy, forgetRead } from "./v2/bell/readState";
 import { can } from "./lib/permissions";
 import { NoneShared, NoSites, useGate } from "./features/onboarding/Gate";
 // The header of every page is its own chunk, fetched at once after the first paint: the first load carries only the page's boxes.
@@ -43,6 +43,7 @@ import "./phone.css"; // last: what it sets on a phone wins over the styles impo
 import { Footer } from "./components/Footer";
 void import("./kit/glass").then((m) => m.startGlass()); // the glass: its own small chunk, asked for at once, so the first load keeps its weight
 applySavedTheme();
+dropOldReadCopy(); // the read marks this browser used to keep: the server holds them now
 type Boot =
   | { state: "loading" }
   | { state: "setup" }

@@ -7,7 +7,7 @@ import { setEmail } from '../../lib/me'
 import { more } from '../../lib/apiMore'
 import { Bell } from './Bell'
 import { copy } from './copy'
-import { saveFeed, type FeedRow } from './feed'
+import { loadFeed, saveFeed, type FeedRow } from './feed'
 import { forgetRead } from './readState'
 import { V2ExtrasContext, type V2Extras } from '../slots'
 import { useNotices } from './useNotices'
@@ -88,7 +88,7 @@ describe('Mark all read', () => {
     m.stop()
   })
 
-  it('stays read when the bell is mounted again and when the page is loaded again: the server says so, this browser keeps no copy', async () => {
+  it('stays read when the bell is mounted again and when the page is loaded again, from the rows this browser kept, with no copy of the marks', async () => {
     saveFeed(`|u${who}@x.com`, many(150))
     vi.spyOn(more, 'notifications').mockReturnValue(new Promise(() => undefined))
     vi.spyOn(more, 'markAllBellRead').mockResolvedValue({ upto: now })
@@ -104,13 +104,14 @@ describe('Mark all read', () => {
     await flush()
     expect(badge()).toBe('0')
     again.stop()
-    // A page loaded again: nothing is held, the list comes from the server with each row's own word on it.
+    // A page loaded again: nothing is held and the server's list has not answered; the rows this browser kept for it say they are read.
     forgetRead()
-    vi.mocked(more.notifications).mockResolvedValue({ notifications: many(150, true) })
-    saveFeed(`|u${who}@x.com`, many(150, true))
     const reload = mount()
-    await act(() => new Promise((r) => setTimeout(r, 3100)))
+    await flush()
     expect(badge()).toBe('0')
+    open()
+    expect(document.querySelectorAll('.nf').length).toBeGreaterThan(0)
+    expect(loadFeed(`|u${who}@x.com`)?.every((r) => r.read)).toBe(true)
     reload.stop()
   }, 20_000)
 

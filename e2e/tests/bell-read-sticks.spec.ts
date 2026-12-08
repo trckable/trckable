@@ -68,10 +68,11 @@ test('Mark all read, with 150 rows, is still read after another page and back, a
   await page.goto(`${API}/${HISTORY_DOMAIN}?view=explore&v=`)
   await page.goto(`${API}/${HISTORY_DOMAIN}?view=live&v=`)
   await page.reload()
-  await page.waitForTimeout(4000)
-  await expect(dot).toHaveClass(/\boff\b/)
+  // At once, with no wait for the server's list: the rows this browser kept for the page are drawn read.
   await page.locator('#bellBtn').click()
+  await expect(page.locator('.nf').first()).toBeVisible()
   await expect(page.locator('.nftools .lk3')).toBeDisabled()
+  await expect(dot).toHaveClass(/\boff\b/)
   // This browser keeps no copy of the read marks.
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes('bell:read')))).toEqual([])
 })

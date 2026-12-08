@@ -1122,7 +1122,7 @@ func (a *API) bellRead(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	upto, err := a.Ctl.BellReadUpto(r.Context(), p.user.ID)
+	upto, err := a.Ctl.BellReadUpto(r.Context(), p.user.ID, p.account)
 	if err != nil {
 		fail(w, http.StatusInternalServerError, err.Error())
 		return
@@ -1155,11 +1155,12 @@ func (a *API) markBellRead(w http.ResponseWriter, r *http.Request) {
 		if rows, partial, ok := a.bellList(r, p); ok && !partial {
 			keep = unsettled(rows, now)
 		}
-		if err := a.Ctl.MarkBellReadAll(r.Context(), p.user.ID, keep, now, now); err != nil {
+		if err := a.Ctl.MarkBellReadAll(r.Context(), p.user.ID, p.account, keep, now, now); err != nil {
 			fail(w, http.StatusBadRequest, err.Error())
 			return
 		}
-		writeJSON(w, http.StatusOK, map[string]any{"upto": now})
+		// `read` as it always answered (the ids it marked), and the time everything was read up to.
+		writeJSON(w, http.StatusOK, map[string]any{"read": keep, "upto": now})
 		return
 	}
 	if err := a.Ctl.MarkBellRead(r.Context(), p.user.ID, in.Read, now); err != nil {

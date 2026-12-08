@@ -78,7 +78,26 @@ export function useNotices(sites: Site[]) {
   useEffect(() => {
     refreshExtra.current = bellRefresh
   })
-  const { read: marked, upto, mark: send, markAll: sendAll, synced, sync: syncRead } = useReadSet(can)
+  // What the server has confirmed as read is put on the rows this browser keeps for the next page, so a reload draws them read.
+  const confirmedRead = useRef(new Set<string>())
+  const keepRead = useCallback((ids: ReadonlySet<string>) => {
+    ids.forEach((id) => confirmedRead.current.add(id))
+    const { who, scope: at } = scopeNow.current
+    const withRead = (list: FeedRow[]) => (list.some((r) => !r.read && ids.has(r.id)) ? list.map((r) => (ids.has(r.id) ? { ...r, read: true } : r)) : list)
+    const kept = heldFor(who)
+    if (who && kept) {
+      const next = withRead(kept)
+      if (next !== kept) {
+        held = { who, rows: next }
+        saveFeed(who, next)
+      }
+    }
+    setShown((cur) => {
+      const next = cur.scope === at ? withRead(cur.rows) : cur.rows
+      return next === cur.rows ? cur : { ...cur, rows: next }
+    })
+  }, [])
+  const { read: marked, upto, mark: send, markAll: sendAll, synced, sync: syncRead } = useReadSet(can, 3000, keepRead)
   // What is read: what was marked (here, or as the account has it), the rows the server says are read (marked, or read up to a
   // time), and, for what the server's list does not hold (a site's setup, a build's own rows), what is older than that time.
   const read = useMemo(() => {
@@ -104,7 +123,7 @@ export function useNotices(sites: Site[]) {
     if (first) tell.current(got.notifications.map((r) => r.id))
     if (scopeNow.current.scope !== asked.scope) return
     const { sites } = ctx.current
-    const list = got.notifications.map((r) => ({ ...r, domain: sites.find((s) => s.id === r.site)?.domain }))
+    const list = got.notifications.map((r) => ({ ...r, read: r.read || confirmedRead.current.has(r.id), domain: sites.find((s) => s.id === r.site)?.domain }))
     if (got.partial) {
       // Only a bell with nothing yet takes it, so it is not left waiting; it is not kept.
       if (alive.current) setShown((cur) => (cur.scope === asked.scope ? { ...cur, rows: cur.rows.length ? cur.rows : list, loaded: true } : cur))

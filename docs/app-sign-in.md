@@ -45,8 +45,14 @@ are not devices and cannot list or remove them.
 A phone reads the same bell as the web. `GET /api/v1/me/notifications` lists
 what happened in the last week, each row with `read` (true or false). Read state
 is one list per person, shared by every browser and phone:
-`GET /api/v1/me/bell-read` returns the ids read, and
-`POST /api/v1/me/bell-read` with `{"read": ["id", ...]}` marks rows read (up to
-100 ids; a day's goals row is read by its own id), or `{"all": true}` marks
-everything the bell lists now. Viewers may mark their own reads. Like the rest
+`GET /api/v1/me/bell-read` returns `{"read": [ids...], "upto": <unix seconds>}`:
+the ids marked one by one, and the time up to which the person marked
+everything read in this team (0 when never). `POST /api/v1/me/bell-read` with
+`{"read": ["id", ...]}` marks rows read (up to 100 ids per request; a day's
+goals row is read by its own id), or `{"all": true}` marks everything the bell
+has until now, however many rows: the server keeps one time, and answers
+`{"read": [ids it kept by id], "upto": <unix seconds>}`. A row is read when its
+id is marked or its time is at or before `upto`; the `read` on each row of
+`GET /api/v1/me/notifications` is that rule, so use it rather than working it
+out. Viewers may mark their own reads. Like the rest
 of the bell, it belongs to a person: an API key gets a 403.
