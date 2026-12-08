@@ -144,7 +144,7 @@ func (a *API) CheckSurge(ctx context.Context, site string) *surge.Surge {
 		return known.surge
 	}
 	if begin {
-		go a.look(site)
+		go a.look(site) //nolint:gosec // the look outlives this caller on purpose: others join it
 	}
 	select {
 	case <-wait:
