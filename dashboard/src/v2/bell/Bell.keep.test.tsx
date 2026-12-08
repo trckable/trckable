@@ -9,6 +9,7 @@ import type { FeedRow } from './feed'
 import { V2ExtrasContext, type V2Extras } from '../slots'
 import type { Notice } from './notices'
 import { Bell } from './Bell'
+import { forgetRead } from './readState'
 import { useNotices } from './useNotices'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -52,6 +53,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  forgetRead()
   setEmail()
   vi.restoreAllMocks()
   document.body.innerHTML = ''
@@ -61,7 +63,7 @@ afterEach(() => {
 describe('the bell after a row is opened', () => {
   it('holds hosted rows back until the build says its list is read, then shows all at once', async () => {
     vi.spyOn(more, 'bellRead').mockResolvedValue({ read: [] })
-    const base = { readAll: () => undefined, dismiss: () => undefined, archive: { items: [], load: () => undefined, loading: false, words: { none: 'n' } } }
+    const base = { readAll: () => Promise.resolve(), dismiss: () => undefined, archive: { items: [], load: () => undefined, loading: false, words: { none: 'n' } } }
     const m = mount({ bell: [hosted('plan', now - 50)], bellMore: { ...base, ready: false } }, [site])
     open()
     await flush()

@@ -261,17 +261,37 @@ export interface SetupState {
   items: SetupItem[]
 }
 
-// The bell and the setup ring both ask which marks the account has at the first load: one read answers both. A mark
-// sent ends the sharing, so the next ask sees it.
-let heldBell: Promise<{ read: string[] }> | null = null
-function sharedBellRead(): Promise<{ read: string[] }> {
+// What the account has read: the ids marked one by one, and the time (unix seconds) up to which it marked everything read.
+export interface BellReadState {
+  read: string[]
+  /** Absent from a server that predates it. */
+  upto?: number
+}
+
+// The bell and the setup ring both ask at the first load: one read answers both, for a short while after it. A mark ends the
+// sharing at once and again when it is done, so a read that starts after a mark never gets a list from before it, and one that
+// was on its way when the mark began is not handed to anyone who asks later.
+let heldBell: Promise<BellReadState> | null = null
+function sharedBellRead(): Promise<BellReadState> {
   if (!heldBell) {
-    const p = call<{ read: string[] }>('GET', '/me/bell-read')
+    const p = call<BellReadState>('GET', '/me/bell-read')
     heldBell = p
-    p.catch(() => heldBell === p && (heldBell = null))
-    setTimeout(() => heldBell === p && (heldBell = null), 30_000)
+    const drop = () => heldBell === p && (heldBell = null)
+    p.catch(drop)
+    setTimeout(drop, 30_000)
   }
   return heldBell
+}
+
+/** How many ids the server takes in one request. */
+const IDS_PER_POST = 100
+
+// A mark in flight is not shared: the next read asks again.
+const marking = <T>(p: Promise<T>): Promise<T> => {
+  heldBell = null
+  return p.finally(() => {
+    heldBell = null
+  })
 }
 
 export const more = {
@@ -280,9 +300,12 @@ export const more = {
   notifications: () => call<Feed>('GET', '/me/notifications'),
   bellRead: sharedBellRead,
   markBellRead: (read: string[]) => {
-    heldBell = null
-    return call<{ read: string[] }>('POST', '/me/bell-read', { read })
+    const parts: string[][] = []
+    for (let i = 0; i < read.length; i += IDS_PER_POST) parts.push(read.slice(i, i + IDS_PER_POST))
+    return marking(Promise.all(parts.map((ids) => call<{ read: string[] }>('POST', '/me/bell-read', { read: ids })))).then(() => ({ read }))
   },
+  /** Everything the bell has until now, however many rows: the server keeps the time, and answers it. */
+  markAllBellRead: () => marking(call<{ upto: number }>('POST', '/me/bell-read', { all: true })),
   setup: (site: string) => call<SetupState>('GET', `/sites/${site}/setup`, undefined, undefined, true),
   setupSkip: (site: string, item: string, skipped: boolean) => call<SetupState>(skipped ? 'PUT' : 'DELETE', `/sites/${site}/setup/skip/${item}`),
   setupLocale: (site: string) => call<SetupState>('PUT', `/sites/${site}/setup/locale`),

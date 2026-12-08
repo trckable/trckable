@@ -2808,6 +2808,7 @@ export default {
   'v2explore.savedHint': 'La trovi in Viste',
   'bell.title': 'Notifiche',
   'bell.markAll': 'Segna tutte come lette',
+  'bell.markAllFailed': 'Impossibile segnare tutto come letto. Riprova.',
   'bell.settings': 'Impostazioni degli avvisi',
   'bell.emptyTitle': 'Sei in pari',
   'bell.emptyBody': 'Ti avvisiamo quando il traffico sale, un sito va giù o qualcuno ti menziona.',

@@ -7,6 +7,7 @@ import { setAccount, setEmail } from '../../lib/me'
 import { more } from '../../lib/apiMore'
 import { Bell } from './Bell'
 import { saveFeed, type FeedRow } from './feed'
+import { forgetRead } from './readState'
 import { useNotices } from './useNotices'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -44,6 +45,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  forgetRead()
   setEmail()
   setAccount()
   vi.restoreAllMocks()
@@ -124,9 +126,12 @@ describe('the bell when the team or the sites change', () => {
     open()
     await wait()
     const all = [...m.host.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.includes('Mark all read'))
+    vi.spyOn(more, 'markAllBellRead').mockResolvedValue({ upto: now })
     act(() => all?.click())
-    const sent = new Set(vi.mocked(more.markBellRead).mock.calls.flatMap((c) => c[0]))
-    expect(sent.has('m:59')).toBe(true)
+    await wait()
+    // One request for all of them, the ones past the menu's cap too, and none of them is unread any more.
+    expect(more.markAllBellRead).toHaveBeenCalledTimes(1)
+    expect(document.querySelector('#bellDot')?.textContent ?? '0').toBe('0')
     m.stop()
   })
 })

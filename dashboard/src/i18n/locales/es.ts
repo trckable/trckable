@@ -2814,6 +2814,7 @@ export default {
   'v2explore.savedHint': 'Encuéntrala en Vistas',
   'bell.title': 'Notificaciones',
   'bell.markAll': 'Marcar todo como leído',
+  'bell.markAllFailed': 'No se pudo marcar todo como leído. Inténtalo de nuevo.',
   'bell.settings': 'Ajustes de alertas',
   'bell.emptyTitle': 'Todo al día',
   'bell.emptyBody': 'Te avisamos cuando suba el tráfico, caiga un sitio o alguien te mencione.',
