@@ -352,10 +352,10 @@ func (q Q) report(ctx context.Context, p Params) (*Result, error) {
 	// Only a few reports read at once: a burst of them (a launch) queues here
 	// instead of fighting over memory and cores, and a caller whose time runs
 	// out while waiting gives up with its context's error.
-	if err := acquireRead(ctx); err != nil {
+	if err := acquireReport(ctx); err != nil {
 		return nil, err
 	}
-	defer releaseRead()
+	defer releaseReport()
 	conn, err := q.DB.Conn(ctx)
 	if err != nil {
 		return nil, err

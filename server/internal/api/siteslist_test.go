@@ -54,7 +54,8 @@ func (c *countConn) BeginTx(ctx context.Context, o driver.TxOptions) (driver.Tx,
 	return c.Conn.(driver.ConnBeginTx).BeginTx(ctx, o)
 }
 
-// counted swaps the rig's databases for ones that count their SELECTs.
+// counted swaps the rig's databases for ones that count their SELECTs: the one
+// counting database serves the store's read pool too, so reads are counted where they are made.
 func (g *rig) counted(t *testing.T) *atomic.Int64 {
 	t.Helper()
 	var file string
@@ -67,7 +68,7 @@ func (g *rig) counted(t *testing.T) *atomic.Int64 {
 	db := sql.OpenDB(countConnector{dsn: "file:" + file + "?_pragma=busy_timeout(5000)&_pragma=foreign_keys(ON)", n: n})
 	db.SetMaxOpenConns(4)
 	t.Cleanup(func() { db.Close() })
-	g.ctl.DB, g.rev.DB = db, db
+	g.ctl.DB, g.ctl.Read, g.rev.DB = db, db, db
 	return n
 }
 
