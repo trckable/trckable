@@ -39,7 +39,7 @@
 .sd-studio {
   display: grid;
   flex: 1;
-  grid-template-columns: 200px minmax(0, 1fr) 240px;
+  grid-template-columns: 200px minmax(0, 1fr) 264px;
   grid-template-rows: minmax(0, 1fr) 150px;
   grid-template-areas: 'to stage side' 'to strip side';
   min-height: 0;
@@ -346,6 +346,7 @@
   flex-direction: column;
   gap: 14px;
   min-height: 0;
+  overflow-y: auto;
 }
 .sd-sheet .sd-cap {
   padding: 0;
@@ -413,6 +414,46 @@
 .sd-swatch[aria-checked='true'] {
   outline: 2px solid var(--text);
   outline-offset: 2px;
+}
+.sd-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sd-stats > div {
+  display: flex;
+  gap: 4px;
+}
+.sd-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--sunken);
+  color: var(--text);
+  font-size: 11px;
+}
+.sd-stat span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sd-menu-cap {
+  display: block;
+  padding: 6px 10px 2px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.sd-stat svg {
+  flex: none;
+  color: var(--text-2);
 }
 .sd-row {
   display: flex;
@@ -641,6 +682,7 @@
   }
   .sd-side.is-open .sd-sheet {
     display: flex;
+    max-height: 45dvh;
   }
   .sd-act {
     min-height: var(--ph-sheet-row, 48px);

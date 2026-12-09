@@ -208,3 +208,19 @@ test('Share studio: Copy link for all time works, and the link page shows the sa
   expect(shown.toLocaleString('en-US')).toBe(card)
   await reader.close()
 })
+
+test('Share studio: the small numbers are three slots with a menu each, and the picture asks for them in order', async ({ page }) => {
+  const dialog = await openStudio(page, 1280, cookie)
+  const numbers = dialog.getByRole('group', { name: 'Numbers' })
+  await expect(numbers.getByRole('button')).toHaveCount(3)
+  await numbers.getByRole('button', { name: 'Number 1: Engaged' }).click()
+  const menu = page.getByRole('menu', { name: 'Number 1' })
+  await expect(menu.getByRole('menuitemradio', { name: 'Avg time' })).toHaveCount(0)
+  await expect(menu.getByRole('menuitemradio', { name: 'People' })).toHaveCount(0)
+  const asked = page.waitForRequest((r) => r.url().includes('/card?') && r.url().includes('stats=bounce%2Cavgtime%2Ccountry') && !r.url().includes('format=json'))
+  await menu.getByRole('menuitemradio', { name: 'Bounce rate' }).click()
+  await asked
+  await numbers.getByRole('button', { name: 'Number 3: Country' }).click()
+  await page.getByRole('menuitem', { name: 'None' }).click()
+  await expect(numbers.getByRole('button', { name: 'Number 3: None' })).toBeVisible()
+})

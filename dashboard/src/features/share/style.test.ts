@@ -16,8 +16,8 @@ describe('the style kept for a site', () => {
   })
   it('comes back as it was kept, for that site only', () => {
     store()
-    keepStyle('a', { style: 'ocean', accent: ACCENTS[3], name: false, date: true, chart: false })
-    expect(savedStyle('a')).toEqual({ style: 'ocean', accent: ACCENTS[3], name: false, date: true, chart: false })
+    keepStyle('a', { style: 'ocean', accent: ACCENTS[3], name: false, date: true, chart: false, stats: ['page', 'bounce'] })
+    expect(savedStyle('a')).toEqual({ style: 'ocean', accent: ACCENTS[3], name: false, date: true, chart: false, stats: ['page', 'bounce'] })
     expect(savedStyle('b')).toEqual(DEFAULT_STYLE)
   })
   it('puts back to the default what this build does not know', () => {
