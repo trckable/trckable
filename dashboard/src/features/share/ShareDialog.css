@@ -346,6 +346,7 @@
   flex-direction: column;
   gap: 14px;
   min-height: 0;
+  overflow-y: auto;
 }
 .sd-sheet .sd-cap {
   padding: 0;
@@ -422,17 +423,17 @@
 .sd-stats div {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
 }
 .sd-stat {
   max-width: 100%;
-  padding: 5px 10px;
+  padding: 3px 8px;
   border: 0;
   border-radius: 999px;
   overflow: hidden;
   background: var(--sunken);
   color: var(--text);
-  font-size: 12px;
+  font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -670,6 +671,7 @@
   }
   .sd-side.is-open .sd-sheet {
     display: flex;
+    max-height: 45dvh;
   }
   .sd-act {
     min-height: var(--ph-sheet-row, 48px);

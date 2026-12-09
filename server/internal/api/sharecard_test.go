@@ -548,3 +548,25 @@ func raceFewerShapes(all map[string]image.Point, keep ...string) map[string]imag
 	}
 	return out
 }
+
+// The picked small numbers are drawn, each under its own label, in the order picked.
+func TestCardDrawsThePickedStats(t *testing.T) {
+	res := &query.Result{
+		KPIs: query.KPIs{Visitors: 1200, Pageviews: 3400, Sessions: 1000, BounceRate: 0.4, AvgSessionS: 95},
+		Dims: map[string][]query.Row{"referrer": {{Value: "news.example", Visitors: 300}}, "country": {{Value: "DE", Visitors: 500}}},
+	}
+	n := cardWordsOf(cardWords, res, "example.com", testPeriod("7d"), "visitors")
+	n.overview(res, nil, "source,country,engaged", func(string) image.Image { return nil })
+	want := []string{cardWords.topSource, cardWords.topCountry, cardWords.engaged}
+	if len(n.stats) != len(want) {
+		t.Fatalf("%+v", n.stats)
+	}
+	for i, s := range n.stats {
+		if s.Label != want[i] {
+			t.Fatalf("stat %d is %q, want %q", i, s.Label, want[i])
+		}
+	}
+	if n.stats[0].Value != "news.example" || n.stats[2].Value != "600" {
+		t.Fatalf("%+v", n.stats)
+	}
+}
