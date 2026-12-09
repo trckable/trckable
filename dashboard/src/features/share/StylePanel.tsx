@@ -2,7 +2,7 @@
 import { Switch } from '../../components/Switch'
 import { ACCENTS, STYLES, hasChart, type CardId, type Style } from './card'
 import { copy } from './copy'
-import { statChoices, toggleStat, MAX_STATS } from './stats'
+import { StatSlots } from './StatSlots'
 
 type Props = { card: CardId; style: Style; revenue: boolean; onChange: (s: Partial<Style>) => void }
 
@@ -24,21 +24,7 @@ export function StylePanel({ card, style, revenue, onChange }: Props) {
           ))}
         </div>
       </div>
-      {card === 'overview' && (
-        <div className="sd-stats" role="group" aria-label={copy.statsTitle}>
-          <span className="sd-label">{copy.statsTitle}</span>
-          <div>
-            {statChoices(revenue).map((id) => {
-              const at = style.stats.indexOf(id)
-              return (
-                <button key={id} type="button" className="sd-stat" aria-pressed={at >= 0} disabled={at < 0 && style.stats.length >= MAX_STATS} onClick={() => onChange({ stats: toggleStat(style.stats, id) })}>
-                  {copy.stat[id]}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-      )}
+      {card === 'overview' && <StatSlots picked={style.stats} revenue={revenue} onChange={(stats) => onChange({ stats })} />}
       <div className="sd-row">
         <span>{copy.showName}</span>
         <Switch on={style.name} label={copy.showName} onChange={() => onChange({ name: !style.name })} />

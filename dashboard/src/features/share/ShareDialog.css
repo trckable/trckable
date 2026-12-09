@@ -420,29 +420,40 @@
   flex-direction: column;
   gap: 8px;
 }
-.sd-stats div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+.sd-stats > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
 }
 .sd-stat {
-  max-width: 100%;
-  padding: 3px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px;
   border: 0;
-  border-radius: 999px;
-  overflow: hidden;
+  border-radius: 8px;
   background: var(--sunken);
   color: var(--text);
   font-size: 11px;
+}
+.sd-stat span {
+  min-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.sd-stat[aria-pressed='true'] {
-  background: var(--text);
-  color: var(--bg);
+.sd-menu-cap {
+  display: block;
+  padding: 6px 10px 2px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
-.sd-stat:disabled {
-  opacity: 0.45;
+.sd-stat svg {
+  flex: none;
+  color: var(--text-2);
 }
 .sd-row {
   display: flex;
