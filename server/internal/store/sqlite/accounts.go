@@ -145,23 +145,37 @@ func (s *Store) CreateSessionVia(ctx context.Context, userID, provider string) (
 // SessionUser resolves a session cookie.
 func (s *Store) SessionUser(ctx context.Context, token string) (User, error) {
 	var u User
-	err := s.DB.QueryRowContext(ctx, `SELECT u.id, u.email, a.via FROM auth_sessions a
+	var seen int64
+	err := s.reader().QueryRowContext(ctx, `SELECT u.id, u.email, a.via, u.last_seen_at FROM auth_sessions a
 		JOIN users u ON u.id = a.user_id WHERE a.token_hash = ? AND a.expires_at > ?`,
-		auth.Hash(token), time.Now().Unix()).Scan(&u.ID, &u.Email, &u.SignedInWith)
+		auth.Hash(token), time.Now().Unix()).Scan(&u.ID, &u.Email, &u.SignedInWith, &seen)
 	if errors.Is(err, sql.ErrNoRows) {
 		return User{}, auth.ErrNotFound
 	}
 	if err == nil {
-		u, err = viewOf(ctx, s.DB, u)
+		u, err = viewOf(ctx, s.reader(), u)
 	}
 	if err == nil {
-		// Someone is using the dashboard. Written at most once an hour.
-		now := time.Now().Unix()
-		// Best effort: a missed update is made on the next request.
-		_, _ = s.DB.ExecContext(ctx, `UPDATE users SET last_seen_at = ? WHERE id = ? AND last_seen_at < ?`, now, u.ID, now-3600)
+		s.touchSeen(ctx, u.ID, seen)
 	}
 	return u, err
 }
+
+// touchSeen says someone is using the dashboard: written at most once an hour,
+// and never waited for long, since the write lock may be busy and who someone
+// is must not wait for it. A missed update is made on the next request.
+func (s *Store) touchSeen(ctx context.Context, user string, seen int64) {
+	now := time.Now().Unix()
+	if seen >= now-3600 {
+		return
+	}
+	ctx, cancel := context.WithTimeout(ctx, touchWait)
+	defer cancel()
+	_, _ = s.DB.ExecContext(ctx, `UPDATE users SET last_seen_at = ? WHERE id = ? AND last_seen_at < ?`, now, user, now-3600)
+}
+
+// touchWait is the most a "last seen" write waits for the write lock.
+const touchWait = 500 * time.Millisecond
 
 // DeleteSession logs out.
 func (s *Store) DeleteSession(ctx context.Context, token string) error {
@@ -218,13 +232,16 @@ func (s *Store) CreateAPIKey(ctx context.Context, account, name string) (string,
 // APIKeyAccount resolves an API key secret to its account.
 func (s *Store) APIKeyAccount(ctx context.Context, secret string) (string, error) {
 	var id, account string
-	err := s.DB.QueryRowContext(ctx, `SELECT id, account_id FROM api_keys WHERE key_hash = ? AND revoked_at IS NULL`,
+	err := s.reader().QueryRowContext(ctx, `SELECT id, account_id FROM api_keys WHERE key_hash = ? AND revoked_at IS NULL`,
 		auth.Hash(secret)).Scan(&id, &account)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", auth.ErrNotFound
 	}
 	if err == nil {
-		_, _ = s.DB.ExecContext(ctx, `UPDATE api_keys SET last_used_at = ? WHERE id = ?`, time.Now().Unix(), id)
+		// Best effort, and never waited for long: the write lock may be busy.
+		wctx, cancel := context.WithTimeout(ctx, touchWait)
+		_, _ = s.DB.ExecContext(wctx, `UPDATE api_keys SET last_used_at = ? WHERE id = ?`, time.Now().Unix(), id)
+		cancel()
 	}
 	return account, err
 }
@@ -323,7 +340,7 @@ type SiteInfo struct {
 // SiteInfo returns one site.
 func (s *Store) SiteInfo(ctx context.Context, id string) (SiteInfo, error) {
 	var si SiteInfo
-	err := s.DB.QueryRowContext(ctx, `SELECT id, domain, name, timezone, currency, proxy_key, last_event_at, created_at, max(created_at, coalesce((SELECT since FROM site_watch WHERE site_id = sites.id), 0)) FROM sites WHERE id = ?`, id).
+	err := s.reader().QueryRowContext(ctx, `SELECT id, domain, name, timezone, currency, proxy_key, last_event_at, created_at, max(created_at, coalesce((SELECT since FROM site_watch WHERE site_id = sites.id), 0)) FROM sites WHERE id = ?`, id).
 		Scan(&si.ID, &si.Domain, &si.Name, &si.Timezone, &si.Currency, &si.ProxyKey, &si.LastEventAt, &si.CreatedAt, &si.WatchedSince)
 	if errors.Is(err, sql.ErrNoRows) {
 		return si, auth.ErrNotFound

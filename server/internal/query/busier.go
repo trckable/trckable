@@ -22,6 +22,10 @@ const busierSession = 3 * time.Hour
 
 // BusierFirst is the site's first event, zero when it has none.
 func (q Q) BusierFirst(ctx context.Context, site string) (time.Time, error) {
+	if err := acquireRead(ctx); err != nil {
+		return time.Time{}, err
+	}
+	defer releaseRead()
 	var first *time.Time
 	if err := q.DB.QueryRowContext(ctx, `SELECT min(ts) FROM events WHERE site_id = ?`, site).Scan(&first); err != nil || first == nil {
 		return time.Time{}, err
@@ -32,6 +36,10 @@ func (q Q) BusierFirst(ctx context.Context, site string) (time.Time, error) {
 // BusierHour is how many were online in one past hour: the mean, over its
 // twelve five-minute slices, of the people with an event in the slice.
 func (q Q) BusierHour(ctx context.Context, site string, hour time.Time) (float64, error) {
+	if err := acquireRead(ctx); err != nil {
+		return 0, err
+	}
+	defer releaseRead()
 	var n int64
 	err := q.DB.QueryRowContext(ctx, `SELECT count(*) FROM (
 			SELECT DISTINCT epoch_ms(ts) // 300000 AS b, visitor_id FROM events
@@ -44,6 +52,10 @@ func (q Q) BusierHour(ctx context.Context, site string, hour time.Time) (float64
 // began. With slices each row is one five-minute slice's people, so a sum over
 // rows counts people once per slice; without, the whole window is one slice.
 func (q Q) BusierEntries(ctx context.Context, site string, from, to time.Time, slices bool) ([][]busier.Entry, error) {
+	if err := acquireRead(ctx); err != nil {
+		return nil, err
+	}
+	defer releaseRead()
 	bucket := `0`
 	if slices {
 		bucket = `epoch_ms(ts) // 300000`
@@ -90,6 +102,10 @@ func (q Q) BusierEntries(ctx context.Context, site string, from, to time.Time, s
 // oldest first: one set of visitors per whole minute, the last being the
 // minute running now. start is where the first begins.
 func (q Q) BusierMinutes(ctx context.Context, site string, now time.Time, minutes int) (seen []map[uint64]struct{}, start time.Time, err error) {
+	if err := acquireRead(ctx); err != nil {
+		return nil, time.Time{}, err
+	}
+	defer releaseRead()
 	now = now.UTC()
 	start = now.Truncate(time.Minute).Add(-time.Duration(minutes-1) * time.Minute)
 	rows, err := q.DB.QueryContext(ctx, `SELECT DISTINCT (epoch_ms(ts) - ?) // 60000 AS m, visitor_id FROM events

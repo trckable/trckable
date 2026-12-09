@@ -42,7 +42,7 @@ type dbtx interface {
 
 // Memberships lists every account a person belongs to, oldest first.
 func (s *Store) Memberships(ctx context.Context, user string) ([]Membership, error) {
-	return membershipsOf(ctx, s.DB, user)
+	return membershipsOf(ctx, s.reader(), user)
 }
 
 func membershipsOf(ctx context.Context, q dbtx, user string) ([]Membership, error) {

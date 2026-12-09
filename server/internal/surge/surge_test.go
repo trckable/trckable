@@ -53,18 +53,3 @@ func TestBookSeededFromBeforeARestart(t *testing.T) {
 		t.Fatalf("cooldown after a restart: %v", act)
 	}
 }
-
-func TestRecentReusesALookUnderThirtySeconds(t *testing.T) {
-	var b Book
-	now := time.Now()
-	if _, ok := b.Recent("s", now); ok {
-		t.Fatal("nothing seen yet")
-	}
-	b.Step("s", now, Reading{Online: 3, Usual: 20})
-	if _, ok := b.Recent("s", now.Add(10*time.Second)); !ok {
-		t.Fatal("a look 10 seconds ago is fresh")
-	}
-	if _, ok := b.Recent("s", now.Add(Fresh)); ok {
-		t.Fatal("a look 30 seconds ago is stale")
-	}
-}

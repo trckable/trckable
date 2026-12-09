@@ -167,21 +167,25 @@ func (s *Store) CreateDevice(ctx context.Context, userID, name, platform string)
 func (s *Store) DeviceUser(ctx context.Context, token string) (User, string, error) {
 	var u User
 	var id string
-	err := s.DB.QueryRowContext(ctx, `SELECT u.id, u.email, d.id FROM devices d JOIN users u ON u.id = d.user_id WHERE d.token_hash = ?`,
-		auth.Hash(token)).Scan(&u.ID, &u.Email, &id)
+	var used, seen int64
+	err := s.reader().QueryRowContext(ctx, `SELECT u.id, u.email, d.id, d.last_used_at, u.last_seen_at FROM devices d JOIN users u ON u.id = d.user_id WHERE d.token_hash = ?`,
+		auth.Hash(token)).Scan(&u.ID, &u.Email, &id, &used, &seen)
 	if errors.Is(err, sql.ErrNoRows) {
 		return User{}, "", auth.ErrNotFound
 	}
 	if err != nil {
 		return User{}, "", err
 	}
-	if u, err = viewOf(ctx, s.DB, u); err != nil {
+	if u, err = viewOf(ctx, s.reader(), u); err != nil {
 		return User{}, "", err
 	}
-	now := time.Now().Unix()
-	// Best effort: a missed update is made on the next request.
-	_, _ = s.DB.ExecContext(ctx, `UPDATE devices SET last_used_at = ? WHERE id = ? AND last_used_at < ?`, now, id, now-3600)
-	_, _ = s.DB.ExecContext(ctx, `UPDATE users SET last_seen_at = ? WHERE id = ? AND last_seen_at < ?`, now, u.ID, now-3600)
+	if now := time.Now().Unix(); used < now-3600 {
+		wctx, cancel := context.WithTimeout(ctx, touchWait)
+		// Best effort: a missed update is made on the next request.
+		_, _ = s.DB.ExecContext(wctx, `UPDATE devices SET last_used_at = ? WHERE id = ? AND last_used_at < ?`, now, id, now-3600)
+		cancel()
+	}
+	s.touchSeen(ctx, u.ID, seen)
 	return u, id, nil
 }
 

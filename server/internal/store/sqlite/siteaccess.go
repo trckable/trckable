@@ -62,7 +62,7 @@ func siteSet(raw string) map[string]bool {
 func (s *Store) ViewerSites(ctx context.Context, account, id string) (map[string]bool, error) {
 	var role string
 	var raw sql.NullString
-	err := s.DB.QueryRowContext(ctx, `SELECT m.role, x.sites FROM memberships m
+	err := s.reader().QueryRowContext(ctx, `SELECT m.role, x.sites FROM memberships m
 		LEFT JOIN site_access x ON x.subject = m.user_id AND x.account_id = m.account_id
 		WHERE m.user_id = ? AND m.account_id = ?`, id, account).Scan(&role, &raw)
 	if errors.Is(err, sql.ErrNoRows) {

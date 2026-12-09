@@ -2,8 +2,10 @@ package api
 
 import (
 	"context"
+	"log/slog"
 	"net/http"
 	"strconv"
+	"sync"
 	"time"
 
 	"github.com/trckable/trckable/server/internal/auth"
@@ -28,16 +30,87 @@ type surgeOut struct {
 	surge.Surge
 	Times float64 `json:"times"` // the peak against the usual, as the dashboard says it (2.6)
 	// Story is how it went (the shape of the last hour, when it began, who is
-	// there), worked out when asked and kept half a minute.
+	// there), worked out with the look and kept as long as it.
 	Story *surge.Story `json:"story,omitempty"`
 }
 
-type storyEntry struct {
-	id    string
-	at    time.Time
-	story *surge.Story
+// A look at a site is worked out once a minute, in the background, by whoever
+// asks first (a dashboard, or the alert loop): everyone else, and every
+// dashboard polling meanwhile, is told what the last look found. The queries
+// behind it scan the site's events, so a busy site must never make them run
+// once per request.
+const (
+	surgeFresh       = time.Minute      // a look is reused this long
+	surgeRetry       = 10 * time.Second // after a look that failed, not asked again sooner
+	surgeStale       = 5 * time.Minute  // a look older than this is no longer shown
+	surgeLookTimeout = 30 * time.Second // one look gives up after this
+)
+
+// surgeLook is what is known about one site's surge.
+type surgeLook struct {
+	at    time.Time     // when the last successful look began
+	tried time.Time     // when the last look began, well or not
+	surge *surge.Surge  // the surge it found, or nil
+	story *surge.Story  // how it went, with the surge
+	done  chan struct{} // open while a look is running
 }
 
+type surgeLooks struct {
+	mu sync.Mutex
+	by map[string]*surgeLook
+}
+
+// ask is what is known about site, and, when that is out of date, the channel
+// that closes when the look renewing it ends; begin is true for the one caller
+// who must run that look.
+func (l *surgeLooks) ask(site string, now time.Time) (known surgeLook, wait chan struct{}, begin bool) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.by == nil {
+		l.by = map[string]*surgeLook{}
+	}
+	e := l.by[site]
+	if e == nil {
+		e = &surgeLook{}
+		l.by[site] = e
+	}
+	known = *e
+	if e.done != nil {
+		return known, e.done, false
+	}
+	within := func(t time.Time, d time.Duration) bool { return !t.IsZero() && !now.Before(t) && now.Sub(t) < d }
+	if within(e.at, surgeFresh) || within(e.tried, surgeRetry) {
+		return known, nil, false
+	}
+	e.done = make(chan struct{})
+	return known, e.done, true
+}
+
+func (l *surgeLooks) get(site string) surgeLook {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if e := l.by[site]; e != nil {
+		return *e
+	}
+	return surgeLook{}
+}
+
+// finish keeps what a look found (nothing, when it failed: the last look stays) and lets its waiters go.
+func (l *surgeLooks) finish(site string, began time.Time, s *surge.Surge, story *surge.Story, ok bool) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	e := l.by[site]
+	e.tried = began
+	if ok {
+		e.at, e.surge, e.story = began, s, story
+	}
+	close(e.done)
+	e.done = nil
+}
+
+// surgeNow answers from the last look: never a query of its own, so a
+// dashboard polling it costs the store nothing. A site not looked at yet has
+// no surge until its first look ends.
 func (a *API) surgeNow(w http.ResponseWriter, r *http.Request) {
 	site := r.PathValue("site")
 	if a.Query() == nil {
@@ -45,33 +118,86 @@ func (a *API) surgeNow(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusServiceUnavailable, "analytics store warming up")
 		return
 	}
+	a.init()
+	now := a.Now()
+	known, _, begin := a.looks.ask(site, now)
+	if begin {
+		go a.look(site)
+	}
 	out := surgeAnswer{}
-	if s := a.CheckSurge(r.Context(), site); s != nil && s.ID != "" {
-		out.Surge = &surgeOut{Surge: *s, Times: moments.Round(s.Factor()), Story: a.surgeStory(r.Context(), site, *s)}
+	if s := known.surge; s != nil && s.ID != "" && !known.at.IsZero() && now.Sub(known.at) < surgeStale {
+		out.Surge = &surgeOut{Surge: *s, Times: moments.Round(s.Factor()), Story: known.story}
 	}
 	w.Header().Set("Cache-Control", "private, no-store")
 	writeJSON(w, http.StatusOK, out)
 }
 
-// CheckSurge looks at a site now (a look in the last half minute is reused)
-// and returns the surge that is on, or nil.
+// CheckSurge looks at a site (a look in the last minute is reused, one under
+// way is joined) and returns the surge that is on, or nil.
 func (a *API) CheckSurge(ctx context.Context, site string) *surge.Surge {
 	a.init()
+	if a.Query() == nil {
+		return nil
+	}
+	known, wait, begin := a.looks.ask(site, a.Now())
+	if wait == nil {
+		return known.surge
+	}
+	if begin {
+		go a.look(site) //nolint:gosec // the look outlives this caller on purpose: others join it
+	}
+	select {
+	case <-wait:
+		return a.looks.get(site).surge
+	case <-ctx.Done():
+		return known.surge
+	}
+}
+
+// look runs the look ask handed out, to its end.
+func (a *API) look(site string) {
+	began := a.Now()
+	var s *surge.Surge
+	var story *surge.Story
+	ok := false
+	defer func() {
+		if p := recover(); p != nil {
+			slog.Error("surge look failed", "site", site, "panic", p)
+		}
+		a.looks.finish(site, began, s, story, ok)
+	}()
+	ctx, cancel := context.WithTimeout(context.Background(), surgeLookTimeout)
+	defer cancel()
+	go func() {
+		select {
+		case <-a.stopping:
+			cancel()
+		case <-ctx.Done():
+		}
+	}()
+	run := a.surgeCompute
+	if run == nil {
+		run = a.computeSurge
+	}
+	s, story, ok = run(ctx, site)
+}
+
+// computeSurge looks at a site now: who is online, what is usual, whether that
+// is a surge beginning, going on or over, and for one that is on, how it went.
+// ok is false when the store could not answer: the last look then stands.
+func (a *API) computeSurge(ctx context.Context, site string) (cur *surge.Surge, story *surge.Story, ok bool) {
 	q := a.Query()
 	if q == nil {
-		return nil
+		return nil, nil, false
 	}
 	now := a.Now()
 	if !a.surges.Known(site) {
 		latest, _ := a.Ctl.LatestSurge(ctx, site)
 		a.surges.Seed(site, latest)
 	}
-	if cur, ok := a.surges.Recent(site, now); ok {
-		return cur
-	}
 	online, err := q.Online(ctx, site, now)
 	if err != nil {
-		return nil
+		return nil, nil, false
 	}
 	read := surge.Reading{Online: online}
 	loc, _ := time.LoadLocation(a.Ctl.SiteZone(ctx, site))
@@ -82,7 +208,7 @@ func (a *API) CheckSurge(ctx context.Context, site string) *surge.Surge {
 	// and may be ending: the usual is only worked out when it could matter.
 	if online >= busier.Plus || a.surges.Active(site) {
 		if read.Usual, read.Busy, err = a.busierUsual(ctx, q, site, now, loc, online); err != nil {
-			return nil
+			return nil, nil, false
 		}
 	}
 	act, s := a.surges.Step(site, now, read)
@@ -90,7 +216,7 @@ func (a *API) CheckSurge(ctx context.Context, site string) *surge.Surge {
 	case surge.Start:
 		s = a.nameSurge(ctx, q, site, now, loc, s)
 		if s == nil {
-			return nil
+			return nil, nil, true
 		}
 		if a.OnSurge != nil {
 			go a.OnSurge(*s)
@@ -101,9 +227,12 @@ func (a *API) CheckSurge(ctx context.Context, site string) *surge.Surge {
 		}
 	case surge.End:
 		_ = a.Ctl.SaveSurge(ctx, *s)
-		return nil
+		return nil, nil, true
 	}
-	return s
+	if s != nil && s.ID != "" {
+		story = a.surgeStory(ctx, q, site, now, *s)
+	}
+	return s, story, true
 }
 
 // nameSurge asks who the people online are, gives the surge its reasons and
@@ -160,21 +289,9 @@ func (a *API) surgeMoments(r *http.Request, site string, p query.Params, loc *ti
 	return out
 }
 
-// surgeStory tells how the surge went, from the last hour's counts. A look in
-// the last half minute is reused; with no answer there is no story, and the
-// card tells the rest without it.
-func (a *API) surgeStory(ctx context.Context, site string, s surge.Surge) *surge.Story {
-	now := a.Now()
-	a.storyMu.Lock()
-	e, ok := a.stories[site]
-	a.storyMu.Unlock()
-	if ok && e.id == s.ID && now.Sub(e.at) < surge.Fresh && !now.Before(e.at) {
-		return e.story
-	}
-	q := a.Query()
-	if q == nil {
-		return nil
-	}
+// surgeStory tells how the surge went, from the last hour's counts; with no
+// answer there is no story, and the card tells the rest without it.
+func (a *API) surgeStory(ctx context.Context, q *query.Q, site string, now time.Time, s surge.Surge) *surge.Story {
 	series, err := q.SurgeSeries(ctx, site, now)
 	if err != nil {
 		return nil
@@ -183,14 +300,7 @@ func (a *API) surgeStory(ctx context.Context, site string, s surge.Surge) *surge
 	if err != nil {
 		return nil
 	}
-	seen := seenOf(who)
-	story := surge.BuildStory(series, now, func(n int64) bool { return busier.Judge(n, s.Usual, s.Usual > 0) == busier.Busier }, seen)
-	a.storyMu.Lock()
-	if a.stories == nil {
-		a.stories = map[string]storyEntry{}
-	}
-	a.stories[site] = storyEntry{id: s.ID, at: now, story: &story}
-	a.storyMu.Unlock()
+	story := surge.BuildStory(series, now, func(n int64) bool { return busier.Judge(n, s.Usual, s.Usual > 0) == busier.Busier }, seenOf(who))
 	return &story
 }
 

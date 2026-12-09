@@ -2,10 +2,14 @@ package api
 
 import (
 	"context"
+	"errors"
+	"log/slog"
 	"math"
 	"net/http"
 	"sync"
 	"time"
+
+	"golang.org/x/sync/singleflight"
 
 	"github.com/trckable/trckable/server/internal/busier"
 	"github.com/trckable/trckable/server/internal/query"
@@ -85,13 +89,40 @@ func (a *API) busierNow(w http.ResponseWriter, r *http.Request) {
 	if loc == nil {
 		loc = time.UTC
 	}
-	out, err := a.busierRead(r.Context(), q, site, now, loc)
-	if err != nil {
-		fail(w, http.StatusInternalServerError, err.Error())
+	// Everyone asking for the site while it is read shares that one read, which
+	// outlives the request that started it (but not the timeout).
+	base := context.WithoutCancel(r.Context())
+	ch := a.flights.DoChan("busier|"+site, func() (val any, err error) {
+		// A panic here would end the process (it is not on a request's goroutine).
+		defer func() {
+			if p := recover(); p != nil {
+				slog.Error("busier read failed", "site", site, "panic", p)
+				val, err = nil, errors.New("could not read the busier answer")
+			}
+		}()
+		ctx, cancel := context.WithTimeout(base, reportTimeout)
+		defer cancel()
+		out, err := a.busierRead(ctx, q, site, now, loc)
+		if err != nil {
+			return nil, err
+		}
+		a.busier.put(site, now, out)
+		return out, nil
+	})
+	var res singleflight.Result
+	select {
+	case res = <-ch:
+	case <-r.Context().Done():
 		return
 	}
-	a.busier.put(site, now, out)
-	writeJSON(w, http.StatusOK, out)
+	if readBusy(w, res.Err) {
+		return
+	}
+	if res.Err != nil {
+		fail(w, http.StatusInternalServerError, res.Err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, res.Val.(*busierAnswer))
 }
 
 func (a *API) busierRead(ctx context.Context, q *query.Q, site string, now time.Time, loc *time.Location) (*busierAnswer, error) {

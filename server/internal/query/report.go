@@ -281,6 +281,44 @@ func acquireReport(ctx context.Context) error {
 
 func releaseReport() { <-reportSlots }
 
+// concurrentReads is how many of the polled background reads (the busier and
+// surge scans) use the store at the same time: DuckDB has two threads, so more
+// only fight over them and make every read slow. Reports keep their own slots above.
+const concurrentReads = 2
+
+// readWait is how long such a read waits for a free slot before it answers
+// ErrBusy. A variable for the tests.
+var readWait = 5 * time.Second
+
+// ErrBusy is a read that found every slot taken for readWait. It is a time
+// out, so what answers a read that ran out of time answers it too (a busy
+// message with a moment to wait, never a hang).
+var ErrBusy = fmt.Errorf("the analytics store is busy: %w", context.DeadlineExceeded)
+
+var readSlots = make(chan struct{}, concurrentReads)
+
+// acquireRead takes a slot for a busier or surge read, waiting for one at most
+// readWait (ErrBusy) or until ctx ends (its own error). Give it back with releaseRead.
+func acquireRead(ctx context.Context) error {
+	select {
+	case readSlots <- struct{}{}:
+		return nil
+	default:
+	}
+	t := time.NewTimer(readWait)
+	defer t.Stop()
+	select {
+	case readSlots <- struct{}{}:
+		return nil
+	case <-t.C:
+		return ErrBusy
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+func releaseRead() { <-readSlots }
+
 // Report runs a full report.
 func (q Q) Report(ctx context.Context, p Params) (*Result, error) {
 	res, err := q.report(ctx, p)
