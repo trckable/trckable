@@ -21,7 +21,16 @@ for (const width of [1280, 390]) {
       const b = await dialog.boundingBox()
       return b ? `${Math.round(b.width)}x${Math.round(b.height)}` : 'none'
     }
-    const first = await size()
+    // The sheet slides in: the size to hold is the one it settles at, so wait until two reads 100 ms apart agree.
+    let first = await size()
+    await expect
+      .poll(async () => {
+        const now = await size()
+        const settled = now === first
+        first = now
+        return settled
+      }, { intervals: [100] })
+      .toBe(true)
     const same = async (what: string) => expect(await size(), what).toBe(first)
     const place = (name: string) => dialog.getByRole('button', { name, exact: true })
 
