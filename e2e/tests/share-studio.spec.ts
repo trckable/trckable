@@ -208,3 +208,16 @@ test('Share studio: Copy link for all time works, and the link page shows the sa
   expect(shown.toLocaleString('en-US')).toBe(card)
   await reader.close()
 })
+
+test('Share studio: the small numbers are picked as chips, three at most, and the picture asks for them in order', async ({ page }) => {
+  const dialog = await openStudio(page, 1280, cookie)
+  const numbers = dialog.getByRole('group', { name: 'Numbers' })
+  await expect(numbers.getByRole('button', { name: 'People' })).toHaveCount(0)
+  await numbers.getByRole('button', { name: 'Engaged visits' }).click()
+  await numbers.getByRole('button', { name: 'Top country' }).click()
+  const asked = page.waitForRequest((r) => r.url().includes('/card?') && r.url().includes('stats=avgtime%2Cbounce%2Cpageviews') && !r.url().includes('format=json'))
+  await numbers.getByRole('button', { name: 'Bounce rate' }).click()
+  await numbers.getByRole('button', { name: 'Pageviews' }).click()
+  await asked
+  await expect(numbers.getByRole('button', { name: 'Top page' })).toBeDisabled()
+})

@@ -30,6 +30,7 @@ import { ShareTo } from './ShareTo'
 import { SizeBar } from './SizeBar'
 import { StudioActions, type Act } from './StudioActions'
 import { StylePanel } from './StylePanel'
+import { statChoices } from './stats'
 import { keepStyle, savedStyle } from './style'
 import { useLook } from './useLook'
 import './ShareDialog.css'
@@ -58,11 +59,11 @@ export default function ShareDialog({ site, period = '30d', topic, onClose }: Pr
 
   const shape = sizeAt(place, size).shape
   // The picture asks with the site's choice, so it is drawn again when that flips.
-  const shown: Look = { ...look, shape, hideBrand: brand.look && !brand.look.brand_locked ? brand.look.hide_brand : undefined }
+  const shown: Look = { ...look, shape, stats: look.stats.filter((id) => statChoices(words?.revenue ?? true).includes(id)), hideBrand: brand.look && !brand.look.brand_locked ? brand.look.hide_brand : undefined }
   const set = (l: Partial<Look>) => setLook((x) => ({ ...x, ...l }))
   const style = (s: Partial<Style>) => {
     set(s)
-    keepStyle(site.id, { style: look.style, accent: look.accent, name: look.name, date: look.date, chart: look.chart, ...s })
+    keepStyle(site.id, { style: look.style, accent: look.accent, name: look.name, date: look.date, chart: look.chart, stats: look.stats, ...s })
   }
 
   // The card's words and what the site can make, for this card and period.
@@ -214,7 +215,7 @@ export default function ShareDialog({ site, period = '30d', topic, onClose }: Pr
           <aside className={'sd-side' + (styling ? ' is-open' : '')} aria-label={copy.styleTitle}>
             <div className="sd-sheet">
               <h3 className="sd-cap">{copy.styleTitle}</h3>
-              <StylePanel card={look.card} style={look} onChange={style} />
+              <StylePanel card={look.card} style={look} revenue={words?.revenue ?? false} onChange={style} />
             </div>
             <StudioActions place={place} shape={shape} busy={busy} done={done} link={owner} onAct={(a) => void go(a)} />
           </aside>

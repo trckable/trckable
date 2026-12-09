@@ -37,6 +37,8 @@ export const copy = defineCopy('share', {
   showName: 'Site name',
   showDate: 'Date',
   showChart: 'Chart line',
+  statsTitle: 'Numbers',
+  stat: { engaged: 'Engaged visits', avgtime: 'Avg time', pageviews: 'Pageviews', visitors: 'People', bounce: 'Bounce rate', country: 'Top country', page: 'Top page', source: 'Top source', revenue: 'Revenue' },
   postText: 'Post text, you can edit it',
   characters: (n: number) => `${n} characters`,
   xCount: (n: number, max: number) => `${n} / ${max}`,

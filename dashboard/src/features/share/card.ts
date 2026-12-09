@@ -1,6 +1,7 @@
 import { sectionNamed } from '../../v2/explore/sections'
 import { lang } from '../../i18n/lang'
 import formats from './formats.json'
+import { DEFAULT_STATS, type StatId } from './stats'
 
 // What the studio asks the server for: a card is one address, so the preview, the download and the picture a
 // shared link carries are the same card.
@@ -77,16 +78,16 @@ export const STYLES: { id: StyleId; theme: 'dark' | 'light'; bg: 'solid' | 'grid
 export const ACCENTS = ['#b8ff3c', '#4f8cff', '#ff5ca8', '#ffb547', '#2dd4bf', '#c792ff']
 
 /** What a person picks: the card, its period and size, and the style (which is kept for the site). */
-export type Look = { card: CardId; /** The milestone, as kind~step. */ ms?: string; shape: Shape; period: Period; /** The days of a custom range, from and to. */ from?: string; to?: string; style: StyleId; accent: string; name: boolean; date: boolean; chart: boolean; /** The site's hide-branding choice, only where it can change the picture: it makes the address new when it flips. */ hideBrand?: boolean }
-export type Style = Pick<Look, 'style' | 'accent' | 'name' | 'date' | 'chart'>
-export const DEFAULT_STYLE: Style = { style: 'ink', accent: ACCENTS[0], name: true, date: true, chart: true }
+export type Look = { card: CardId; /** The milestone, as kind~step. */ ms?: string; shape: Shape; period: Period; /** The days of a custom range, from and to. */ from?: string; to?: string; style: StyleId; accent: string; name: boolean; date: boolean; chart: boolean; /** The small numbers under the people card's chart, in the order picked. */ stats: StatId[]; /** The site's hide-branding choice, only where it can change the picture: it makes the address new when it flips. */ hideBrand?: boolean }
+export type Style = Pick<Look, 'style' | 'accent' | 'name' | 'date' | 'chart' | 'stats'>
+export const DEFAULT_STYLE: Style = { style: 'ink', accent: ACCENTS[0], name: true, date: true, chart: true, stats: DEFAULT_STATS }
 
 /** What a card says, in its own words: the facts a post is written from (the server's, never recalculated). */
 export type Fact = { name: string; value: string }
 export type Facts = { template: string; domain: string; big: string; label: string; /** The period's dates, or the day of a best day or milestone. */ foot: string; change?: string; dir?: number; vs?: string; rows?: Fact[]; stats?: Fact[]; /** Nothing behind the card: the post is the server's own line. */ empty?: boolean }
 
 /** The numbers in words, and the post's text; the has_ flags say which cards the site can make. */
-export type CardWords = { /** The site's first day with data, the earliest a period can start. */ first_day?: string; has_data: boolean; has_sources: boolean; has_changed: boolean; has_search: boolean; has_bestday: boolean; has_brand?: boolean; /** Why the brand picture cannot be made yet, and how much of it the site has. */ brand_why?: BrandWhy; brand_have?: number; brand_name?: string; has_milestone: boolean; post: string; facts?: Facts }
+export type CardWords = { /** The site's first day with data, the earliest a period can start. */ first_day?: string; has_data: boolean; has_sources: boolean; has_changed: boolean; has_search: boolean; has_bestday: boolean; has_brand?: boolean; /** Revenue is connected, so it may be picked as a small number. */ revenue?: boolean; /** Why the brand picture cannot be made yet, and how much of it the site has. */ brand_why?: BrandWhy; brand_have?: number; brand_name?: string; has_milestone: boolean; post: string; facts?: Facts }
 
 /** What the site has to show, by what a card needs. */
 export const hasOf = (w: CardWords | null): Record<Need, boolean> => ({ data: w?.has_data ?? true, sources: w?.has_sources ?? true, changed: w?.has_changed ?? true, search: w?.has_search ?? true, bestday: w?.has_bestday ?? true, brand: w?.has_brand ?? false })
@@ -107,6 +108,7 @@ export function pictureParams(l: Look): URLSearchParams {
   p.set('accent', l.accent)
   if (!l.date) p.set('date', '0')
   if (!l.name) p.set('name', '0')
+  if (l.card === 'overview' && l.stats.length > 0) p.set('stats', l.stats.join(','))
   if (lang !== 'en') p.set('lang', lang) // the words, numbers and dates of the card and its post are the page's language
   return p
 }
@@ -115,7 +117,7 @@ export function cardUrl(site: string, l: Look, format: 'png' | 'json' | 'thumb' 
   const p = pictureParams(l)
   if (format === 'json') {
     // The post's text says what the card says: its words, not its look.
-    for (const k of ['shape', 'theme', 'bg', 'accent', 'date', 'name']) p.delete(k)
+    for (const k of ['shape', 'theme', 'bg', 'accent', 'date', 'name', 'stats']) p.delete(k)
     p.set('format', 'json')
     p.set('compare', '1') // the people card says its change against the period before
   } else {
