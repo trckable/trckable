@@ -39,7 +39,7 @@ export function GlobeActivity({ rows, clock, active, onPick }: { rows: Row[]; cl
     <div className="gact">
       {cards.length === 0 && <p className="mk-quiet gempty">{copy.nobody}</p>}
       {cards.map((c) => (
-        <button key={c.id} type="button" className={`gac ${marks.get(c.id) ?? ''}${active === c.key ? ' on' : ''}`.trim()} aria-label={c.visitor ? nameOf(c.visitor) : undefined} onClick={() => onPick(c.key)}>
+        <button key={c.id} type="button" className={`gac${marks.has(c.id) ? ' arriving' : ''}${active === c.key ? ' on' : ''}`} aria-label={c.visitor ? nameOf(c.visitor) : undefined} onClick={() => onPick(c.key)}>
           <span className="gac-top">
             <GlobeFace visitor={c.visitor} country={c.country} size={28} />
             <span className="gac-who">
@@ -53,7 +53,7 @@ export function GlobeActivity({ rows, clock, active, onPick }: { rows: Row[]; cl
               </span>
             </span>
           </span>
-          <span className={`gac-did mono ${c.did.t}`} title={pathOf(c.did)}>{textOf(c.did)}</span>
+          <span className={`gac-did mono${c.did.t === 'left' ? ' gac-gone' : ''}`} title={pathOf(c.did)}>{textOf(c.did)}</span>
         </button>
       ))}
     </div>

@@ -43,7 +43,7 @@ describe('the activity cards', () => {
     act(() => root.render(<GlobeActivity rows={[]} clock={102_000 + IDLE_MS} active={null} onPick={() => {}} />))
     const did = [...box.querySelectorAll('.gac-did')].map((e) => e.textContent)
     expect(did).toEqual(['left /next', '→ /next', '→ /p1'])
-    expect(box.querySelector('.gac-did.left')).not.toBeNull()
+    expect(box.querySelector('.gac-did.gac-gone')).not.toBeNull()
     act(() => root.unmount())
   })
 

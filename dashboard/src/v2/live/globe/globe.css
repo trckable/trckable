@@ -116,7 +116,7 @@
 .mk .gac-time { font-size: 11px; }
 .mk .gnew-badge { margin-left: var(--mk-s2); padding: 1px 6px; border-radius: 6px; background: var(--mk-limeD); color: var(--mk-text); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; }
 .mk .gac-did { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mk .gac-did.left { color: var(--mk-muted); }
+.mk .gac-did.gac-gone { color: var(--mk-muted); }
 @keyframes g-act { from { opacity: 0; transform: translateX(-16px); } }
 @media (--xs) {
   .mk .gact { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 var(--mk-s4) var(--mk-s4); }
