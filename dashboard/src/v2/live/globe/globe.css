@@ -3,7 +3,7 @@
 /* The map card with the Rooms beside it from a tablet up, the Activity across the foot; one column below that. */
 .mk .gwrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--mk-s4); align-items: stretch; }
 @media (--md-up) {
-  .mk .gwrap { grid-template-columns: minmax(0, 1fr) 260px; grid-template-rows: clamp(420px, calc(100svh - 360px), 760px) auto; }
+  .mk .gwrap { grid-template-columns: minmax(0, 1fr) 260px; grid-template-rows: clamp(520px, calc(100svh - 360px), 760px) auto; }
   .mk .groomcard { min-height: 0; overflow: hidden; }
   .mk .gactcard { grid-column: 1 / -1; }
 }
@@ -24,6 +24,8 @@
   user-select: none;
   -webkit-user-select: none;
   outline-offset: -2px;
+  --g-top: 56px;
+  --g-bottom: 16px;
 }
 .mk .gstage:active { cursor: grabbing; }
 .mk .gstage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -45,7 +47,7 @@
   /* A phone: the bar takes its own rows, and the map starts under their foot with its top edge faded into the card. */
   .mk .gcard { height: clamp(400px, 120vw, 560px); display: flex; flex-direction: column; }
   .mk .gcard > .lhead { position: relative; background: none; padding-bottom: 0; }
-  .mk .gstage { position: relative; inset: auto; flex: 1; margin-top: calc(-1 * var(--mk-s5)); mask-image: linear-gradient(to bottom, transparent, black 36px); }
+  .mk .gstage { position: relative; inset: auto; flex: 1; margin-top: calc(-1 * var(--mk-s5)); mask-image: linear-gradient(to bottom, transparent, black 36px); --g-top: 28px; --g-bottom: 12px; }
   .mk .gfs { width: 44px; min-height: 44px; }
 }
 
@@ -236,4 +238,4 @@ html[data-motion='off'] .mk .gnv { animation: none !important; }
 
 /* Full screen: the map is the whole card again, whatever the width. */
 .mk .gwrap:fullscreen .gcard, .mk .gwrap.fill .gcard { height: auto; display: block; }
-.mk .gwrap:fullscreen .gstage, .mk .gwrap.fill .gstage { position: absolute; inset: 0; height: auto; margin: 0; mask-image: none; }
+.mk .gwrap:fullscreen .gstage, .mk .gwrap.fill .gstage { position: absolute; inset: 0; height: auto; margin: 0; mask-image: none; --g-top: 12px; --g-bottom: 12px; }

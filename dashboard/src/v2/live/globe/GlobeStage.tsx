@@ -43,7 +43,12 @@ export function GlobeStage({ pins, tint, people, sel, full, onPick, onCrowd, chi
     })
     globe.current = g
     g.setPins(latest.current.pins)
-    const size = new ResizeObserver(([e]) => g.resize(e.contentRect.width, e.contentRect.height))
+    const size = new ResizeObserver(([e]) => {
+      // The room the floating chips take at the top is the stage's own custom property, so it follows the layout.
+      const s = getComputedStyle(el)
+      g.setInset(parseFloat(s.getPropertyValue('--g-top')) || 0, parseFloat(s.getPropertyValue('--g-bottom')) || 0)
+      g.resize(e.contentRect.width, e.contentRect.height)
+    })
     size.observe(el)
     const seen = new IntersectionObserver(([e]) => g.setOnScreen(e.isIntersecting))
     seen.observe(el)

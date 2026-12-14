@@ -280,3 +280,29 @@ describe('the new badge', () => {
     act(() => root.unmount())
   })
 })
+
+describe('the map card has nothing loose in it', () => {
+  it('draws a person only as a face, a flag or a count: no bare dots, and a live dot only on a card that is open', () => {
+    const { box, root } = mount([row(1, { visitor: 'x1' }), row(2), row(3, { visitor: 'x3', country: 'gl', city: '' })])
+    expect(box.querySelectorAll('.gcard .mk-dot')).toHaveLength(0)
+    expect(box.querySelectorAll('.v-avatar.live')).toHaveLength(0)
+    act(() => (box.querySelector('.gact .gac') as HTMLElement).click())
+    for (const live of box.querySelectorAll('.v-avatar.live')) expect(live.closest('.gpop')).not.toBeNull()
+    act(() => root.unmount())
+  })
+
+  it('keeps the ball inside the room the chips and the foot leave it, at least 440 px across in a card 540 tall', () => {
+    const { globe, root } = mount([row(1)])
+    const g = globe() as unknown as { setInset: (t: number, b: number) => void; resize: (w: number, h: number) => void; radius: () => number; cy: number }
+    g.setInset(56, 16)
+    g.resize(1100, 540)
+    const R = g.radius()
+    expect(R * 2).toBeGreaterThanOrEqual(440)
+    expect(g.cy - R).toBeGreaterThanOrEqual(56)
+    expect(g.cy + R).toBeLessThanOrEqual(540 - 16)
+    g.setInset(12, 12) // full screen
+    g.resize(1400, 800)
+    expect(g.cy - g.radius()).toBeGreaterThanOrEqual(12)
+    act(() => root.unmount())
+  })
+})

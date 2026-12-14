@@ -8,7 +8,7 @@ import { flagSrc } from '../../ui/Flag'
 import { sphereRings } from './countryShapes'
 import { clipRing, OUT, REAL, type View } from './horizon'
 import { faceSrc, faceTint } from './faceSvg'
-import { spotsOf, wrap, type Pin } from './geo'
+import { leaveScale, popScale, spotsOf, wrap, type Pin } from './geo'
 
 const RAD = Math.PI / 180
 /** Degrees per millisecond of the slow spin (about one turn a minute and a half). */
@@ -106,7 +106,6 @@ export interface Follow {
 }
 
 const follower = (sel: string): Follow => ({ sel, el: null, key: null, lat: 0, lon: 0, x: -1, y: -1 })
-const ease = (t: number) => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2)
 
 export class Globe {
   lat = 18
@@ -132,6 +131,8 @@ export class Globe {
   private sheet = false
   private cx = 0
   private cy = 0
+  /** Room kept free at the top (the chips float there) and at the foot of the stage: the ball sits in what is left. */
+  private inset = { top: 0, bottom: 0 }
   /** The zoom now, and where it is heading: it eases between the two. */
   zoom = 1
   zoomT = 1
@@ -177,7 +178,7 @@ export class Globe {
     this.w = w
     this.h = h
     this.cx = w / 2
-    this.cy = h / 2
+    this.cy = this.midY()
     if (this.sheet !== w < SHEET_W) this.hooks.onSheet((this.sheet = w < SHEET_W))
     const weak = (navigator.hardwareConcurrency || 8) <= 4 || (matchMedia('(pointer: coarse)').matches && w < 900)
     this.dpr = weak ? 1 : Math.min(window.devicePixelRatio || 1, 2)
@@ -263,7 +264,18 @@ export class Globe {
     this.raf = requestAnimationFrame(this.tick)
   }
 
-  private radius = () => Math.min(this.w, this.h) * 0.46 * this.zoom
+  /** The middle of the room the ball has. */
+  private midY = () => this.inset.top + (this.h - this.inset.top - this.inset.bottom) / 2
+
+  /** The ball's size at 1x: it fits its room, with a little air round it. */
+  private radius = () => Math.max(40, Math.min(this.w / 2 - 12, (this.h - this.inset.top - this.inset.bottom) / 2 - 4)) * this.zoom
+
+  /** The room to keep free at the top and the foot, in CSS pixels. */
+  setInset(top: number, bottom: number) {
+    this.inset = { top, bottom }
+    this.cy = this.midY()
+    this.wake()
+  }
 
   /** Brings a point to the middle of the view. */
   focus(lat: number, lon: number) {
@@ -526,7 +538,7 @@ export class Globe {
     // An open popover takes room beside its pin (or under it, as a sheet): the globe slides aside to make it.
     const R = this.radius()
     const tx = this.held && !this.sheet ? Math.min(this.w / 2, Math.max(R + 12, this.w - POP_W - 12)) : this.w / 2
-    const ty = this.held && this.sheet ? this.h * 0.3 : this.h / 2
+    const ty = this.held && this.sheet ? this.h * 0.3 : this.midY()
     if (Math.abs(tx - this.cx) + Math.abs(ty - this.cy) > 0.4) {
       const k = reduced ? 1 : 1 - Math.exp(-dt / 160)
       this.cx += (tx - this.cx) * k
@@ -774,12 +786,12 @@ export class Globe {
       let sc = 1
       const born = reduced ? 1 : (now - s.born) / POP_MS
       if (born < 1) {
-        sc = ease(Math.max(0, born))
+        sc = popScale(born)
         animating = true
       }
       if (s.gone) {
         const k = reduced ? 1 : (now - s.gone) / LEAVE_MS
-        sc *= Math.max(0.2, 1 - k)
+        sc *= leaveScale(k)
         a *= Math.max(0, 1 - k)
         animating = true
       }
@@ -818,11 +830,18 @@ export class Globe {
         continue
       }
       // Several people: a ring with an accent disc and the count in it, as on the flat map.
-      c.fillStyle = marked ? ink.lime : ink.card
+      if (marked) {
+        c.lineWidth = 2
+        c.strokeStyle = ink.lime
+        c.beginPath()
+        c.arc(s.x, s.y, r + 3, 0, TAU)
+        c.stroke()
+      }
+      c.fillStyle = ink.card
       c.beginPath()
       c.arc(s.x, s.y, r, 0, TAU)
       c.fill()
-      c.fillStyle = marked ? ink.card : ink.lime
+      c.fillStyle = ink.lime
       c.beginPath()
       c.arc(s.x, s.y, r * (14 / 17), 0, TAU)
       c.fill()

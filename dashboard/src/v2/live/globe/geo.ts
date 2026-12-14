@@ -92,3 +92,12 @@ export function spotsOf(pins: readonly Pin[]): Map<string, { lead: Pin; members:
   }
   return out
 }
+
+/** How big a marker is as it pops in (age 0 to 1 of the pop): it starts at 60% and settles with a small overshoot, so a face is never a bare dot. */
+export const popScale = (age: number): number => {
+  const t = Math.max(0, Math.min(1, age))
+  return 0.6 + 0.4 * (1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2))
+}
+
+/** How big a marker is as it leaves (0 to 1 of the way out): it fades by its alpha and shrinks only to 60%. */
+export const leaveScale = (k: number): number => 1 - 0.4 * Math.max(0, Math.min(1, k))
