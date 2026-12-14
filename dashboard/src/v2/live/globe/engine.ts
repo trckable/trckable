@@ -185,6 +185,8 @@ export class Globe {
 
   /** The size in CSS pixels. The picture follows the screen's density, never above two, and one on a weak device. */
   resize(w: number, h: number) {
+    // The same size again (a layout pass that moved nothing): a new canvas size would wipe the picture for a frame.
+    if (w === this.w && h === this.h) return
     this.w = w
     this.h = h
     this.cx = w / 2
