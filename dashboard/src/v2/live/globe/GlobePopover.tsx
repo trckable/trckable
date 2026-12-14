@@ -72,7 +72,7 @@ function Card({ row, clock, gone, extra, onClose, onLeave, onBack }: CardProps) 
       <Head onClose={onClose} onBack={onBack}>
         {row.visitor ? <Avatar id={row.visitor} size={64} live={!gone} /> : <span className="gpop-flag"><Flag code={row.country ?? ''} width={32} /></span>}
         <div className="gwho">
-          <b>{row.visitor ? nameOf(row.visitor) : place}</b>
+          <b>{row.visitor ? nameOf(row.visitor) : place}{row.new && <span className="gnew-badge">{copy.newBadge}</span>}</b>
           {gone ? (
             <span className="mk-quiet">{copy.leftNow}</span>
           ) : (

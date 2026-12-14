@@ -2,8 +2,11 @@
 // its own, a drag with inertia, and hit-testing in plain maths. Only the open popover and the hover tip are DOM, and the
 // loop moves those by setting their transform. It runs only while the globe is on screen and the tab is visible, and
 // stops (until something wakes it) when nothing moves. A frame builds no objects: the buffers below are made once.
+import { countryName } from '../../../lib/format'
 import { reducedMotion } from '../../../lib/motion'
 import { flagSrc } from '../../ui/Flag'
+import { dotsIn } from './countryDots'
+import { faceSrc, faceTint } from './faceSvg'
 import { spotsOf, thinning, wrap, type Pin } from './geo'
 import { LAND, STEP } from './globeData'
 
@@ -16,6 +19,9 @@ const EASE_MS = 1500
 const POP_MS = 480
 const PULSE_MS = 1600
 const LEAVE_MS = 600
+/** How long a new arrival's place is written beside their face, and how much of it is the fade. */
+const LABEL_MS = 4000
+const LABEL_FADE_MS = 800
 /** A pin's tap target, in CSS pixels across. */
 const HIT = 44
 const CARD = 32
@@ -58,6 +64,7 @@ interface Ink {
   lime: string
   bg: string
   ring: string
+  text: string
 }
 
 /** One marker: everyone at one spot (a country, or a city of it) is one marker: a flag for one person, a count for several. */
@@ -71,6 +78,8 @@ interface State {
   lat: number
   lon: number
   born: number
+  /** When somebody new last arrived at the spot (the place is written beside them for a few seconds). */
+  label: number
   pulse: number
   gone: number
   /** What changes when someone arrives or acts at the spot (the pulse keys on it). */
@@ -154,7 +163,11 @@ export class Globe {
   private hover: string | null = null
   private sprites = new Map<string, HTMLCanvasElement>()
   private flags = new Map<string, HTMLImageElement>()
-  private ink: Ink = { dot: '', edge: '', body: '', card: '', lime: '', bg: '', ring: '' }
+  /** The land dots of the countries somebody is in (indexes into DOTS), drawn in the accent colour. */
+  private tinted: number[] = []
+  private tintKey = ''
+  private home = { lat: 18, lon: 10 }
+  private ink: Ink = { dot: '', edge: '', body: '', card: '', lime: '', bg: '', ring: '', text: '' }
   private inkAt = -9999
   private thin: 1 | 2 = 1
   /** The markers are gathered again (a marker came or went, or the zoom changed enough). */
@@ -213,11 +226,13 @@ export class Globe {
       const sig = `${count}:${g.lead.sig}`
       let s = by.get(k)
       if (!s) {
-        s = { pin: g.lead, members: g.members, count, lat: g.lead.lat, lon: g.lead.lon, sig, born: this.first ? -1e9 : now, pulse: -1e9, gone: 0, x: 0, y: 0, a: 0, u: [0, 0, 0], head: null as unknown as State, total: count, spots: 1, top: g.lead, keys: g.members, pv: -1e9, r: 0 }
+        s = { pin: g.lead, members: g.members, count, lat: g.lead.lat, lon: g.lead.lon, sig, born: this.first ? -1e9 : now, label: this.first ? -1e9 : now, pulse: -1e9, gone: 0, x: 0, y: 0, a: 0, u: [0, 0, 0], head: null as unknown as State, total: count, spots: 1, top: g.lead, keys: g.members, pv: -1e9, r: 0 }
         s.head = s
         this.states.push(s)
       } else {
         if (s.sig !== sig && !s.gone) s.pulse = now
+        const was = s.members
+        if (!s.gone && g.members.some((m) => !was.includes(m))) s.label = now
         s.pin = g.lead
         s.members = g.members
         s.count = count
@@ -240,9 +255,25 @@ export class Globe {
       this.faced = true
       this.lat = Math.max(-55, Math.min(55, busiest.lat))
       this.lon = busiest.lon
+      this.home = { lat: this.lat, lon: this.lon }
     }
     this.first = false
     this.wake()
+  }
+
+  /** The countries somebody is in: their land dots take the accent colour. */
+  setTint(ccs: readonly string[]) {
+    const key = ccs.join()
+    if (key === this.tintKey) return
+    this.tintKey = key
+    this.tinted = ccs.flatMap((cc) => dotsIn(cc, DOTS))
+    this.wake()
+  }
+
+  /** Back to the start: no zoom, the busiest place in the middle. */
+  recentre() {
+    this.zoomTo(1)
+    this.focus(this.home.lat, this.home.lon)
   }
 
   /** Starts the loop if it is not running (a pin came or went, the size changed, the tab came back). */
@@ -537,24 +568,25 @@ export class Globe {
     const s = getComputedStyle(this.canvas)
     const v = (n: string) => s.getPropertyValue(n).trim()
     const was = this.ink.card + this.ink.lime
-    this.ink = { dot: v('--mk-muted'), edge: v('--mk-line'), body: v('--mk-card2'), card: v('--mk-card'), lime: v('--mk-lime'), bg: v('--mk-bg'), ring: v('--mk-limeM') }
+    this.ink = { dot: v('--mk-muted'), edge: v('--mk-line'), body: v('--mk-card2'), card: v('--mk-card'), lime: v('--mk-lime'), bg: v('--mk-bg'), ring: v('--mk-limeM'), text: v('--mk-text') }
     if (was !== this.ink.card + this.ink.lime) this.sprites.clear()
     return this.ink
   }
 
-  /** A single visitor's marker picture, made once per country: a disc with the flag in it (the flag file loads on first use, and the picture is made again when it is here). */
-  private sprite(cc: string): HTMLCanvasElement {
-    let c = this.sprites.get(cc)
+  /** A single visitor's marker picture, made once per face (or per country, for a visitor we do not know): a ring with the visitor's face in it, else the flag. The picture loads on first use, and the marker is made again when it is here. */
+  private sprite(cc: string, visitor?: string): HTMLCanvasElement {
+    const name = visitor ? `v:${visitor}` : cc
+    let c = this.sprites.get(name)
     if (c) return c
-    let img = this.flags.get(cc)
+    let img = this.flags.get(name)
     if (!img) {
       img = new Image()
-      this.flags.set(cc, img)
+      this.flags.set(name, img)
       img.onload = () => {
-        this.sprites.delete(cc)
+        this.sprites.delete(name)
         this.wake()
       }
-      img.src = flagSrc(cc) ?? ''
+      img.src = (visitor ? faceSrc(visitor) : flagSrc(cc)) ?? ''
     }
     c = document.createElement('canvas')
     c.width = c.height = Math.round(CARD * this.dpr)
@@ -568,15 +600,21 @@ export class Globe {
       x.arc(CARD / 2, CARD / 2, 12, 0, TAU)
       x.fill()
       x.shadowBlur = 0
-      if (img.complete && img.naturalWidth > 0) {
-        x.beginPath()
-        x.arc(CARD / 2, CARD / 2, 10, 0, TAU)
-        x.clip()
+      x.save()
+      x.beginPath()
+      x.arc(CARD / 2, CARD / 2, 10, 0, TAU)
+      x.clip()
+      if (visitor) {
+        x.fillStyle = faceTint(visitor)
+        x.fillRect(0, 0, CARD, CARD)
+        if (img.complete && img.naturalWidth > 0) x.drawImage(img, CARD / 2 - 10, CARD / 2 - 10, 20, 20)
+      } else if (img.complete && img.naturalWidth > 0) {
         // The 4:3 picture, cropped to the middle of the disc.
         x.drawImage(img, CARD / 2 - 13.3, CARD / 2 - 10, 26.6, 20)
       }
+      x.restore()
     }
-    this.sprites.set(cc, c)
+    this.sprites.set(name, c)
     return c
   }
 
@@ -622,6 +660,29 @@ export class Globe {
     return null
   }
 
+  /** A new arrival's place, in a small label beside their face for a few seconds, fading at the end. Says whether it is still showing. */
+  private arrival(c: CanvasRenderingContext2D, s: State, d: number, now: number, reduced: boolean, ink: Ink): boolean {
+    const age = now - s.label
+    if (age >= LABEL_MS || s.gone) return false
+    const text = s.top.city || countryName(s.top.cc)
+    c.font = '600 11px system-ui, sans-serif'
+    c.textAlign = 'left'
+    const w = Math.min(160, c.measureText(text).width) + 12
+    const x = s.x + d / 2 + 2
+    const fade = reduced ? 1 : Math.min(1, (LABEL_MS - age) / LABEL_FADE_MS)
+    const was = c.globalAlpha
+    c.globalAlpha = was * fade
+    c.fillStyle = ink.card
+    c.beginPath()
+    c.roundRect(x, s.y - 10, w, 20, 10)
+    c.fill()
+    c.fillStyle = ink.text
+    c.fillText(text, x + 6, s.y + 0.5, w - 12)
+    c.textAlign = 'center'
+    c.globalAlpha = was
+    return true
+  }
+
   /** One draw: the sphere, its land, then the markers. Says whether a marker is still animating (the loop must go on). */
   private draw(now: number, reduced: boolean): boolean {
     const c = this.ctx
@@ -656,6 +717,22 @@ export class Globe {
         const x = cx + R * DOTS[i] * Math.sin(dl) - size / 2
         const y = cy - R * (cp * DOTS[i + 1] - sp * DOTS[i] * cd) - size / 2
         if (x < -size || x > this.w || y < -size || y > this.h) continue
+        c.fillRect(x, y, size, size)
+      }
+    }
+    // The countries with somebody in them: their dots in the accent colour, fainter at the rim.
+    if (this.tinted.length) {
+      c.fillStyle = ink.lime
+      for (let n = 0; n < this.tinted.length; n++) {
+        const i = this.tinted[n]
+        const dl = (DOTS[i + 2] - this.lon) * RAD
+        const cd = Math.cos(dl)
+        const z = sp * DOTS[i + 1] + cp * DOTS[i] * cd
+        if (z < 0.02) continue
+        const x = cx + R * DOTS[i] * Math.sin(dl) - size / 2
+        const y = cy - R * (cp * DOTS[i + 1] - sp * DOTS[i] * cd) - size / 2
+        if (x < -size || x > this.w || y < -size || y > this.h) continue
+        c.globalAlpha = z < 0.3 ? 0.3 : 0.75
         c.fillRect(x, y, size, size)
       }
     }
@@ -729,7 +806,8 @@ export class Globe {
           c.stroke()
         }
         const d = r * 2.8
-        c.drawImage(this.sprite(s.top.cc), s.x - d / 2, s.y - d / 2, d, d)
+        c.drawImage(this.sprite(s.top.cc, s.top.visitor), s.x - d / 2, s.y - d / 2, d, d)
+        if (this.arrival(c, s, d, now, reduced, ink)) animating = true
         continue
       }
       c.beginPath()

@@ -47,6 +47,8 @@ type Store struct {
 	// goalLabels is what was last written per site and goal key, so ingest
 	// only writes when a name changes (goallabels.go).
 	goalLabels sync.Map
+	// zones is each site's time zone for the live stream (sitezone.go).
+	zones sync.Map
 }
 
 // siteReloadEvery bounds how often a cache miss may hit the database, so

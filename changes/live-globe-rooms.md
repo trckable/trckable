@@ -1,0 +1,1 @@
+Live's globe view is one screen: a 3D or flat map with visitors as faces and the countries they are in tinted, Rooms for the pages people are on, and an Activity strip, with a "new" badge on people first seen today.

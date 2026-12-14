@@ -38,7 +38,7 @@ describe('the globe popover', () => {
     const { box, globe, root } = mount([row(1), row(2)])
     expect(box.querySelector('[role=dialog]')).toBeNull()
     expect(globe().held).toBe(false)
-    act(() => (box.querySelectorAll('.gfeed .lv')[1] as HTMLElement).click())
+    act(() => (box.querySelectorAll('.gact .gac')[1] as HTMLElement).click())
     const dialog = box.querySelector('[role=dialog]')
     expect(dialog?.textContent).toContain('/p2') // that visitor's card, with no list in between
     expect(dialog?.getAttribute('aria-label')).toContain('Berlin')
@@ -48,7 +48,7 @@ describe('the globe popover', () => {
     })
     expect(box.querySelector('[role=dialog]')).toBeNull()
     expect(globe().held).toBe(false)
-    act(() => (box.querySelector('.gfeed .lv') as HTMLElement).click())
+    act(() => (box.querySelector('.gact .gac') as HTMLElement).click())
     expect(globe().held).toBe(true)
     act(() => (box.querySelector('.gpop-x') as HTMLElement).click())
     expect(globe().held).toBe(false)
@@ -58,7 +58,7 @@ describe('the globe popover', () => {
   it('says so when the person has left, and then closes', () => {
     vi.useFakeTimers()
     const { box, show, globe, root } = mount([row(1)])
-    act(() => (box.querySelector('.gfeed .lv') as HTMLElement).click())
+    act(() => (box.querySelector('.gact .gac') as HTMLElement).click())
     act(() => show([]))
     expect(box.querySelector('.gwho')?.textContent).toContain('Left just now')
     expect(box.querySelector('[role=dialog]')).not.toBeNull()
@@ -75,7 +75,7 @@ describe('the globe popover', () => {
     const { box, root } = mount([row(1), row(2), row(3)])
     expect(box.querySelector('.gnew')).toBeNull()
     // The count online now above the list is the number the pill shows, and in full screen the same block floats over the globe.
-    expect(box.querySelector('.gside .gbig')?.textContent).toContain('3')
+    expect(box.querySelector('.gcount')?.textContent).toContain('3')
     expect(box.querySelector('.gfloat')).toBeNull()
     act(() => (box.querySelector('.gfs') as HTMLElement).click())
     expect(box.querySelector('.gfloat .gbig')?.textContent).toContain('3')
@@ -207,6 +207,76 @@ describe('the markers', () => {
     expect(far.find((s) => s.total === 4)?.spots).toBe(3)
     g.group(1e7)
     expect(heads(g)).toHaveLength(4)
+    act(() => root.unmount())
+  })
+})
+
+describe('rooms, activity and the 2D map', () => {
+  it('lists a room for each page with people on it, a face opens that person, and Activity lists them', () => {
+    const { box, root } = mount([row(1, { path: '/a', visitor: 'x1' }), row(2, { path: '/a', visitor: 'x2' }), row(3, { path: '/b', visitor: 'x3' })])
+    const rooms = [...box.querySelectorAll('.groom')]
+    expect(rooms.map((r) => r.querySelector('code')?.textContent)).toEqual(['/a', '/b'])
+    expect(rooms[0].querySelector('.groom-top b')?.textContent).toBe('2')
+    expect(rooms[0].querySelectorAll('.groom-face')).toHaveLength(2)
+    expect(box.querySelectorAll('.gac')).toHaveLength(3)
+    act(() => (rooms[1].querySelector('.groom-face') as HTMLElement).click())
+    expect(box.querySelector('[role=dialog]')?.textContent).toContain('/b')
+    act(() => root.unmount())
+  })
+
+  it('says so when nobody is on a page', () => {
+    const { box, root } = mount([])
+    expect(box.querySelectorAll('.groom')).toHaveLength(0)
+    expect(box.querySelector('.grooms')?.textContent).toContain('Nobody is on a page')
+    act(() => root.unmount())
+  })
+
+  it('switches to the flat map, keeps the choice, shows the people as faces and tints their countries', () => {
+    const seen = vi.fn()
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(private f: (e: unknown[]) => void) {}
+      observe() {
+        this.f([{ contentRect: { width: 800, height: 500 } }])
+        seen()
+      }
+      disconnect() {}
+    })
+    try {
+      localStorage.removeItem('trckable.live.map')
+      const { box, root } = mount([row(1, { visitor: 'x1', country: 'de' }), row(2, { visitor: 'x2', country: 'jp', city: 'Tokyo' })])
+      expect(box.querySelector('.gflat')).toBeNull()
+      const tab = (name: string) => [...box.querySelectorAll('#globe-mode button')].find((b) => b.textContent === name) as HTMLElement
+      act(() => tab('2D').click())
+      expect(localStorage.getItem('trckable.live.map')).toBe('2d')
+      expect(box.querySelector('canvas')).toBeNull()
+      expect(box.querySelectorAll('.gpin')).toHaveLength(2)
+      expect(box.querySelectorAll('.gpin .v-avatar')).toHaveLength(2)
+      expect([...box.querySelectorAll('.gc.on')]).toHaveLength(2)
+      act(() => (box.querySelectorAll('.gpin')[0] as HTMLElement).click())
+      expect(box.querySelector('[role=dialog]')).not.toBeNull()
+      act(() => (box.querySelector('[aria-label="Zoom in"]') as HTMLElement).click())
+      act(() => tab('3D').click())
+      expect(box.querySelector('canvas')).not.toBeNull()
+      expect(localStorage.getItem('trckable.live.map')).toBe('3d')
+      act(() => root.unmount())
+    } finally {
+      localStorage.removeItem('trckable.live.map')
+      vi.stubGlobal('ResizeObserver', class {
+        observe() {}
+        disconnect() {}
+      })
+    }
+  })
+})
+
+describe('the new badge', () => {
+  it('shows in the visitor card of somebody first seen today, and not for anybody else', () => {
+    const { box, root } = mount([row(1, { new: true }), row(2)])
+    act(() => (box.querySelectorAll('.gact .gac')[0] as HTMLElement).click())
+    expect(box.querySelector('[role=dialog] .gnew-badge')).not.toBeNull()
+    act(() => (box.querySelector('.gpop-x') as HTMLElement).click())
+    act(() => (box.querySelectorAll('.gact .gac')[1] as HTMLElement).click())
+    expect(box.querySelector('[role=dialog] .gnew-badge')).toBeNull()
     act(() => root.unmount())
   })
 })

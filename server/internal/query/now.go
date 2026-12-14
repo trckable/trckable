@@ -4,6 +4,8 @@ import (
 	"context"
 	"strconv"
 	"time"
+
+	"github.com/trckable/trckable/server/internal/event"
 )
 
 // Live mode's numbers: the last 30 minutes, read straight from the events
@@ -77,10 +79,13 @@ type NowVisit struct {
 	OS      string `json:"os,omitempty"`
 	App     string `json:"app,omitempty"`
 	Visitor string `json:"visitor,omitempty"` // the pseudonymous id the live stream sends, so a row opens the same journey
+	// New is true only when the visitor's first visit is known and falls on today in the site's time zone. Unknown (no
+	// first-seen time, as in cookieless mode) is never guessed: it stays false and is left out.
+	New bool `json:"new,omitempty"`
 }
 
-// LiveNow reads the last 30 minutes of a site.
-func (q Q) LiveNow(ctx context.Context, site string, now time.Time) (*Now, error) {
+// LiveNow reads the last 30 minutes of a site. loc is the site's time zone, which says who is new today; nil marks nobody new.
+func (q Q) LiveNow(ctx context.Context, site string, now time.Time, loc *time.Location) (*Now, error) {
 	now = now.UTC()
 	start := now.Truncate(time.Minute).Add(-(NowMinutes - 1) * time.Minute)
 	out := &Now{At: now.UnixMilli(), Start: start.UnixMilli(), Minutes: make([]int64, NowMinutes), Sources: []NowSource{}, Recent: []NowVisit{}}
@@ -153,7 +158,7 @@ func (q Q) LiveNow(ctx context.Context, site string, now time.Time) (*Now, error
 	if out.OnlineMinutes, err = q.OnlineSeries(ctx, site, now); err != nil {
 		return nil, err
 	}
-	if out.Recent, err = q.onSite(ctx, site, now); err != nil {
+	if out.Recent, err = q.onSite(ctx, site, now, loc); err != nil {
 		return nil, err
 	}
 	if more := out.Online - int64(len(out.Recent)); more > 0 {
@@ -166,10 +171,10 @@ func (q Q) LiveNow(ctx context.Context, site string, now time.Time) (*Now, error
 // row each, most recently active first. A row shows the visitor's latest page
 // or goal from the last day; someone with none in that time still gets a row
 // (kind "active"), so the list and the count are the same people.
-func (q Q) onSite(ctx context.Context, site string, now time.Time) ([]NowVisit, error) {
+func (q Q) onSite(ctx context.Context, site string, now time.Time, loc *time.Location) ([]NowVisit, error) {
 	rows, err := q.DB.QueryContext(ctx, `
 		WITH act AS (
-			SELECT visitor_id, max(ts) AS last
+			SELECT visitor_id, max(ts) AS last, min(first_seen) AS fs
 			FROM events WHERE site_id = ? AND ts >= ?
 			GROUP BY visitor_id
 		), pv AS (
@@ -184,7 +189,7 @@ func (q Q) onSite(ctx context.Context, site string, now time.Time) ([]NowVisit, 
 		)
 		SELECT act.visitor_id, coalesce(epoch_ms(pv.ts), epoch_ms(act.last)), epoch_ms(act.last), coalesce(pv.kind, 0),
 		       coalesce(pv.path, ''), coalesce(pv.goal, ''), coalesce(pv.channel, ''), coalesce(pv.ref, ''),
-		       coalesce(pv.country, ''), coalesce(pv.city, ''), coalesce(pv.device, ''), coalesce(pv.browser, ''), coalesce(pv.os, ''), coalesce(pv.app, '')
+		       coalesce(pv.country, ''), coalesce(pv.city, ''), coalesce(pv.device, ''), coalesce(pv.browser, ''), coalesce(pv.os, ''), coalesce(pv.app, ''), coalesce(epoch_ms(act.fs), 0)
 		FROM act LEFT JOIN pv ON pv.visitor_id = act.visitor_id AND pv.rn = 1
 		ORDER BY act.last DESC, pv.ts DESC NULLS LAST, act.visitor_id
 		LIMIT ?`,
@@ -198,7 +203,8 @@ func (q Q) onSite(ctx context.Context, site string, now time.Time) ([]NowVisit, 
 		var v NowVisit
 		var kind uint8
 		var visitor uint64
-		if err := rows.Scan(&visitor, &v.TS, &v.Last, &kind, &v.Path, &v.Goal, &v.Channel, &v.Ref, &v.Country, &v.City, &v.Device, &v.Browser, &v.OS, &v.App); err != nil {
+		var first int64
+		if err := rows.Scan(&visitor, &v.TS, &v.Last, &kind, &v.Path, &v.Goal, &v.Channel, &v.Ref, &v.Country, &v.City, &v.Device, &v.Browser, &v.OS, &v.App, &first); err != nil {
 			return nil, err
 		}
 		switch kind {
@@ -210,6 +216,7 @@ func (q Q) onSite(ctx context.Context, site string, now time.Time) ([]NowVisit, 
 			v.Kind = "active"
 		}
 		v.Visitor = strconv.FormatUint(visitor, 36)
+		v.New = event.FirstToday(first, now, loc)
 		out = append(out, v)
 	}
 	return out, rows.Err()

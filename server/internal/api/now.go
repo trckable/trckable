@@ -103,7 +103,7 @@ func (a *API) liveNow(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, res)
 		return
 	}
-	n, err := q.LiveNow(r.Context(), site, now)
+	n, err := q.LiveNow(r.Context(), site, now, a.siteZone(r.Context(), site))
 	if err != nil {
 		fail(w, http.StatusInternalServerError, err.Error())
 		return
@@ -123,6 +123,19 @@ func (a *API) liveNow(w http.ResponseWriter, r *http.Request) {
 	}
 	a.nowCache.put(key, now, ver, res)
 	writeJSON(w, http.StatusOK, res)
+}
+
+// siteZone is the site's time zone, or nil when it cannot be read (nobody is then marked new).
+func (a *API) siteZone(ctx context.Context, site string) *time.Location {
+	si, err := a.Ctl.SiteInfo(ctx, site)
+	if err != nil {
+		return nil
+	}
+	loc, err := time.LoadLocation(si.Timezone)
+	if err != nil {
+		return nil
+	}
+	return loc
 }
 
 // todayNow is the site's day so far; a site whose zone is unreadable simply has no card.

@@ -238,6 +238,7 @@ func New(ctx context.Context, cfg config.Config) (*Server, error) {
 	})
 	s.hub = realtime.New()
 	s.hub.Label = ctl.GoalLabel
+	s.hub.Zone = ctl.ZoneOf
 	box, err := secrets.Load(cfg.DataDir, cfg.Secret)
 	s.box = box
 	if err != nil {

@@ -10,6 +10,8 @@ const RAD = Math.PI / 180
 export interface Pin {
   /** The visitor's row key: one pin each. */
   key: string
+  /** The visitor's id (their face), when we know them. */
+  visitor?: string
   cc: string
   city: string
   /** Their newest page or event. */
@@ -60,10 +62,13 @@ export function pinsOf(rows: readonly Row[], find?: CityFinder): Pin[] {
     const at = placeOf(cc, r.city ?? '', find)
     if (!at) continue
     const n = crowd.get(spotOf(r)) ?? 1
-    out.push({ key: r.key, cc, city: r.city ?? '', path: what(r), lat: at[0], lon: at[1], last: r.last, sig: `${r.key}@${r.last}`, crowd: n })
+    out.push({ key: r.key, visitor: r.visitor, cc, city: r.city ?? '', path: what(r), lat: at[0], lon: at[1], last: r.last, sig: `${r.key}@${r.last}`, crowd: n })
   }
   return out
 }
+
+/** The countries somebody is in right now, upper case, sorted: the ones the map tints. */
+export const tintOf = (pins: readonly Pin[]): string[] => [...new Set(pins.map((p) => p.cc))].sort()
 
 export const wrap = (lon: number): number => ((((lon + 180) % 360) + 360) % 360) - 180
 
