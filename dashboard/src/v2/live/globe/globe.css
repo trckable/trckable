@@ -11,7 +11,15 @@
 .mk .groomcard .lhead, .mk .gactcard .lhead { padding-bottom: var(--mk-s2); }
 
 /* The map fills the whole card, behind the bar: its controls float on it as small chips under a soft fade of the card's colour. */
-.mk .gcard { position: relative; height: clamp(420px, 62vh, 640px); overflow: hidden; }
+.mk .gcard {
+  position: relative; height: clamp(420px, 62vh, 640px); overflow: hidden;
+  /* The sea is the card's own second surface; the land a step towards the text colour (lighter in dark, darker in light), the borders two steps. */
+  --g-sea: var(--mk-card2);
+  --g-land: color-mix(in srgb, var(--mk-text) 16%, var(--g-sea));
+  --g-edge: color-mix(in srgb, var(--mk-text) 42%, var(--g-sea));
+  --g-name: color-mix(in srgb, var(--mk-text) 62%, var(--g-land));
+  --g-grat: color-mix(in srgb, var(--mk-text) 14%, var(--g-sea));
+}
 @media (--md-up) {
   .mk .gcard { height: auto; }
 }
@@ -24,8 +32,8 @@
   user-select: none;
   -webkit-user-select: none;
   outline-offset: -2px;
-  --g-top: 56px;
-  --g-bottom: 16px;
+  --g-top: 52px;
+  --g-bottom: 10px;
 }
 .mk .gstage:active { cursor: grabbing; }
 .mk .gstage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -226,11 +234,13 @@ html[data-motion='off'] .mk .gnv { animation: none !important; }
 }
 
 /* The flat map: the countries as one picture under the faces. */
-.mk .gflat { background: var(--mk-card2); }
+.mk .gflat { background: var(--g-sea); }
+.mk .gg { fill: none; stroke: var(--g-grat); stroke-width: 0.6; }
+.mk .gname { fill: var(--g-name); font: 600 10px/1 system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .mk .gmap { position: absolute; inset: 0; display: block; pointer-events: none; }
-.mk .gc { fill: var(--mk-fill); stroke: var(--mk-line); stroke-width: 0.6; }
-.mk .gc.on { fill: color-mix(in srgb, var(--mk-lime) 38%, var(--mk-fill)); }
-.mk .gpin { position: absolute; left: 0; top: 0; margin: -17px 0 0 -17px; width: 34px; height: 34px; padding: 3px; border: 0; border-radius: 50%; background: var(--mk-card); box-shadow: 0 2px 8px var(--mk-band); display: grid; place-items: center; line-height: 0; will-change: transform; }
+.mk .gc { fill: var(--g-land); stroke: var(--g-edge); stroke-width: 0.6; }
+.mk .gc.on { fill: color-mix(in srgb, var(--mk-lime) 45%, var(--g-land)); }
+.mk .gpin { position: absolute; left: 0; top: 0; margin: -17px 0 0 -17px; width: 34px; height: 34px; padding: 2px; border: 0; border-radius: 50%; background: white; box-shadow: 0 2px 8px var(--mk-band); display: grid; place-items: center; line-height: 0; will-change: transform; }
 .mk .gpin.on { outline: 2px solid var(--mk-lime); outline-offset: 1px; }
 .mk .gpin-n { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 50%; background: var(--mk-lime); color: var(--mk-bg); font: 700 12px/1 system-ui, sans-serif; }
 .mk .gpin-lab { position: absolute; left: 100%; top: 50%; margin-left: 4px; translate: 0 -50%; max-width: 160px; padding: 3px 8px; border-radius: 10px; background: var(--mk-card); color: var(--mk-text); font: 600 11px/1.3 system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; animation: g-lab 4s ease-out forwards; }

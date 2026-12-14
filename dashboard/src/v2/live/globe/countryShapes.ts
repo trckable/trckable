@@ -100,3 +100,11 @@ export function flatPaths(): [string, string][] {
   })
   return flat
 }
+
+/** The grid: a line every 30 degrees, on the flat map's own box. */
+export const GRID = (() => {
+  let d = ''
+  for (let lon = -150; lon <= 150; lon += 30) d += `M${((lon + 180) / 360) * MAP_W},0V${MAP_H}`
+  for (let lat = -60; lat <= 60; lat += 30) d += `M0,${((90 - lat) / 180) * MAP_H}H${MAP_W}`
+  return d
+})()

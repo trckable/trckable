@@ -8,7 +8,8 @@ import { flagSrc } from '../../ui/Flag'
 import { sphereRings } from './countryShapes'
 import { clipRing, OUT, REAL, type View } from './horizon'
 import { faceSrc, faceTint } from './faceSvg'
-import { leaveScale, popScale, spotsOf, wrap, type Pin } from './geo'
+import { NAME_PX, namedCountries, nameText, nameWidth, pickNames, type Place } from './names'
+import { centreOf, leaveScale, popScale, spotsOf, wrap, type Pin } from './geo'
 
 const RAD = Math.PI / 180
 /** Degrees per millisecond of the slow spin (about one turn a minute and a half). */
@@ -48,6 +49,8 @@ interface Ink {
   bg: string
   ring: string
   text: string
+  name: string
+  grat: string
 }
 
 /** One marker: everyone at one spot (a country, or a city of it) is one marker: a flag for one person, a count for several. */
@@ -151,7 +154,7 @@ export class Globe {
   private tinted = new Set<string>()
   private tintKey = ''
   private home = { lat: 18, lon: 10 }
-  private ink: Ink = { land: '', edge: '', body: '', card: '', lime: '', bg: '', ring: '', text: '' }
+  private ink: Ink = { land: '', edge: '', body: '', card: '', lime: '', bg: '', ring: '', text: '', name: '', grat: '' }
   private inkAt = -9999
   /** The markers are gathered again (a marker came or went, or the zoom changed enough). */
   private regroup = true
@@ -234,8 +237,10 @@ export class Globe {
     this.regroup = true
     if (busiest && !this.faced) {
       this.faced = true
-      this.lat = Math.max(-55, Math.min(55, busiest.lat))
-      this.lon = busiest.lon
+      // Open on the middle of the people, not on the busiest dot; one place alone is faced as it is.
+      const mid = centreOf(this.states.filter((s) => !s.gone).map((s) => ({ lat: s.lat, lon: s.lon, w: s.count }))) ?? busiest
+      this.lat = Math.max(-35, Math.min(35, mid.lat))
+      this.lon = mid.lon
       this.home = { lat: this.lat, lon: this.lon }
     }
     this.first = false
@@ -268,7 +273,7 @@ export class Globe {
   private midY = () => this.inset.top + (this.h - this.inset.top - this.inset.bottom) / 2
 
   /** The ball's size at 1x: it fits its room, with a little air round it. */
-  private radius = () => Math.max(40, Math.min(this.w / 2 - 12, (this.h - this.inset.top - this.inset.bottom) / 2 - 4)) * this.zoom
+  private radius = () => Math.max(40, Math.min(this.w / 2 - 8, (this.h - this.inset.top - this.inset.bottom) / 2 - 2)) * this.zoom
 
   /** The room to keep free at the top and the foot, in CSS pixels. */
   setInset(top: number, bottom: number) {
@@ -560,7 +565,7 @@ export class Globe {
     const s = getComputedStyle(this.canvas)
     const v = (n: string) => s.getPropertyValue(n).trim()
     const was = this.ink.card + this.ink.lime
-    this.ink = { land: v('--mk-fill'), edge: v('--mk-line'), body: v('--mk-card2'), card: v('--mk-card'), lime: v('--mk-lime'), bg: v('--mk-bg'), ring: v('--mk-limeM'), text: v('--mk-text') }
+    this.ink = { name: v('--g-name'), grat: v('--g-grat'), land: v('--g-land'), edge: v('--g-edge'), body: v('--g-sea'), card: v('--mk-card'), lime: v('--mk-lime'), bg: v('--mk-bg'), ring: v('--mk-limeM'), text: v('--mk-text') }
     if (was !== this.ink.card + this.ink.lime) this.sprites.clear()
     return this.ink
   }
@@ -587,14 +592,14 @@ export class Globe {
       x.scale(this.dpr, this.dpr)
       x.shadowColor = this.ink.edge
       x.shadowBlur = 4
-      x.fillStyle = this.ink.card
+      x.fillStyle = 'white'
       x.beginPath()
       x.arc(CARD / 2, CARD / 2, RING / 2, 0, TAU)
       x.fill()
       x.shadowBlur = 0
       x.save()
       x.beginPath()
-      x.arc(CARD / 2, CARD / 2, RING / 2 - 3, 0, TAU)
+      x.arc(CARD / 2, CARD / 2, RING / 2 - 2, 0, TAU)
       x.clip()
       if (visitor) {
         x.fillStyle = faceTint(visitor)
@@ -667,15 +672,77 @@ export class Globe {
     c.beginPath()
     c.arc(cx, cy, R, 0, TAU)
     c.fill()
-    const g = c.createRadialGradient(cx - R * 0.3, cy - R * 0.35, R * 0.05, cx, cy, R)
+    // Light from the top left: the sea is lighter there and darker towards the rim, with a thin bright line round the edge.
+    const g = c.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.05, cx - R * 0.1, cy - R * 0.1, R * 1.15)
     g.addColorStop(0, ink.text)
-    g.addColorStop(1, ink.body)
-    c.globalAlpha = 0.1
+    g.addColorStop(0.55, ink.body)
+    g.addColorStop(1, ink.bg)
+    c.globalAlpha = 0.16
     c.fillStyle = g
     c.beginPath()
     c.arc(cx, cy, R, 0, TAU)
     c.fill()
+    c.globalAlpha = 0.9
+    c.lineWidth = 1
+    c.strokeStyle = ink.edge
+    c.beginPath()
+    c.arc(cx, cy, R - 0.5, 0, TAU)
+    c.stroke()
     c.globalAlpha = 1
+  }
+
+  /** A faint grid every 30 degrees of latitude and longitude, the parts on the near side only. */
+  private graticule(c: CanvasRenderingContext2D, ink: Ink, R: number, cx: number, cy: number, sp: number, cp: number) {
+    const path = new Path2D()
+    const dot = (p: number, l: number, move: boolean): boolean => {
+      const dl = (l - this.lon) * RAD
+      const cosc = sp * Math.sin(p) + cp * Math.cos(p) * Math.cos(dl)
+      if (cosc <= 0) return false
+      const x = cx + R * Math.cos(p) * Math.sin(dl)
+      const y = cy - R * (cp * Math.sin(p) - sp * Math.cos(p) * Math.cos(dl))
+      if (move) path.moveTo(x, y)
+      else path.lineTo(x, y)
+      return true
+    }
+    for (let lat = -60; lat <= 60; lat += 30) {
+      let on = false
+      for (let lon = -180; lon <= 180; lon += 6) on = dot(lat * RAD, lon, !on)
+    }
+    for (let lon = -180; lon < 180; lon += 30) {
+      let on = false
+      for (let lat = -90; lat <= 90; lat += 6) on = dot(lat * RAD, lon, !on)
+    }
+    c.lineWidth = 0.6
+    c.strokeStyle = ink.grat
+    c.stroke(path)
+  }
+
+  /** Country names on the land: the bigger countries that fit, not near the rim and never over each other. */
+  private names(c: CanvasRenderingContext2D, ink: Ink, R: number, cx: number, cy: number, sp: number, cp: number) {
+    const cands: Place[] = []
+    const all = namedCountries()
+    for (let i = 0; i < all.length; i++) {
+      const n = all[i]
+      const p = n.lat * RAD
+      const dl = (n.lon - this.lon) * RAD
+      const cosc = sp * Math.sin(p) + cp * Math.cos(p) * Math.cos(dl)
+      if (cosc < 0.4) continue
+      const text = nameText(n.cc)
+      cands.push({
+        cc: n.cc,
+        x: cx + R * Math.cos(p) * Math.sin(dl),
+        y: cy - R * (cp * Math.sin(p) - sp * Math.cos(p) * Math.cos(dl)),
+        w: nameWidth(text),
+        cw: (n.fw / 1000) * 360 * RAD * R * Math.cos(p) * cosc,
+        ch: (n.fh / 500) * 180 * RAD * R * cosc,
+        rank: i,
+      })
+    }
+    c.font = `600 ${NAME_PX}px system-ui, sans-serif`
+    c.textAlign = 'center'
+    c.textBaseline = 'middle'
+    c.fillStyle = ink.name
+    for (const p of pickNames(cands)) c.fillText(nameText(p.cc), p.x, p.y)
   }
 
   /** The countries as filled shapes, the flat map's, turned to face the view: each ring is cut at the horizon (horizon.ts). Countries with somebody in them are drawn again in the accent colour. */
@@ -755,6 +822,8 @@ export class Globe {
     const cp = Math.cos(this.lat * RAD)
     this.ball(c, ink, R, cx, cy)
     this.land(c, ink, R, cx, cy, sp, cp)
+    this.graticule(c, ink, R, cx, cy, sp, cp)
+    this.names(c, ink, R, cx, cy, sp, cp)
     c.globalAlpha = 1
     this.group(R)
     let animating = false
@@ -837,7 +906,7 @@ export class Globe {
         c.arc(s.x, s.y, r + 3, 0, TAU)
         c.stroke()
       }
-      c.fillStyle = ink.card
+      c.fillStyle = 'white'
       c.beginPath()
       c.arc(s.x, s.y, r, 0, TAU)
       c.fill()

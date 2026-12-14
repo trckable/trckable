@@ -5,12 +5,13 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEve
 import { MAP_H, MAP_W } from '../../../lib/worldmap'
 import { countryName } from '../../../lib/format'
 import { copy } from '../copy'
-import { flatOf, flatPaths } from './countryShapes'
+import { flatOf, flatPaths, GRID } from './countryShapes'
 import { markersOf, type Marker } from './flatMarkers'
 import type { Pin } from './geo'
 import { GlobeFace } from './GlobeFace'
 import { GlobeZoom } from './GlobeZoom'
 import type { Pick } from './GlobeStage'
+import { flatNames, nameText } from './names'
 import { nameOf, tipText } from './tip'
 
 const ZOOM_MAX = 8
@@ -51,6 +52,7 @@ export function GlobeFlat({ pins, tint, people, sel, full, onPick, onCrowd, chil
   // eslint-disable-next-line react-hooks/exhaustive-deps -- sig is the pins' content, place follows the view
   const markers = useMemo(() => (w ? markersOf(pins, place) : []), [sig, w, h, view])
   const lit = useMemo(() => new Set(tint), [tint])
+  const names = useMemo(() => flatNames(w, h, view.cx, view.cy, sc), [w, h, view.cx, view.cy, sc])
 
   useEffect(() => {
     const el = box.current
@@ -194,10 +196,16 @@ export function GlobeFlat({ pins, tint, people, sel, full, onPick, onCrowd, chil
       {w > 0 && (
         <svg className="gmap" width={w} height={h} aria-hidden="true">
           <g transform={`translate(${w / 2 - view.cx * sc} ${h / 2 - view.cy * sc}) scale(${sc})`}>
+            <path d={GRID} className="gg" vectorEffect="non-scaling-stroke" />
             {flatPaths().map(([cc, d]) => (
               <path key={cc} d={d} className={lit.has(cc) ? 'gc on' : 'gc'} vectorEffect="non-scaling-stroke" />
             ))}
           </g>
+          {names.map((p) => (
+            <text key={p.cc} className="gname" x={p.x} y={p.y}>
+              {nameText(p.cc)}
+            </text>
+          ))}
         </svg>
       )}
       {markers.map((m) => {

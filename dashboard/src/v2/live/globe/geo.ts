@@ -93,6 +93,25 @@ export function spotsOf(pins: readonly Pin[]): Map<string, { lead: Pin; members:
   return out
 }
 
+/** Where the globe starts: the middle of the people (their places averaged on the ball, the bigger crowds counting more), with the latitude kept within 35 degrees so it never opens on a pole. Null when nobody is here or they are spread evenly round the world. */
+export const centreOf = (pts: readonly { lat: number; lon: number; w: number }[]): { lat: number; lon: number } | null => {
+  let x = 0
+  let y = 0
+  let z = 0
+  let all = 0
+  for (const p of pts) {
+    const la = (p.lat * Math.PI) / 180
+    const lo = (p.lon * Math.PI) / 180
+    x += p.w * Math.cos(la) * Math.sin(lo)
+    y += p.w * Math.sin(la)
+    z += p.w * Math.cos(la) * Math.cos(lo)
+    all += p.w
+  }
+  if (all <= 0 || Math.hypot(x, y, z) < all * 0.05) return null
+  const lat = (Math.atan2(y, Math.hypot(x, z)) * 180) / Math.PI
+  return { lat: Math.max(-35, Math.min(35, lat)), lon: (Math.atan2(x, z) * 180) / Math.PI }
+}
+
 /** How big a marker is as it pops in (age 0 to 1 of the pop): it starts at 60% and settles with a small overshoot, so a face is never a bare dot. */
 export const popScale = (age: number): number => {
   const t = Math.max(0, Math.min(1, age))
