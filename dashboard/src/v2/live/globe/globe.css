@@ -10,11 +10,14 @@
 .mk .gcard, .mk .groomcard, .mk .gactcard { display: flex; flex-direction: column; }
 .mk .groomcard .lhead, .mk .gactcard .lhead { padding-bottom: var(--mk-s2); }
 
+/* The map fills the whole card, behind the bar: its controls float on it as small chips under a soft fade of the card's colour. */
+.mk .gcard { position: relative; height: clamp(420px, 62vh, 640px); overflow: hidden; }
+@media (--md-up) {
+  .mk .gcard { height: auto; }
+}
 .mk .gstage {
-  position: relative;
-  flex: 1;
-  min-height: 240px;
-  height: min(55vh, calc(100vw - 32px));
+  position: absolute;
+  inset: 0;
   overflow: hidden;
   touch-action: pan-y;
   cursor: grab;
@@ -24,23 +27,26 @@
 }
 .mk .gstage:active { cursor: grabbing; }
 .mk .gstage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-@media (--md-up) {
-  .mk .gstage { height: auto; }
-}
-@media (--xs) {
-  .mk .gstage { min-height: 220px; height: min(46vh, calc(100vw - 32px)); }
-}
 
-/* The card's head: the count online now, then the 3D | 2D choice and the full-screen button at the right. */
-.mk .gcard > .lhead { flex-wrap: wrap; row-gap: var(--mk-s2); }
-.mk .gcount { display: inline-flex; align-items: baseline; gap: var(--mk-s2); margin-left: var(--mk-s3); font-size: 13px; color: var(--mk-muted); white-space: nowrap; }
+.mk .gcard > .lhead {
+  position: absolute; z-index: 5; inset: 0 0 auto 0; flex-wrap: wrap; gap: var(--mk-s2); padding: var(--mk-s3) var(--mk-s3) var(--mk-s6); pointer-events: none;
+  background: linear-gradient(to bottom, var(--mk-card) 25%, transparent);
+}
+.mk .gcard > .lhead > * { pointer-events: auto; }
+.mk .gchip, .mk .gcard .gsw, .mk .gcount, .mk .gmode, .mk .gfs { min-height: 34px; box-sizing: border-box; border-radius: 999px; background: var(--mk-card); box-shadow: 0 1px 6px var(--mk-band); }
+.mk .gchip, .mk .gcard .gsw, .mk .gcount { display: inline-flex; align-items: center; gap: var(--mk-s2); margin: 0; padding: 0 var(--mk-s3); font-size: 13px; white-space: nowrap; }
+.mk .gcount { color: var(--mk-muted); }
 .mk .gcount b { font-size: 15px; color: var(--mk-text); }
-.mk .gmode { margin-left: auto; }
-/* The full-screen button in the card's head. (The switch itself is in mock.css: it shows before this chunk is here.) */
-.mk .gfs { width: 36px; height: 36px; margin: -6px -8px -6px 0; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: var(--mk-muted); }
-.mk .gfs:hover { background: var(--mk-fill); color: var(--mk-text); }
+.mk .gmode { margin-left: auto; display: inline-flex; align-items: center; padding: 0 2px; }
+/* The full-screen button. (The switch itself is in mock.css: it shows before this chunk is here.) */
+.mk .gfs { width: 34px; margin: 0; padding: 0; display: grid; place-items: center; border: 0; color: var(--mk-muted); }
+.mk .gfs:hover { color: var(--mk-text); }
 @media (--xs) {
-  .mk .gfs { width: 44px; height: 44px; }
+  /* A phone: the bar takes its own rows, and the map starts under their foot with its top edge faded into the card. */
+  .mk .gcard { height: clamp(400px, 120vw, 560px); display: flex; flex-direction: column; }
+  .mk .gcard > .lhead { position: relative; background: none; padding-bottom: 0; }
+  .mk .gstage { position: relative; inset: auto; flex: 1; margin-top: calc(-1 * var(--mk-s5)); mask-image: linear-gradient(to bottom, transparent, black 36px); }
+  .mk .gfs { width: 44px; min-height: 44px; }
 }
 
 /* The tip on a hovered pin, and the visitor card on an opened one: both are moved to their pin by the engine. */
@@ -227,3 +233,7 @@ html[data-motion='off'] .mk .gnv { animation: none !important; }
 .mk .gpin-n { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 50%; background: var(--mk-lime); color: var(--mk-bg); font: 700 12px/1 system-ui, sans-serif; }
 .mk .gpin-lab { position: absolute; left: 100%; top: 50%; margin-left: 4px; translate: 0 -50%; max-width: 160px; padding: 3px 8px; border-radius: 10px; background: var(--mk-card); color: var(--mk-text); font: 600 11px/1.3 system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; animation: g-lab 4s ease-out forwards; }
 @keyframes g-lab { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Full screen: the map is the whole card again, whatever the width. */
+.mk .gwrap:fullscreen .gcard, .mk .gwrap.fill .gcard { height: auto; display: block; }
+.mk .gwrap:fullscreen .gstage, .mk .gwrap.fill .gstage { position: absolute; inset: 0; height: auto; margin: 0; mask-image: none; }

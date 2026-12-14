@@ -2,10 +2,10 @@
 // same pins, tip, popover and crowd list; drag to move, the wheel (with Ctrl or Cmd, or once it has focus), two fingers or
 // the buttons to zoom. Countries with somebody in them take the accent colour.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointer, type ReactNode } from 'react'
-import { COUNTRIES, MAP_H, MAP_W } from '../../../lib/worldmap'
+import { MAP_H, MAP_W } from '../../../lib/worldmap'
 import { countryName } from '../../../lib/format'
 import { copy } from '../copy'
-import { flatOf } from './countryDots'
+import { flatOf, flatPaths } from './countryShapes'
 import { markersOf, type Marker } from './flatMarkers'
 import type { Pin } from './geo'
 import { GlobeFace } from './GlobeFace'
@@ -194,7 +194,7 @@ export function GlobeFlat({ pins, tint, people, sel, full, onPick, onCrowd, chil
       {w > 0 && (
         <svg className="gmap" width={w} height={h} aria-hidden="true">
           <g transform={`translate(${w / 2 - view.cx * sc} ${h / 2 - view.cy * sc}) scale(${sc})`}>
-            {COUNTRIES.map(([cc, d]) => (
+            {flatPaths().map(([cc, d]) => (
               <path key={cc} d={d} className={lit.has(cc) ? 'gc on' : 'gc'} vectorEffect="non-scaling-stroke" />
             ))}
           </g>

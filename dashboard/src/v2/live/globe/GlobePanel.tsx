@@ -65,8 +65,10 @@ export default function GlobePanel({ rows, clock, online, bar, pulse, minutes, b
     <div className="liveview gwrap" ref={root}>
       <section className="mk-card gcard">
         <div className="lhead">
-          <span className={`mk-pulse ${pulse}`} />
-          <span className="lt">{copy.live}</span>
+          <span className="gchip">
+            <span className={`mk-pulse ${pulse}`} />
+            <span className="lt">{copy.live}</span>
+          </span>
           {bar}
           <span className="gcount">
             <b><Tick n={online} /></b>

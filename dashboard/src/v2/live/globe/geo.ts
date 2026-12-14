@@ -92,8 +92,3 @@ export function spotsOf(pins: readonly Pin[]): Map<string, { lead: Pin; members:
   }
   return out
 }
-
-/** Fewer dots on a small screen or a low-power device: every second dot is skipped (1 draws all). */
-export function thinning(width: number, cores: number, memory: number): 1 | 2 {
-  return width < 600 || cores <= 4 || memory <= 4 ? 2 : 1
-}
