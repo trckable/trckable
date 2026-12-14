@@ -8,7 +8,7 @@ import { flagSrc } from '../../ui/Flag'
 import { sphereRings } from './countryShapes'
 import { clipRing, OUT, REAL, type View } from './horizon'
 import { faceSrc, faceTint } from './faceSvg'
-import { NAME_PX, namedCountries, nameText, nameWidth, pickNames, type Place } from './names'
+import { NAME_PX, namedCountries, nameText, nameWidth, pickNames, type Place, type Spot } from './names'
 import { centreOf, leaveScale, popScale, spotsOf, wrap, type Pin } from './geo'
 
 const RAD = Math.PI / 180
@@ -719,6 +719,8 @@ export class Globe {
 
   /** Country names on the land: the bigger countries that fit, not near the rim and never over each other. */
   private names(c: CanvasRenderingContext2D, ink: Ink, R: number, cx: number, cy: number, sp: number, cp: number) {
+    const pins: Spot[] = []
+    for (const s of this.states) if (s.head === s && s.r > 0) pins.push({ x: s.x, y: s.y, r: s.r })
     const cands: Place[] = []
     const all = namedCountries()
     for (let i = 0; i < all.length; i++) {
@@ -742,7 +744,7 @@ export class Globe {
     c.textAlign = 'center'
     c.textBaseline = 'middle'
     c.fillStyle = ink.name
-    for (const p of pickNames(cands)) c.fillText(nameText(p.cc), p.x, p.y)
+    for (const p of pickNames(cands, pins)) c.fillText(nameText(p.cc), p.x, p.y)
   }
 
   /** The countries as filled shapes, the flat map's, turned to face the view: each ring is cut at the horizon (horizon.ts). Countries with somebody in them are drawn again in the accent colour. */
@@ -823,7 +825,6 @@ export class Globe {
     this.ball(c, ink, R, cx, cy)
     this.land(c, ink, R, cx, cy, sp, cp)
     this.graticule(c, ink, R, cx, cy, sp, cp)
-    this.names(c, ink, R, cx, cy, sp, cp)
     c.globalAlpha = 1
     this.group(R)
     let animating = false
@@ -867,6 +868,8 @@ export class Globe {
       s.a = a
       s.r = a <= 0.01 || s.x < -CARD || s.x > this.w + CARD || s.y < -CARD || s.y > this.h + CARD ? 0 : (RING / 2) * sc * dense
     }
+    // The names go under the pins, and keep clear of them (the pins' places are known by now).
+    this.names(c, ink, R, cx, cy, sp, cp)
     c.textAlign = 'center'
     c.textBaseline = 'middle'
     c.globalAlpha = 1

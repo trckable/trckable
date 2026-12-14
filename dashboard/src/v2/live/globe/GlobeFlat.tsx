@@ -52,7 +52,7 @@ export function GlobeFlat({ pins, tint, people, sel, full, onPick, onCrowd, chil
   // eslint-disable-next-line react-hooks/exhaustive-deps -- sig is the pins' content, place follows the view
   const markers = useMemo(() => (w ? markersOf(pins, place) : []), [sig, w, h, view])
   const lit = useMemo(() => new Set(tint), [tint])
-  const names = useMemo(() => flatNames(w, h, view.cx, view.cy, sc), [w, h, view.cx, view.cy, sc])
+  const names = useMemo(() => flatNames(w, h, view.cx, view.cy, sc, markers.map((m) => ({ x: m.x, y: m.y, r: 17 }))), [w, h, view.cx, view.cy, sc, markers])
 
   useEffect(() => {
     const el = box.current

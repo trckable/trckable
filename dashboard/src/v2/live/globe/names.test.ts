@@ -20,4 +20,11 @@ describe('country names on the map', () => {
     const shown = pickNames([at('A', 100, 0), at('B', 120, 1), at('C', 400, 2, 20), at('D', 400, 3)])
     expect(shown.map((p) => p.cc)).toEqual(['A', 'D'])
   })
+
+  it('leaves out a name a face or a count bubble covers, or touches within 4 px', () => {
+    const cands = [at('A', 100, 0), at('B', 300, 1), at('C', 500, 2)]
+    const shown = pickNames(cands, [{ x: 100, y: 100, r: 17 }, { x: 300, y: 100 - 5 - 17 - 3, r: 17 }])
+    expect(shown.map((p) => p.cc)).toEqual(['C'])
+    expect(pickNames(cands, [{ x: 100, y: 100 - 5 - 17 - 5, r: 17 }]).map((p) => p.cc)).toContain('A')
+  })
 })

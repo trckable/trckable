@@ -100,12 +100,29 @@ export interface Place {
   rank: number
 }
 
+/** A face or count bubble on the screen: its middle and radius. A name under it, or within a few pixels of it, is not written. */
+export interface Spot {
+  x: number
+  y: number
+  r: number
+}
+
+const PIN_AIR = 4
+
+/** Whether a pin (with its air) touches the box a name would take. */
+const covers = (p: Spot, n: Place): boolean => {
+  const dx = Math.max(Math.abs(p.x - n.x) - n.w / 2, 0)
+  const dy = Math.max(Math.abs(p.y - n.y) - NAME_PX / 2, 0)
+  return Math.hypot(dx, dy) < p.r + PIN_AIR
+}
+
 /** The names to write: those that fit inside their country's body, and then, biggest country first, those that do not run into one already chosen. */
-export function pickNames(cands: readonly Place[]): Place[] {
+export function pickNames(cands: readonly Place[], pins: readonly Spot[] = []): Place[] {
   const taken: Place[] = []
   const sorted = cands.slice().sort((p, q) => p.rank - q.rank)
   for (const c of sorted) {
     if (c.cw < c.w * 0.85 || c.ch < NAME_PX * 1.4) continue
+    if (pins.some((p) => covers(p, c))) continue
     const hit = taken.some((t) => Math.abs(t.x - c.x) < (t.w + c.w) / 2 + 6 && Math.abs(t.y - c.y) < NAME_PX + 4)
     if (!hit) taken.push(c)
   }
@@ -113,8 +130,8 @@ export function pickNames(cands: readonly Place[]): Place[] {
 }
 
 /** The names to write on the flat map at this zoom: each in the middle of its country, those on the stage only. */
-export function flatNames(w: number, h: number, cx: number, cy: number, sc: number): Place[] {
+export function flatNames(w: number, h: number, cx: number, cy: number, sc: number, pins: readonly Spot[] = []): Place[] {
   if (!w) return []
   const cands = namedCountries().map((n, i): Place => ({ cc: n.cc, x: w / 2 + (n.fx - cx) * sc, y: h / 2 + (n.fy - cy) * sc, w: nameWidth(nameText(n.cc)), cw: n.fw * sc, ch: n.fh * sc, rank: i }))
-  return pickNames(cands).filter((p) => p.x > 0 && p.x < w && p.y > 0 && p.y < h)
+  return pickNames(cands, pins).filter((p) => p.x > 0 && p.x < w && p.y > 0 && p.y < h)
 }
