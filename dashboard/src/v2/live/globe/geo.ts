@@ -10,6 +10,8 @@ const RAD = Math.PI / 180
 export interface Pin {
   /** The visitor's row key: one pin each. */
   key: string
+  /** The visitor's id (their face), when we know them. */
+  visitor?: string
   cc: string
   city: string
   /** Their newest page or event. */
@@ -60,10 +62,13 @@ export function pinsOf(rows: readonly Row[], find?: CityFinder): Pin[] {
     const at = placeOf(cc, r.city ?? '', find)
     if (!at) continue
     const n = crowd.get(spotOf(r)) ?? 1
-    out.push({ key: r.key, cc, city: r.city ?? '', path: what(r), lat: at[0], lon: at[1], last: r.last, sig: `${r.key}@${r.last}`, crowd: n })
+    out.push({ key: r.key, visitor: r.visitor, cc, city: r.city ?? '', path: what(r), lat: at[0], lon: at[1], last: r.last, sig: `${r.key}@${r.last}`, crowd: n })
   }
   return out
 }
+
+/** The countries somebody is in right now, upper case, sorted: the ones the map tints. */
+export const tintOf = (pins: readonly Pin[]): string[] => [...new Set(pins.map((p) => p.cc))].sort()
 
 export const wrap = (lon: number): number => ((((lon + 180) % 360) + 360) % 360) - 180
 
@@ -88,7 +93,30 @@ export function spotsOf(pins: readonly Pin[]): Map<string, { lead: Pin; members:
   return out
 }
 
-/** Fewer dots on a small screen or a low-power device: every second dot is skipped (1 draws all). */
-export function thinning(width: number, cores: number, memory: number): 1 | 2 {
-  return width < 600 || cores <= 4 || memory <= 4 ? 2 : 1
+/** Where the globe starts: the middle of the people (their places averaged on the ball, the bigger crowds counting more), with the latitude kept within 35 degrees so it never opens on a pole. Null when nobody is here or they are spread evenly round the world. */
+export const centreOf = (pts: readonly { lat: number; lon: number; w: number }[]): { lat: number; lon: number } | null => {
+  let x = 0
+  let y = 0
+  let z = 0
+  let all = 0
+  for (const p of pts) {
+    const la = (p.lat * Math.PI) / 180
+    const lo = (p.lon * Math.PI) / 180
+    x += p.w * Math.cos(la) * Math.sin(lo)
+    y += p.w * Math.sin(la)
+    z += p.w * Math.cos(la) * Math.cos(lo)
+    all += p.w
+  }
+  if (all <= 0 || Math.hypot(x, y, z) < all * 0.05) return null
+  const lat = (Math.atan2(y, Math.hypot(x, z)) * 180) / Math.PI
+  return { lat: Math.max(-35, Math.min(35, lat)), lon: (Math.atan2(x, z) * 180) / Math.PI }
 }
+
+/** How big a marker is as it pops in (age 0 to 1 of the pop): it starts at 60% and settles with a small overshoot, so a face is never a bare dot. */
+export const popScale = (age: number): number => {
+  const t = Math.max(0, Math.min(1, age))
+  return 0.6 + 0.4 * (1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2))
+}
+
+/** How big a marker is as it leaves (0 to 1 of the way out): it fades by its alpha and shrinks only to 60%. */
+export const leaveScale = (k: number): number => 1 - 0.4 * Math.max(0, Math.min(1, k))

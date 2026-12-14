@@ -2,10 +2,11 @@
 // when a pin is picked or hovered, never while the globe spins: the tip and the popover are the only DOM, and the
 // engine moves them. Keyboard: Tab to the globe, the arrow keys step through the pins, Enter opens one.
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { countryName } from '../../../lib/format'
 import { copy } from '../copy'
 import { Globe } from './engine'
+import { GlobeZoom } from './GlobeZoom'
 import { type Pin } from './geo'
+import { nameOf, tipText } from './tip'
 
 export interface Pick {
   key: string
@@ -14,15 +15,8 @@ export interface Pick {
 }
 
 const HIDDEN = { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' } as const
-const placeOf = (p: Pin) => (p.city ? `${p.city}, ${countryName(p.cc)}` : countryName(p.cc))
-/** A marker of several people says how many and where; one person, where and on what. */
-const tipText = (p: Pin, crowd: number | null) => {
-  const n = crowd ?? p.crowd
-  return n > 1 ? copy.crowdTip(n, p.city || countryName(p.cc)) : copy.spotTip(placeOf(p), n, p.path)
-}
-const nameOf = (p: Pin) => `${p.city || countryName(p.cc)} · ${p.path}`
 
-export function GlobeStage({ pins, people, sel, full, onPick, onCrowd, children }: { pins: Pin[]; people: number; sel: Pick | null; full: boolean; onPick: (key: string) => void; onCrowd: (keys: string[]) => void; children: ReactNode }) {
+export function GlobeStage({ pins, tint, people, sel, full, onPick, onCrowd, children }: { pins: Pin[]; tint: string[]; people: number; sel: Pick | null; full: boolean; onPick: (key: string) => void; onCrowd: (keys: string[]) => void; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const globe = useRef<Globe | null>(null)
@@ -49,7 +43,12 @@ export function GlobeStage({ pins, people, sel, full, onPick, onCrowd, children 
     })
     globe.current = g
     g.setPins(latest.current.pins)
-    const size = new ResizeObserver(([e]) => g.resize(e.contentRect.width, e.contentRect.height))
+    const size = new ResizeObserver(([e]) => {
+      // The room the floating chips take at the top is the stage's own custom property, so it follows the layout.
+      const s = getComputedStyle(el)
+      g.setInset(parseFloat(s.getPropertyValue('--g-top')) || 0, parseFloat(s.getPropertyValue('--g-bottom')) || 0)
+      g.resize(e.contentRect.width, e.contentRect.height)
+    })
     size.observe(el)
     const seen = new IntersectionObserver(([e]) => g.setOnScreen(e.isIntersecting))
     seen.observe(el)
@@ -95,6 +94,8 @@ export function GlobeStage({ pins, people, sel, full, onPick, onCrowd, children 
   }, [])
   // The people changed: the engine pops, pulses or shrinks the pins itself.
   useEffect(() => globe.current?.setPins(pins), [pins])
+  // The countries with people in them take the accent colour.
+  useEffect(() => globe.current?.setTint(tint), [tint])
   // Leaving full screen puts the zoom back.
   useEffect(() => {
     if (!full) globe.current?.zoomTo(1)
@@ -161,18 +162,7 @@ export function GlobeStage({ pins, people, sel, full, onPick, onCrowd, children 
         </div>
       )}
       {children}
-      <div className="gzoom">
-        <button type="button" aria-label={copy.zoomIn} title={copy.zoomIn} onClick={() => globe.current?.zoomBy(1.6)}>
-          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-            <path d="M8 3v10M3 8h10" />
-          </svg>
-        </button>
-        <button type="button" aria-label={copy.zoomOut} title={copy.zoomOut} onClick={() => globe.current?.zoomBy(1 / 1.6)}>
-          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-            <path d="M3 8h10" />
-          </svg>
-        </button>
-      </div>
+      <GlobeZoom onIn={() => globe.current?.zoomBy(1.6)} onOut={() => globe.current?.zoomBy(1 / 1.6)} onHome={() => globe.current?.recentre()} />
     </div>
   )
 }

@@ -231,6 +231,8 @@ export interface Visit {
   path?: string
   goal?: string
   label?: string // the goal's name as written
+  /** The visitor's first visit is known and is today in the site's time zone; absent when unknown. */
+  new?: boolean
   channel?: string
   referrer?: string
   country?: string

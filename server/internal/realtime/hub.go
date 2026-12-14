@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/trckable/trckable/server/internal/event"
 )
@@ -29,6 +30,8 @@ type Live struct {
 	// journey. It is derived from a daily-rotating salted hash and never
 	// contains an IP, an email or anything a visitor typed.
 	Visitor string `json:"visitor,omitempty"`
+	// New: the visitor's first visit is known and is today in the site's time zone. Never guessed: false when unknown.
+	New bool `json:"new,omitempty"`
 	// A sale carries what arrived and nothing about who paid: no email, no
 	// customer, not even which visit earned it — that is worked out later.
 	Amount   int64  `json:"amount,omitempty"`
@@ -46,6 +49,8 @@ type Live struct {
 type Hub struct {
 	// Label names a goal as it was written; nil shows the key.
 	Label func(site, goal string) string
+	// Zone is a site's time zone, for telling who is new today; nil (or a nil answer) marks nobody new.
+	Zone func(site string) *time.Location
 
 	mu   sync.RWMutex
 	subs map[string]map[chan Live]struct{}
@@ -111,6 +116,9 @@ func (h *Hub) Publish(evs []event.Event) {
 			continue
 		}
 		l := Live{TS: e.TS, Visitor: strconv.FormatUint(e.Visitor, 36), Path: e.Path, Channel: e.Channel, Ref: e.RefHost, Country: e.Country, City: e.City, Device: e.Device, Browser: e.Browser, OS: e.OS, App: e.App}
+		if h.Zone != nil {
+			l.New = event.FirstToday(e.FirstSeen, time.UnixMilli(e.TS), h.Zone(e.Site))
+		}
 		if e.Kind == event.KindGoal {
 			l.Kind, l.Goal = "goal", e.Goal
 			if h.Label != nil {

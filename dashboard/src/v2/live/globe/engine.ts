@@ -2,12 +2,19 @@
 // its own, a drag with inertia, and hit-testing in plain maths. Only the open popover and the hover tip are DOM, and the
 // loop moves those by setting their transform. It runs only while the globe is on screen and the tab is visible, and
 // stops (until something wakes it) when nothing moves. A frame builds no objects: the buffers below are made once.
+import { countryName } from '../../../lib/format'
 import { reducedMotion } from '../../../lib/motion'
 import { flagSrc } from '../../ui/Flag'
-import { spotsOf, thinning, wrap, type Pin } from './geo'
-import { LAND, STEP } from './globeData'
+import { sphereRings } from './countryShapes'
+import { clipRing, OUT, REAL, type View } from './horizon'
+import { faceSrc, faceTint } from './faceSvg'
+import { NAME_PX, namedCountries, nameText, nameWidth, pickNames, type Place, type Spot } from './names'
+import { centreOf, leaveScale, popScale, spotsOf, wrap, type Pin } from './geo'
 
 const RAD = Math.PI / 180
+/** The land's paths are kept until the view has moved this many degrees (about half a pixel on the ball). */
+const SCENE_STEP = 0.15
+
 /** Degrees per millisecond of the slow spin (about one turn a minute and a half). */
 const SPIN = 0.004
 /** The spin waits this long after a touch, then eases back in over the next stretch. */
@@ -16,9 +23,14 @@ const EASE_MS = 1500
 const POP_MS = 480
 const PULSE_MS = 1600
 const LEAVE_MS = 600
+/** How long a new arrival's place is written beside their face, and how much of it is the fade. */
+const LABEL_MS = 4000
+const LABEL_FADE_MS = 800
 /** A pin's tap target, in CSS pixels across. */
 const HIT = 44
-const CARD = 32
+/** A marker's picture is this many CSS pixels across; the ring in it is RING across, the same size as the flat map's. */
+const CARD = 40
+const RING = 34
 /** How far in the globe zooms. */
 const ZOOM_MIN = 1
 const ZOOM_MAX = 8
@@ -30,34 +42,18 @@ const POP_W = 420
 const CLUSTER_PX = 24
 const TAU = Math.PI * 2
 
-/** The land as dots, worked out once: for each its cosine and sine of latitude and its longitude. */
-const DOTS = (() => {
-  const n = LAND.reduce((t, runs) => t + runs.filter((_, i) => i % 2).reduce((a, b) => a + b, 0), 0)
-  const out = new Float32Array(n * 3)
-  let k = 0
-  LAND.forEach((runs, i) => {
-    const lat = (84 - STEP / 2 - i * STEP) * RAD
-    const cols = Math.max(1, Math.round((360 / STEP) * Math.cos(lat)))
-    for (let r = 0; r < runs.length; r += 2) {
-      for (let j = runs[r]; j < runs[r] + runs[r + 1]; j++) {
-        out[k++] = Math.cos(lat)
-        out[k++] = Math.sin(lat)
-        out[k++] = -180 + ((j + 0.5) * 360) / cols
-      }
-    }
-  })
-  return out
-})()
-
 /** The colours the globe draws with, from the page's tokens. */
 interface Ink {
-  dot: string
+  land: string
   edge: string
   body: string
   card: string
   lime: string
   bg: string
   ring: string
+  text: string
+  name: string
+  grat: string
 }
 
 /** One marker: everyone at one spot (a country, or a city of it) is one marker: a flag for one person, a count for several. */
@@ -71,6 +67,8 @@ interface State {
   lat: number
   lon: number
   born: number
+  /** When somebody new last arrived at the spot (the place is written beside them for a few seconds). */
+  label: number
   pulse: number
   gone: number
   /** What changes when someone arrives or acts at the spot (the pulse keys on it). */
@@ -114,7 +112,6 @@ export interface Follow {
 }
 
 const follower = (sel: string): Follow => ({ sel, el: null, key: null, lat: 0, lon: 0, x: -1, y: -1 })
-const ease = (t: number) => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2)
 
 export class Globe {
   lat = 18
@@ -140,6 +137,8 @@ export class Globe {
   private sheet = false
   private cx = 0
   private cy = 0
+  /** Room kept free at the top (the chips float there) and at the foot of the stage: the ball sits in what is left. */
+  private inset = { top: 0, bottom: 0 }
   /** The zoom now, and where it is heading: it eases between the two. */
   zoom = 1
   zoomT = 1
@@ -154,9 +153,16 @@ export class Globe {
   private hover: string | null = null
   private sprites = new Map<string, HTMLCanvasElement>()
   private flags = new Map<string, HTMLImageElement>()
-  private ink: Ink = { dot: '', edge: '', body: '', card: '', lime: '', bg: '', ring: '' }
+  /** The countries somebody is in, drawn in the accent colour. */
+  private tinted = new Set<string>()
+  private tintKey = ''
+  /** The land's outlines as paths, kept until the view has moved SCENE_STEP degrees (or the size, zoom or lit countries changed): between, the same paths are drawn again. */
+  private landPaths: { whole: Path2D; fill: Path2D; line: Path2D }[] = []
+  private landKey = ''
+  private landAt = { lat: 0, lon: 0 }
+  private home = { lat: 18, lon: 10 }
+  private ink: Ink = { land: '', edge: '', body: '', card: '', lime: '', bg: '', ring: '', text: '', name: '', grat: '' }
   private inkAt = -9999
-  private thin: 1 | 2 = 1
   /** The markers are gathered again (a marker came or went, or the zoom changed enough). */
   private regroup = true
   private groupAt = -1
@@ -182,11 +188,9 @@ export class Globe {
     this.w = w
     this.h = h
     this.cx = w / 2
-    this.cy = h / 2
+    this.cy = this.midY()
     if (this.sheet !== w < SHEET_W) this.hooks.onSheet((this.sheet = w < SHEET_W))
     const weak = (navigator.hardwareConcurrency || 8) <= 4 || (matchMedia('(pointer: coarse)').matches && w < 900)
-    const nav = navigator as Navigator & { deviceMemory?: number }
-    this.thin = weak || thinning(w, navigator.hardwareConcurrency || 8, nav.deviceMemory ?? 8) === 2 ? 2 : 1
     this.dpr = weak ? 1 : Math.min(window.devicePixelRatio || 1, 2)
     this.canvas.width = Math.round(w * this.dpr)
     this.canvas.height = Math.round(h * this.dpr)
@@ -213,11 +217,13 @@ export class Globe {
       const sig = `${count}:${g.lead.sig}`
       let s = by.get(k)
       if (!s) {
-        s = { pin: g.lead, members: g.members, count, lat: g.lead.lat, lon: g.lead.lon, sig, born: this.first ? -1e9 : now, pulse: -1e9, gone: 0, x: 0, y: 0, a: 0, u: [0, 0, 0], head: null as unknown as State, total: count, spots: 1, top: g.lead, keys: g.members, pv: -1e9, r: 0 }
+        s = { pin: g.lead, members: g.members, count, lat: g.lead.lat, lon: g.lead.lon, sig, born: this.first ? -1e9 : now, label: this.first ? -1e9 : now, pulse: -1e9, gone: 0, x: 0, y: 0, a: 0, u: [0, 0, 0], head: null as unknown as State, total: count, spots: 1, top: g.lead, keys: g.members, pv: -1e9, r: 0 }
         s.head = s
         this.states.push(s)
       } else {
         if (s.sig !== sig && !s.gone) s.pulse = now
+        const was = s.members
+        if (!s.gone && g.members.some((m) => !was.includes(m))) s.label = now
         s.pin = g.lead
         s.members = g.members
         s.count = count
@@ -238,11 +244,29 @@ export class Globe {
     this.regroup = true
     if (busiest && !this.faced) {
       this.faced = true
-      this.lat = Math.max(-55, Math.min(55, busiest.lat))
-      this.lon = busiest.lon
+      // Open on the middle of the people, not on the busiest dot; one place alone is faced as it is.
+      const mid = centreOf(this.states.filter((s) => !s.gone).map((s) => ({ lat: s.lat, lon: s.lon, w: s.count }))) ?? busiest
+      this.lat = Math.max(-35, Math.min(35, mid.lat))
+      this.lon = mid.lon
+      this.home = { lat: this.lat, lon: this.lon }
     }
     this.first = false
     this.wake()
+  }
+
+  /** The countries somebody is in: their land takes the accent colour. */
+  setTint(ccs: readonly string[]) {
+    const key = ccs.join()
+    if (key === this.tintKey) return
+    this.tintKey = key
+    this.tinted = new Set(ccs)
+    this.wake()
+  }
+
+  /** Back to the start: no zoom, the busiest place in the middle. */
+  recentre() {
+    this.zoomTo(1)
+    this.focus(this.home.lat, this.home.lon)
   }
 
   /** Starts the loop if it is not running (a pin came or went, the size changed, the tab came back). */
@@ -252,7 +276,18 @@ export class Globe {
     this.raf = requestAnimationFrame(this.tick)
   }
 
-  private radius = () => Math.min(this.w, this.h) * 0.46 * this.zoom
+  /** The middle of the room the ball has. */
+  private midY = () => this.inset.top + (this.h - this.inset.top - this.inset.bottom) / 2
+
+  /** The ball's size at 1x: it fits its room, with a little air round it. */
+  private radius = () => Math.max(40, Math.min(this.w / 2 - 8, (this.h - this.inset.top - this.inset.bottom) / 2 - 2)) * this.zoom
+
+  /** The room to keep free at the top and the foot, in CSS pixels. */
+  setInset(top: number, bottom: number) {
+    this.inset = { top, bottom }
+    this.cy = this.midY()
+    this.wake()
+  }
 
   /** Brings a point to the middle of the view. */
   focus(lat: number, lon: number) {
@@ -515,7 +550,7 @@ export class Globe {
     // An open popover takes room beside its pin (or under it, as a sheet): the globe slides aside to make it.
     const R = this.radius()
     const tx = this.held && !this.sheet ? Math.min(this.w / 2, Math.max(R + 12, this.w - POP_W - 12)) : this.w / 2
-    const ty = this.held && this.sheet ? this.h * 0.3 : this.h / 2
+    const ty = this.held && this.sheet ? this.h * 0.3 : this.midY()
     if (Math.abs(tx - this.cx) + Math.abs(ty - this.cy) > 0.4) {
       const k = reduced ? 1 : 1 - Math.exp(-dt / 160)
       this.cx += (tx - this.cx) * k
@@ -537,24 +572,25 @@ export class Globe {
     const s = getComputedStyle(this.canvas)
     const v = (n: string) => s.getPropertyValue(n).trim()
     const was = this.ink.card + this.ink.lime
-    this.ink = { dot: v('--mk-muted'), edge: v('--mk-line'), body: v('--mk-card2'), card: v('--mk-card'), lime: v('--mk-lime'), bg: v('--mk-bg'), ring: v('--mk-limeM') }
+    this.ink = { name: v('--g-name'), grat: v('--g-grat'), land: v('--g-land'), edge: v('--g-edge'), body: v('--g-sea'), card: v('--mk-card'), lime: v('--mk-lime'), bg: v('--mk-bg'), ring: v('--mk-limeM'), text: v('--mk-text') }
     if (was !== this.ink.card + this.ink.lime) this.sprites.clear()
     return this.ink
   }
 
-  /** A single visitor's marker picture, made once per country: a disc with the flag in it (the flag file loads on first use, and the picture is made again when it is here). */
-  private sprite(cc: string): HTMLCanvasElement {
-    let c = this.sprites.get(cc)
+  /** A single visitor's marker picture, made once per face (or per country, for a visitor we do not know): a ring with the visitor's face in it, else the flag. The picture loads on first use, and the marker is made again when it is here. */
+  private sprite(cc: string, visitor?: string): HTMLCanvasElement {
+    const name = visitor ? `v:${visitor}` : cc
+    let c = this.sprites.get(name)
     if (c) return c
-    let img = this.flags.get(cc)
+    let img = this.flags.get(name)
     if (!img) {
       img = new Image()
-      this.flags.set(cc, img)
+      this.flags.set(name, img)
       img.onload = () => {
-        this.sprites.delete(cc)
+        this.sprites.delete(name)
         this.wake()
       }
-      img.src = flagSrc(cc) ?? ''
+      img.src = (visitor ? faceSrc(visitor) : flagSrc(cc)) ?? ''
     }
     c = document.createElement('canvas')
     c.width = c.height = Math.round(CARD * this.dpr)
@@ -563,20 +599,26 @@ export class Globe {
       x.scale(this.dpr, this.dpr)
       x.shadowColor = this.ink.edge
       x.shadowBlur = 4
-      x.fillStyle = this.ink.card
+      x.fillStyle = 'white'
       x.beginPath()
-      x.arc(CARD / 2, CARD / 2, 12, 0, TAU)
+      x.arc(CARD / 2, CARD / 2, RING / 2, 0, TAU)
       x.fill()
       x.shadowBlur = 0
-      if (img.complete && img.naturalWidth > 0) {
-        x.beginPath()
-        x.arc(CARD / 2, CARD / 2, 10, 0, TAU)
-        x.clip()
+      x.save()
+      x.beginPath()
+      x.arc(CARD / 2, CARD / 2, RING / 2 - 2, 0, TAU)
+      x.clip()
+      if (visitor) {
+        x.fillStyle = faceTint(visitor)
+        x.fillRect(0, 0, CARD, CARD)
+        if (img.complete && img.naturalWidth > 0) x.drawImage(img, CARD / 2 - 14, CARD / 2 - 14, 28, 28)
+      } else if (img.complete && img.naturalWidth > 0) {
         // The 4:3 picture, cropped to the middle of the disc.
-        x.drawImage(img, CARD / 2 - 13.3, CARD / 2 - 10, 26.6, 20)
+        x.drawImage(img, CARD / 2 - 18.7, CARD / 2 - 14, 37.4, 28)
       }
+      x.restore()
     }
-    this.sprites.set(cc, c)
+    this.sprites.set(name, c)
     return c
   }
 
@@ -622,6 +664,196 @@ export class Globe {
     return null
   }
 
+  /** The ball itself: the sea a little lighter in the middle, and a soft glow round its edge so it reads as round. */
+  private ball(c: CanvasRenderingContext2D, ink: Ink, R: number, cx: number, cy: number) {
+    // The glow: a soft ring of the accent colour just outside the edge (a gradient, which costs far less than a blurred shadow).
+    const glow = Math.min(36, R * 0.1)
+    const h = c.createRadialGradient(cx, cy, R * 0.97, cx, cy, R + glow)
+    h.addColorStop(0, ink.lime)
+    h.addColorStop(1, 'transparent')
+    c.globalAlpha = 0.2
+    c.fillStyle = h
+    c.beginPath()
+    c.arc(cx, cy, R + glow, 0, TAU)
+    c.fill()
+    c.globalAlpha = 1
+    c.fillStyle = ink.body
+    c.beginPath()
+    c.arc(cx, cy, R, 0, TAU)
+    c.fill()
+    // Light from the top left: the sea is lighter there and darker towards the rim, with a thin bright line round the edge.
+    const g = c.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.05, cx - R * 0.1, cy - R * 0.1, R * 1.15)
+    g.addColorStop(0, ink.text)
+    g.addColorStop(0.55, ink.body)
+    g.addColorStop(1, ink.bg)
+    c.globalAlpha = 0.16
+    c.fillStyle = g
+    c.beginPath()
+    c.arc(cx, cy, R, 0, TAU)
+    c.fill()
+    c.globalAlpha = 0.9
+    c.lineWidth = 1
+    c.strokeStyle = ink.edge
+    c.beginPath()
+    c.arc(cx, cy, R - 0.5, 0, TAU)
+    c.stroke()
+    c.globalAlpha = 1
+  }
+
+  /** A faint grid every 30 degrees of latitude and longitude, the parts on the near side only. */
+  private graticule(c: CanvasRenderingContext2D, ink: Ink, R: number, cx: number, cy: number, sp: number, cp: number) {
+    const path = new Path2D()
+    const dot = (p: number, l: number, move: boolean): boolean => {
+      const dl = (l - this.lon) * RAD
+      const cosc = sp * Math.sin(p) + cp * Math.cos(p) * Math.cos(dl)
+      if (cosc <= 0) return false
+      const x = cx + R * Math.cos(p) * Math.sin(dl)
+      const y = cy - R * (cp * Math.sin(p) - sp * Math.cos(p) * Math.cos(dl))
+      if (move) path.moveTo(x, y)
+      else path.lineTo(x, y)
+      return true
+    }
+    for (let lat = -60; lat <= 60; lat += 30) {
+      let on = false
+      for (let lon = -180; lon <= 180; lon += 6) on = dot(lat * RAD, lon, !on)
+    }
+    for (let lon = -180; lon < 180; lon += 30) {
+      let on = false
+      for (let lat = -90; lat <= 90; lat += 6) on = dot(lat * RAD, lon, !on)
+    }
+    c.lineWidth = 0.6
+    c.strokeStyle = ink.grat
+    c.stroke(path)
+  }
+
+  /** Country names on the land: the bigger countries that fit, not near the rim and never over each other. */
+  private names(c: CanvasRenderingContext2D, ink: Ink, R: number, cx: number, cy: number, sp: number, cp: number) {
+    const pins: Spot[] = []
+    for (const s of this.states) if (s.head === s && s.r > 0) pins.push({ x: s.x, y: s.y, r: s.r })
+    const cands: Place[] = []
+    const all = namedCountries()
+    for (let i = 0; i < all.length; i++) {
+      const n = all[i]
+      const p = n.lat * RAD
+      const dl = (n.lon - this.lon) * RAD
+      const cosc = sp * Math.sin(p) + cp * Math.cos(p) * Math.cos(dl)
+      if (cosc < 0.4) continue
+      const text = nameText(n.cc)
+      cands.push({
+        cc: n.cc,
+        x: cx + R * Math.cos(p) * Math.sin(dl),
+        y: cy - R * (cp * Math.sin(p) - sp * Math.cos(p) * Math.cos(dl)),
+        w: nameWidth(text),
+        cw: (n.fw / 1000) * 360 * RAD * R * Math.cos(p) * cosc,
+        ch: (n.fh / 500) * 180 * RAD * R * cosc,
+        rank: i,
+      })
+    }
+    c.font = `600 ${NAME_PX}px system-ui, sans-serif`
+    c.textAlign = 'center'
+    c.textBaseline = 'middle'
+    c.fillStyle = ink.name
+    for (const p of pickNames(cands, pins)) c.fillText(nameText(p.cc), p.x, p.y)
+  }
+
+  /** The countries as filled shapes, the flat map's, turned to face the view: each ring is cut at the horizon (horizon.ts). Countries with somebody in them are drawn again in the accent colour. The outlines are worked out only when the view has moved (see landPaths). */
+  private land(c: CanvasRenderingContext2D, ink: Ink, R: number, cx: number, cy: number, sp: number, cp: number) {
+    const key = `${R.toFixed(2)}|${cx.toFixed(1)}|${cy.toFixed(1)}|${this.tintKey}`
+    const dl = Math.abs((((this.lon - this.landAt.lon) % 360) + 540) % 360 - 180)
+    if (key !== this.landKey || dl > SCENE_STEP || Math.abs(this.lat - this.landAt.lat) > SCENE_STEP) {
+      this.landPaths = this.outlines(R, cx, cy, sp, cp)
+      this.landKey = key
+      this.landAt = { lat: this.lat, lon: this.lon }
+    }
+    for (let pass = 0; pass < 2; pass++) {
+      const { whole, fill, line } = this.landPaths[pass]
+      c.fillStyle = ink.land
+      c.fill(whole)
+      c.fill(fill)
+      if (pass === 1) {
+        c.globalAlpha = 0.4
+        c.fillStyle = ink.lime
+        c.fill(whole)
+        c.fill(fill)
+        c.globalAlpha = 1
+      }
+      c.lineWidth = 0.6
+      c.strokeStyle = ink.edge
+      c.stroke(whole)
+      c.stroke(line)
+    }
+  }
+
+  /** The outlines for the view as it is now: plain land first, then the lit countries (all of a kind in one set of paths). */
+  private outlines(R: number, cx: number, cy: number, sp: number, cp: number) {
+    const v: View = { sp, cp, lo: Math.sin(this.lon * RAD), co: Math.cos(this.lon * RAD) }
+    const rings = sphereRings()
+    // The view's own direction, to skip the rings that cannot be seen at all, and the ones under a pixel or two.
+    const vx = cp * v.lo
+    const vy = sp
+    const vz = cp * v.co
+    const out: { whole: Path2D; fill: Path2D; line: Path2D }[] = []
+    for (let pass = 0; pass < 2; pass++) {
+      // A ring that is whole on this side is one path for both fill and stroke; one cut by the rim or the date line needs its own stroke path.
+      const whole = new Path2D()
+      const fill = new Path2D()
+      const line = new Path2D()
+      for (let r = 0; r < rings.length; r++) {
+        const ring = rings[r]
+        if (this.tinted.has(ring.cc) !== (pass === 1)) continue
+        if (ring.mid[0] * vx + ring.mid[1] * vy + ring.mid[2] * vz < -ring.sinr || ring.rad * R < 1.5) continue
+        const m = clipRing(ring, v)
+        if (m === 0) continue
+        let cut = false
+        for (let k = 1; k < m; k++) if (!REAL[k]) cut = true
+        const f = cut ? fill : whole
+        let lx = cx + R * OUT[0]
+        let ly = cy - R * OUT[1]
+        f.moveTo(lx, ly)
+        if (cut) line.moveTo(lx, ly)
+        for (let k = 1; k < m; k++) {
+          const x = cx + R * OUT[k * 2]
+          const y = cy - R * OUT[k * 2 + 1]
+          // A point close to the last one drawn adds nothing to a coast (the rim and the cut are kept as they are).
+          if (REAL[k] && k + 1 < m && REAL[k + 1] && (x - lx) * (x - lx) + (y - ly) * (y - ly) < 2.2) continue
+          lx = x
+          ly = y
+          f.lineTo(x, y)
+          if (cut) {
+            if (REAL[k]) line.lineTo(x, y)
+            else line.moveTo(x, y)
+          }
+        }
+        f.closePath()
+      }
+      out.push({ whole, fill, line })
+    }
+    return out
+  }
+
+  /** A new arrival's place, in a small label beside their face for a few seconds, fading at the end. Says whether it is still showing. */
+  private arrival(c: CanvasRenderingContext2D, s: State, d: number, now: number, reduced: boolean, ink: Ink): boolean {
+    const age = now - s.label
+    if (age >= LABEL_MS || s.gone) return false
+    const text = s.top.city || countryName(s.top.cc)
+    c.font = '600 11px system-ui, sans-serif'
+    c.textAlign = 'left'
+    const w = Math.min(160, c.measureText(text).width) + 12
+    const x = s.x + d / 2 + 2
+    const fade = reduced ? 1 : Math.min(1, (LABEL_MS - age) / LABEL_FADE_MS)
+    const was = c.globalAlpha
+    c.globalAlpha = was * fade
+    c.fillStyle = ink.card
+    c.beginPath()
+    c.roundRect(x, s.y - 10, w, 20, 10)
+    c.fill()
+    c.fillStyle = ink.text
+    c.fillText(text, x + 6, s.y + 0.5, w - 12)
+    c.textAlign = 'center'
+    c.globalAlpha = was
+    return true
+  }
+
   /** One draw: the sphere, its land, then the markers. Says whether a marker is still animating (the loop must go on). */
   private draw(now: number, reduced: boolean): boolean {
     const c = this.ctx
@@ -632,33 +864,11 @@ export class Globe {
     const cy = this.cy
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
     c.clearRect(0, 0, this.w, this.h)
-    c.beginPath()
-    c.arc(cx, cy, R, 0, TAU)
-    c.fillStyle = ink.body
-    c.fill()
-    c.lineWidth = 1
-    c.strokeStyle = ink.edge
-    c.stroke()
     const sp = Math.sin(this.lat * RAD)
     const cp = Math.cos(this.lat * RAD)
-    const size = Math.max(1.4, R / this.zoom / 150) * Math.min(this.zoom, 3.5) * (this.thin === 2 ? 1.35 : 1)
-    c.fillStyle = ink.dot
-    // Two passes by facing: the rim fainter than the middle, so the sphere reads as round.
-    for (let pass = 0; pass < 2; pass++) {
-      const lo = pass ? 0.3 : 0.02
-      const hi = pass ? 1.01 : 0.3
-      c.globalAlpha = pass ? 0.9 : 0.35
-      for (let i = 0; i < DOTS.length; i += 3 * this.thin) {
-        const dl = (DOTS[i + 2] - this.lon) * RAD
-        const cd = Math.cos(dl)
-        const z = sp * DOTS[i + 1] + cp * DOTS[i] * cd
-        if (z < lo || z >= hi) continue
-        const x = cx + R * DOTS[i] * Math.sin(dl) - size / 2
-        const y = cy - R * (cp * DOTS[i + 1] - sp * DOTS[i] * cd) - size / 2
-        if (x < -size || x > this.w || y < -size || y > this.h) continue
-        c.fillRect(x, y, size, size)
-      }
-    }
+    this.ball(c, ink, R, cx, cy)
+    this.land(c, ink, R, cx, cy, sp, cp)
+    this.graticule(c, ink, R, cx, cy, sp, cp)
     c.globalAlpha = 1
     this.group(R)
     let animating = false
@@ -690,18 +900,20 @@ export class Globe {
       let sc = 1
       const born = reduced ? 1 : (now - s.born) / POP_MS
       if (born < 1) {
-        sc = ease(Math.max(0, born))
+        sc = popScale(born)
         animating = true
       }
       if (s.gone) {
         const k = reduced ? 1 : (now - s.gone) / LEAVE_MS
-        sc *= Math.max(0.2, 1 - k)
+        sc *= leaveScale(k)
         a *= Math.max(0, 1 - k)
         animating = true
       }
       s.a = a
-      s.r = a <= 0.01 || s.x < -CARD || s.x > this.w + CARD || s.y < -CARD || s.y > this.h + CARD ? 0 : (6 + Math.min(10, Math.sqrt(s.total) * 2.6)) * sc * dense
+      s.r = a <= 0.01 || s.x < -CARD || s.x > this.w + CARD || s.y < -CARD || s.y > this.h + CARD ? 0 : (RING / 2) * sc * dense
     }
+    // The names go under the pins, and keep clear of them (the pins' places are known by now).
+    this.names(c, ink, R, cx, cy, sp, cp)
     c.textAlign = 'center'
     c.textBaseline = 'middle'
     c.globalAlpha = 1
@@ -725,23 +937,33 @@ export class Globe {
           c.lineWidth = 2
           c.strokeStyle = ink.lime
           c.beginPath()
-          c.arc(s.x, s.y, r + 4 * dense, 0, TAU)
+          c.arc(s.x, s.y, r + 3, 0, TAU)
           c.stroke()
         }
-        const d = r * 2.8
-        c.drawImage(this.sprite(s.top.cc), s.x - d / 2, s.y - d / 2, d, d)
+        const d = (r * 2 * CARD) / RING
+        c.drawImage(this.sprite(s.top.cc, s.top.visitor), s.x - d / 2, s.y - d / 2, d, d)
+        if (this.arrival(c, s, r * 2, now, reduced, ink)) animating = true
         continue
       }
+      // Several people: a ring with an accent disc and the count in it, as on the flat map.
+      if (marked) {
+        c.lineWidth = 2
+        c.strokeStyle = ink.lime
+        c.beginPath()
+        c.arc(s.x, s.y, r + 3, 0, TAU)
+        c.stroke()
+      }
+      c.fillStyle = 'white'
       c.beginPath()
       c.arc(s.x, s.y, r, 0, TAU)
-      c.fillStyle = ink.lime
       c.fill()
-      c.lineWidth = 1.5
-      c.strokeStyle = marked ? ink.bg : ink.card
-      c.stroke()
+      c.fillStyle = ink.lime
+      c.beginPath()
+      c.arc(s.x, s.y, r * (14 / 17), 0, TAU)
+      c.fill()
       if (r >= 7) {
         c.fillStyle = ink.bg
-        c.font = `700 ${Math.round(Math.min(13, r * 0.95))}px system-ui, sans-serif`
+        c.font = `700 ${Math.round((12 * r) / (RING / 2))}px system-ui, sans-serif`
         c.fillText(s.total > 99 ? '99+' : String(s.total), s.x, s.y + 0.5)
       }
     }

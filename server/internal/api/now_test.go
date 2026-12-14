@@ -425,3 +425,35 @@ func TestLiveNowTodaySoFar(t *testing.T) {
 		t.Fatalf("hours %v, last %v", hours, last)
 	}
 }
+
+// A visitor first seen today (in the site's zone) is marked new, one first seen on an earlier day is not, and one whose
+// first visit is unknown (no first-seen time) is never guessed to be new.
+func TestLiveNowMarksVisitorsNewOnlyWhenKnown(t *testing.T) {
+	g := newRig(t)
+	c := client()
+	g.setup(t, c)
+	now := g.advance(time.Minute)
+	ms := now.UnixMilli()
+	day := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
+	evs := []event.Event{
+		{Kind: event.KindPageview, EventID: 1, TS: ms - 3_000, Visitor: 1, Pageview: 1, Path: "/a", FirstSeen: day.Add(time.Second).UnixMilli()},
+		{Kind: event.KindPageview, EventID: 2, TS: ms - 2_000, Visitor: 2, Pageview: 2, Path: "/b", FirstSeen: day.Add(-36 * time.Hour).UnixMilli()},
+		{Kind: event.KindPageview, EventID: 3, TS: ms - 1_000, Visitor: 3, Pageview: 3, Path: "/c"},
+	}
+	for _, e := range evs {
+		g.event(t, e)
+	}
+	g.waitApplied(t, 3)
+	code, out := do(t, c, "GET", g.srv.URL+"/api/v1/sites/"+g.site+"/now", "")
+	if code != 200 {
+		t.Fatalf("now: %d %v", code, out)
+	}
+	got := map[string]any{}
+	for _, r := range out["recent"].([]any) {
+		m := r.(map[string]any)
+		got[m["path"].(string)] = m["new"]
+	}
+	if got["/a"] != true || got["/b"] != nil || got["/c"] != nil {
+		t.Fatalf("new flags by page: %v, want only /a", got)
+	}
+}

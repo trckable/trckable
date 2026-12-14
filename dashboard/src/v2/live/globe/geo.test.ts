@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { feedOf, IDLE_MS, type Row } from '../../../features/live/model'
 import type { NowVisit } from '../../../features/live/api'
 import { cityAt } from './cities'
-import { agoOf, placeOf, pinsOf, spotsOf, thinning, wrap } from './geo'
+import { agoOf, centreOf, leaveScale, placeOf, pinsOf, popScale, spotsOf, wrap } from './geo'
 
 const at = (i: number, o: Partial<NowVisit> = {}): NowVisit => ({ kind: 'pageview', ts: 1000, last: 1000, path: `/p${i}`, visitor: `v${i}`, country: 'de', city: 'Berlin', ...o })
 const row = (i: number, o: Partial<Row> = {}): Row => ({ ...at(i), key: `v${i}`, ...o })
@@ -55,9 +55,6 @@ describe('globe maths', () => {
   it('says seconds, then minutes', () => {
     expect(agoOf(15_000)).toEqual({ unit: 's', n: 15 })
     expect(agoOf(190_000)).toEqual({ unit: 'm', n: 3 })
-    expect(thinning(390, 8, 8)).toBe(2)
-    expect(thinning(1440, 4, 8)).toBe(2)
-    expect(thinning(1440, 10, 16)).toBe(1)
   })
 })
 
@@ -77,5 +74,25 @@ describe('a pin on its city', () => {
     const pins = pinsOf([row(1, { city: 'Berlin' }), row(2, { city: 'Smallville' })], cityAt)
     expect([pins[0].lat, pins[0].lon]).toEqual([52.52, 13.4])
     expect([pins[1].lat, pins[1].lon]).toEqual(placeOf('DE', 'Smallville'))
+  })
+})
+
+describe('a marker coming and going', () => {
+  it('is never smaller than 60%, so a face is never a bare dot', () => {
+    for (let a = -0.5; a <= 1.5; a += 0.05) expect(popScale(a)).toBeGreaterThan(0.599)
+    for (let k = -0.5; k <= 1.5; k += 0.05) expect(leaveScale(k)).toBeGreaterThan(0.599)
+    expect(popScale(1)).toBeCloseTo(1)
+    expect(leaveScale(0)).toBe(1)
+  })
+})
+
+describe('where the globe starts', () => {
+  it('is the middle of the people, never above 35 degrees', () => {
+    const c = centreOf([{ lat: 51, lon: 10, w: 1 }, { lat: 20, lon: 78, w: 1 }, { lat: -6, lon: 106, w: 1 }, { lat: 15, lon: 100, w: 1 }])
+    expect(c?.lon).toBeGreaterThan(50)
+    expect(c?.lon).toBeLessThan(90)
+    expect(centreOf([{ lat: 80, lon: 10, w: 1 }, { lat: 78, lon: 20, w: 1 }])?.lat).toBe(35)
+    expect(centreOf([])).toBeNull()
+    expect(centreOf([{ lat: 0, lon: 0, w: 1 }, { lat: 0, lon: 180, w: 1 }])).toBeNull()
   })
 })

@@ -152,23 +152,27 @@ test('full screen goes on and off, with a cover where the browser has none', asy
   await page.getByRole('button', { name: 'Full screen' }).click()
   await expect(wrap).toHaveClass(/fill/)
   // Full screen is the globe alone: no head, no list, one close button, and the new visitors card.
-  await expect(page.locator('.gside')).toBeHidden()
+  await expect(page.locator('.groomcard')).toBeHidden()
+  await expect(page.locator('.gactcard')).toBeHidden()
   await expect(page.locator('.gcard .lhead')).toBeHidden()
   await expect(page.getByRole('button', { name: 'Leave full screen' })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(wrap).not.toHaveClass(/fill/)
 })
 
-test('a phone stacks the globe above the list; a laptop puts them side by side', async ({ page }) => {
+test('a phone stacks the map, the Rooms and the Activity; a laptop puts Rooms beside the map and Activity under both', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('trckable.live.globe', 'on'))
   for (const [w, h, side] of [[390, 844, false], [1440, 900, true]] as const) {
     await page.setViewportSize({ width: w, height: h })
     await open(page)
-    await expect(page.locator('.gside .gfeed')).toBeVisible({ timeout: 10_000 }) // the placeholder has no list yet
+    await expect(page.locator('.groomcard')).toBeVisible({ timeout: 10_000 })
+    await expect(page.locator('.gactcard')).toBeVisible()
     const a = (await page.locator('.gcard').boundingBox())!
-    const b = (await page.locator('.gside').boundingBox())!
+    const b = (await page.locator('.groomcard').boundingBox())!
+    const c = (await page.locator('.gactcard').boundingBox())!
     expect(b.x > a.x + a.width - 2).toBe(side)
     expect(b.y >= a.y + a.height - 2 || side).toBe(true)
+    expect(c.y >= Math.max(a.y + a.height, b.y + b.height) - 2).toBe(true) // Activity is always the last block
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   }
 })
@@ -226,15 +230,16 @@ test('zoom: the buttons and Ctrl + wheel, the spin waits while zoomed in and com
   inBudget(ms)
 })
 
-test('the list head shows the online count once, with the half hour as a line; full screen floats the same block', async ({ page }) => {
+test('the online count is shown once, as a chip over the map; full screen floats the count with the half hour as a line', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('trckable.live.globe', 'on'))
   await open(page)
-  await expect(page.locator('.gside .gbig')).toBeVisible({ timeout: 10_000 })
-  await expect(page.locator('.gcard .lm')).toHaveCount(0) // the count is told once, in the side panel
-  await expect(page.locator('.gside .gspark svg')).toBeVisible()
-  expect((await page.locator('.gside .gspark').boundingBox())!.height).toBeCloseTo(56, 0)
+  await expect(page.locator('.gcard .gcount')).toBeVisible({ timeout: 10_000 })
+  await expect(page.locator('.gcard .lm')).toHaveCount(0)
+  await expect(page.locator('.gbig:visible')).toHaveCount(0) // the big count is only the full-screen block
   await page.getByRole('button', { name: 'Full screen' }).click()
   await expect(page.locator('.gfloat .gbig')).toBeVisible()
+  await expect(page.locator('.gfloat .gspark svg')).toBeVisible()
+  expect((await page.locator('.gfloat .gspark').boundingBox())!.height).toBeCloseTo(56, 0)
   const f = (await page.locator('.gfloat').boundingBox())!
   const x = (await page.locator('.gclose').boundingBox())!
   expect(f.x + f.width).toBeLessThan(x.x) // clear of the close button
