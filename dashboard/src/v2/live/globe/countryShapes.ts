@@ -8,12 +8,44 @@ const RAD = Math.PI / 180
 /** Where a place is on the flat map's 1000×500 box. */
 export const flatOf = (lat: number, lon: number): [number, number] => [((lon + 180) / 360) * MAP_W, ((90 - lat) / 180) * MAP_H]
 
-/** One ring of a country: for each point its cos and sin of latitude and its sin and cos of longitude. */
+/** One ring of a country, ready for the globe. */
 export interface Ring {
   cc: string
   n: number
   /** Four numbers a point: cos lat, sin lat, sin lon, cos lon. */
   pts: Float32Array
+  /** True when the ring runs counter-clockwise as seen from outside the sphere (north up): its inside is on the left. */
+  ccw: boolean
+  /** For each point, 1 when the edge to the next lies on the date line (the map's cut, not a coast): it is not stroked. */
+  seam: Uint8Array
+}
+
+/** A ring from its points as [lat, lon] in degrees. */
+export function makeRing(cc: string, ll: readonly (readonly [number, number])[]): Ring {
+  const n = ll.length
+  const pts = new Float32Array(n * 4)
+  const seam = new Uint8Array(n)
+  let area = 0
+  let prev = ll[0][1]
+  for (let i = 0; i < n; i++) {
+    const [lat, lon] = ll[i]
+    pts[i * 4] = Math.cos(lat * RAD)
+    pts[i * 4 + 1] = Math.sin(lat * RAD)
+    pts[i * 4 + 2] = Math.sin(lon * RAD)
+    pts[i * 4 + 3] = Math.cos(lon * RAD)
+    const [lat2, lon2] = ll[(i + 1) % n]
+    seam[i] = (Math.abs(lon) > 179.9 && Math.abs(lon2) > 179.9 && Math.sign(lon) === Math.sign(lon2)) || (Math.abs(lat) > 89.9 && Math.abs(lat2) > 89.9) ? 1 : 0
+    // The area on the flat map, with the longitude unwrapped across the date line: its sign is the ring's direction.
+    let x = lon
+    while (x - prev > 180) x -= 360
+    while (x - prev < -180) x += 360
+    prev = x
+    let nx = ll[(i + 1) % n][1]
+    while (nx - x > 180) nx -= 360
+    while (nx - x < -180) nx += 360
+    area += x * lat2 - nx * lat
+  }
+  return { cc, n, pts, ccw: area > 0, seam }
 }
 
 let rings: Ring[] | null = null
@@ -28,16 +60,8 @@ export function sphereRings(): Ring[] {
       // A closed path repeats its first point as the last: the ring closes on its own.
       const n = xy.length > 1 && xy[0][0] === xy[xy.length - 1][0] ? xy.length - 1 : xy.length
       if (n < 3) continue
-      const pts = new Float32Array(n * 4)
-      for (let i = 0; i < n; i++) {
-        const lon = (+xy[i][1] / MAP_W) * 360 - 180
-        const lat = 90 - (+xy[i][2] / MAP_H) * 180
-        pts[i * 4] = Math.cos(lat * RAD)
-        pts[i * 4 + 1] = Math.sin(lat * RAD)
-        pts[i * 4 + 2] = Math.sin(lon * RAD)
-        pts[i * 4 + 3] = Math.cos(lon * RAD)
-      }
-      rings.push({ cc, n, pts })
+      const ll = xy.slice(0, n).map((m): [number, number] => [90 - (+m[2] / MAP_H) * 180, (+m[1] / MAP_W) * 360 - 180])
+      rings.push(makeRing(cc, ll))
     }
   }
   return rings

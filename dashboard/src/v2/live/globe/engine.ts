@@ -6,6 +6,7 @@ import { countryName } from '../../../lib/format'
 import { reducedMotion } from '../../../lib/motion'
 import { flagSrc } from '../../ui/Flag'
 import { sphereRings } from './countryShapes'
+import { clipRing, OUT, REAL, type View } from './horizon'
 import { faceSrc, faceTint } from './faceSvg'
 import { spotsOf, wrap, type Pin } from './geo'
 
@@ -156,10 +157,6 @@ export class Globe {
   private groupAt = -1
   /** How many markers there are after gathering. */
   private heads = 0
-  /** Scratch for one ring's projected points (the longest has a few hundred): made once. */
-  private bx = new Float32Array(2048)
-  private by = new Float32Array(2048)
-  private bz = new Float32Array(2048)
   /** The busiest spot is faced once, when the first people arrive. */
   private faced = false
   private motion: MediaQueryList | null = null
@@ -669,83 +666,43 @@ export class Globe {
     c.globalAlpha = 1
   }
 
-  /** The countries as filled shapes, the flat map's, turned to face the view: a ring is cut at the horizon and closed along it. Countries with somebody in them are drawn again in the accent colour. */
+  /** The countries as filled shapes, the flat map's, turned to face the view: each ring is cut at the horizon (horizon.ts). Countries with somebody in them are drawn again in the accent colour. */
   private land(c: CanvasRenderingContext2D, ink: Ink, R: number, cx: number, cy: number, sp: number, cp: number) {
-    const lo = Math.sin(this.lon * RAD)
-    const co = Math.cos(this.lon * RAD)
+    const v: View = { sp, cp, lo: Math.sin(this.lon * RAD), co: Math.cos(this.lon * RAD) }
     const rings = sphereRings()
-    const xs = this.bx
-    const ys = this.by
-    const zs = this.bz
     // Plain land first, then the lit countries on top (all of a kind in one path).
     for (let pass = 0; pass < 2; pass++) {
-      c.beginPath()
+      const fill = new Path2D()
+      const line = new Path2D()
       let any = false
       for (let r = 0; r < rings.length; r++) {
-        const ring = rings[r]
-        if (this.tinted.has(ring.cc) !== (pass === 1)) continue
-        const { n, pts } = ring
-        let front = -1
-        for (let i = 0; i < n; i++) {
-          const k = i * 4
-          const sl = pts[k + 2] * co - pts[k + 3] * lo // sin of the longitude away from the view's
-          const cl = pts[k + 3] * co + pts[k + 2] * lo
-          const x = pts[k] * sl
-          const y = cp * pts[k + 1] - sp * pts[k] * cl
-          const z = sp * pts[k + 1] + cp * pts[k] * cl
-          xs[i] = cx + R * x
-          ys[i] = cy - R * y
-          zs[i] = z
-          if (z > 0 && front < 0) front = i
-        }
-        if (front < 0) continue
+        if (this.tinted.has(rings[r].cc) !== (pass === 1)) continue
+        const m = clipRing(rings[r], v)
+        if (m === 0) continue
         any = true
-        let exit = 0
-        let wasFront = true
-        for (let j = 0; j <= n; j++) {
-          const i = (front + j) % n
-          if (j === 0) {
-            c.moveTo(xs[i], ys[i])
-            continue
-          }
-          const p = (i + n - 1) % n
-          const isFront = zs[i] > 0
-          if (isFront && wasFront) c.lineTo(xs[i], ys[i])
-          else if (isFront !== wasFront) {
-            // Crossing the horizon: the point on the rim between the two, in the direction they lie.
-            const t = zs[p] / (zs[p] - zs[i])
-            let dx = xs[p] + t * (xs[i] - xs[p]) - cx
-            let dy = ys[p] + t * (ys[i] - ys[p]) - cy
-            const len = Math.hypot(dx, dy) || 1
-            dx = (dx / len) * R
-            dy = (dy / len) * R
-            const at = Math.atan2(dy, dx)
-            if (!isFront) exit = at
-            else {
-              // Coming back: along the rim from where it left to here, the short way.
-              let d = at - exit
-              d -= TAU * Math.round(d / TAU)
-              c.arc(cx, cy, R, exit, exit + d, d < 0)
-              c.lineTo(xs[i], ys[i])
-            }
-            if (!isFront) c.lineTo(cx + dx, cy + dy)
-          }
-          wasFront = isFront
+        fill.moveTo(cx + R * OUT[0], cy - R * OUT[1])
+        line.moveTo(cx + R * OUT[0], cy - R * OUT[1])
+        for (let k = 1; k < m; k++) {
+          const x = cx + R * OUT[k * 2]
+          const y = cy - R * OUT[k * 2 + 1]
+          fill.lineTo(x, y)
+          if (REAL[k]) line.lineTo(x, y)
+          else line.moveTo(x, y)
         }
-        c.closePath()
+        fill.closePath()
       }
       if (!any) continue
       c.fillStyle = ink.land
-      c.fill()
+      c.fill(fill)
       if (pass === 1) {
         c.globalAlpha = 0.4
         c.fillStyle = ink.lime
-        c.fill()
+        c.fill(fill)
         c.globalAlpha = 1
       }
       c.lineWidth = 0.6
       c.strokeStyle = ink.edge
-      c.stroke()
+      c.stroke(line)
     }
   }
 
