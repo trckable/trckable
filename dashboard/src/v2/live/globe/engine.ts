@@ -12,6 +12,9 @@ import { NAME_PX, namedCountries, nameText, nameWidth, pickNames, type Place, ty
 import { centreOf, leaveScale, popScale, spotsOf, wrap, type Pin } from './geo'
 
 const RAD = Math.PI / 180
+/** The land's paths are kept until the view has moved this many degrees (about half a pixel on the ball). */
+const SCENE_STEP = 0.15
+
 /** Degrees per millisecond of the slow spin (about one turn a minute and a half). */
 const SPIN = 0.004
 /** The spin waits this long after a touch, then eases back in over the next stretch. */
@@ -153,6 +156,10 @@ export class Globe {
   /** The countries somebody is in, drawn in the accent colour. */
   private tinted = new Set<string>()
   private tintKey = ''
+  /** The land's outlines as paths, kept until the view has moved SCENE_STEP degrees (or the size, zoom or lit countries changed): between, the same paths are drawn again. */
+  private landPaths: { whole: Path2D; fill: Path2D; line: Path2D }[] = []
+  private landKey = ''
+  private landAt = { lat: 0, lon: 0 }
   private home = { lat: 18, lon: 10 }
   private ink: Ink = { land: '', edge: '', body: '', card: '', lime: '', bg: '', ring: '', text: '', name: '', grat: '' }
   private inkAt = -9999
@@ -659,15 +666,17 @@ export class Globe {
 
   /** The ball itself: the sea a little lighter in the middle, and a soft glow round its edge so it reads as round. */
   private ball(c: CanvasRenderingContext2D, ink: Ink, R: number, cx: number, cy: number) {
-    c.save()
-    c.globalAlpha = 0.22
-    c.shadowColor = ink.lime
-    c.shadowBlur = Math.min(36, R * 0.1)
-    c.fillStyle = ink.body
+    // The glow: a soft ring of the accent colour just outside the edge (a gradient, which costs far less than a blurred shadow).
+    const glow = Math.min(36, R * 0.1)
+    const h = c.createRadialGradient(cx, cy, R * 0.97, cx, cy, R + glow)
+    h.addColorStop(0, ink.lime)
+    h.addColorStop(1, 'transparent')
+    c.globalAlpha = 0.2
+    c.fillStyle = h
     c.beginPath()
-    c.arc(cx, cy, R, 0, TAU)
+    c.arc(cx, cy, R + glow, 0, TAU)
     c.fill()
-    c.restore()
+    c.globalAlpha = 1
     c.fillStyle = ink.body
     c.beginPath()
     c.arc(cx, cy, R, 0, TAU)
@@ -747,44 +756,79 @@ export class Globe {
     for (const p of pickNames(cands, pins)) c.fillText(nameText(p.cc), p.x, p.y)
   }
 
-  /** The countries as filled shapes, the flat map's, turned to face the view: each ring is cut at the horizon (horizon.ts). Countries with somebody in them are drawn again in the accent colour. */
+  /** The countries as filled shapes, the flat map's, turned to face the view: each ring is cut at the horizon (horizon.ts). Countries with somebody in them are drawn again in the accent colour. The outlines are worked out only when the view has moved (see landPaths). */
   private land(c: CanvasRenderingContext2D, ink: Ink, R: number, cx: number, cy: number, sp: number, cp: number) {
-    const v: View = { sp, cp, lo: Math.sin(this.lon * RAD), co: Math.cos(this.lon * RAD) }
-    const rings = sphereRings()
-    // Plain land first, then the lit countries on top (all of a kind in one path).
+    const key = `${R.toFixed(2)}|${cx.toFixed(1)}|${cy.toFixed(1)}|${this.tintKey}`
+    const dl = Math.abs((((this.lon - this.landAt.lon) % 360) + 540) % 360 - 180)
+    if (key !== this.landKey || dl > SCENE_STEP || Math.abs(this.lat - this.landAt.lat) > SCENE_STEP) {
+      this.landPaths = this.outlines(R, cx, cy, sp, cp)
+      this.landKey = key
+      this.landAt = { lat: this.lat, lon: this.lon }
+    }
     for (let pass = 0; pass < 2; pass++) {
-      const fill = new Path2D()
-      const line = new Path2D()
-      let any = false
-      for (let r = 0; r < rings.length; r++) {
-        if (this.tinted.has(rings[r].cc) !== (pass === 1)) continue
-        const m = clipRing(rings[r], v)
-        if (m === 0) continue
-        any = true
-        fill.moveTo(cx + R * OUT[0], cy - R * OUT[1])
-        line.moveTo(cx + R * OUT[0], cy - R * OUT[1])
-        for (let k = 1; k < m; k++) {
-          const x = cx + R * OUT[k * 2]
-          const y = cy - R * OUT[k * 2 + 1]
-          fill.lineTo(x, y)
-          if (REAL[k]) line.lineTo(x, y)
-          else line.moveTo(x, y)
-        }
-        fill.closePath()
-      }
-      if (!any) continue
+      const { whole, fill, line } = this.landPaths[pass]
       c.fillStyle = ink.land
+      c.fill(whole)
       c.fill(fill)
       if (pass === 1) {
         c.globalAlpha = 0.4
         c.fillStyle = ink.lime
+        c.fill(whole)
         c.fill(fill)
         c.globalAlpha = 1
       }
       c.lineWidth = 0.6
       c.strokeStyle = ink.edge
+      c.stroke(whole)
       c.stroke(line)
     }
+  }
+
+  /** The outlines for the view as it is now: plain land first, then the lit countries (all of a kind in one set of paths). */
+  private outlines(R: number, cx: number, cy: number, sp: number, cp: number) {
+    const v: View = { sp, cp, lo: Math.sin(this.lon * RAD), co: Math.cos(this.lon * RAD) }
+    const rings = sphereRings()
+    // The view's own direction, to skip the rings that cannot be seen at all, and the ones under a pixel or two.
+    const vx = cp * v.lo
+    const vy = sp
+    const vz = cp * v.co
+    const out: { whole: Path2D; fill: Path2D; line: Path2D }[] = []
+    for (let pass = 0; pass < 2; pass++) {
+      // A ring that is whole on this side is one path for both fill and stroke; one cut by the rim or the date line needs its own stroke path.
+      const whole = new Path2D()
+      const fill = new Path2D()
+      const line = new Path2D()
+      for (let r = 0; r < rings.length; r++) {
+        const ring = rings[r]
+        if (this.tinted.has(ring.cc) !== (pass === 1)) continue
+        if (ring.mid[0] * vx + ring.mid[1] * vy + ring.mid[2] * vz < -ring.sinr || ring.rad * R < 1.5) continue
+        const m = clipRing(ring, v)
+        if (m === 0) continue
+        let cut = false
+        for (let k = 1; k < m; k++) if (!REAL[k]) cut = true
+        const f = cut ? fill : whole
+        let lx = cx + R * OUT[0]
+        let ly = cy - R * OUT[1]
+        f.moveTo(lx, ly)
+        if (cut) line.moveTo(lx, ly)
+        for (let k = 1; k < m; k++) {
+          const x = cx + R * OUT[k * 2]
+          const y = cy - R * OUT[k * 2 + 1]
+          // A point close to the last one drawn adds nothing to a coast (the rim and the cut are kept as they are).
+          if (REAL[k] && k + 1 < m && REAL[k + 1] && (x - lx) * (x - lx) + (y - ly) * (y - ly) < 2.2) continue
+          lx = x
+          ly = y
+          f.lineTo(x, y)
+          if (cut) {
+            if (REAL[k]) line.lineTo(x, y)
+            else line.moveTo(x, y)
+          }
+        }
+        f.closePath()
+      }
+      out.push({ whole, fill, line })
+    }
+    return out
   }
 
   /** A new arrival's place, in a small label beside their face for a few seconds, fading at the end. Says whether it is still showing. */

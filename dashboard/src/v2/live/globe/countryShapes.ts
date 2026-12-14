@@ -18,6 +18,11 @@ export interface Ring {
   ccw: boolean
   /** For each point, 1 when the edge to the next lies on the date line (the map's cut, not a coast): it is not stroked. */
   seam: Uint8Array
+  /** A cap round the ring: its middle as a unit vector, and the sine of the cap's angle (1 when the cap is a hemisphere or more). A ring whose cap is wholly behind the view is skipped without a look. */
+  mid: [number, number, number]
+  sinr: number
+  /** The cap's angle in radians. */
+  rad: number
 }
 
 /** A ring from its points as [lat, lon] in degrees. */
@@ -45,7 +50,22 @@ export function makeRing(cc: string, ll: readonly (readonly [number, number])[])
     while (nx - x < -180) nx += 360
     area += x * lat2 - nx * lat
   }
-  return { cc, n, pts, ccw: area > 0, seam }
+  let mx = 0
+  let my = 0
+  let mz = 0
+  for (let i = 0; i < n; i++) {
+    mx += pts[i * 4] * pts[i * 4 + 2]
+    my += pts[i * 4 + 1]
+    mz += pts[i * 4] * pts[i * 4 + 3]
+  }
+  const len = Math.hypot(mx, my, mz) || 1
+  mx /= len
+  my /= len
+  mz /= len
+  let low = 1
+  for (let i = 0; i < n; i++) low = Math.min(low, mx * pts[i * 4] * pts[i * 4 + 2] + my * pts[i * 4 + 1] + mz * pts[i * 4] * pts[i * 4 + 3])
+  const rad = Math.acos(Math.max(-1, Math.min(1, low)))
+  return { cc, n, pts, ccw: area > 0, seam, mid: [mx, my, mz], sinr: rad >= Math.PI / 2 ? 1 : Math.sin(rad), rad }
 }
 
 let rings: Ring[] | null = null
