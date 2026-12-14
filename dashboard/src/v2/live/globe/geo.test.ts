@@ -39,6 +39,11 @@ describe('globe pins', () => {
     expect(b[0].path).toBe('/new')
     expect(b[0].sig).not.toBe(a[0].sig)
   })
+  it('keeps the pin signature while the person only stays on the page (no pulse on every poll)', () => {
+    const a = pinsOf([row(1, { last: 1000, path: '/same' })])
+    const b = pinsOf([row(1, { last: 9000, path: '/same' })])
+    expect(b[0].sig).toBe(a[0].sig)
+  })
   it('leaves out a visit from an unknown country and keeps a city on the same spot every time', () => {
     expect(pinsOf([row(1, { country: undefined }), row(2, { country: 'zz' })])).toEqual([])
     expect(placeOf('DE', 'Berlin')).toEqual(placeOf('DE', 'Berlin'))

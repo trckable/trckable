@@ -62,7 +62,7 @@ export function pinsOf(rows: readonly Row[], find?: CityFinder): Pin[] {
     const at = placeOf(cc, r.city ?? '', find)
     if (!at) continue
     const n = crowd.get(spotOf(r)) ?? 1
-    out.push({ key: r.key, visitor: r.visitor, cc, city: r.city ?? '', path: what(r), lat: at[0], lon: at[1], last: r.last, sig: `${r.key}@${r.last}`, crowd: n })
+    out.push({ key: r.key, visitor: r.visitor, cc, city: r.city ?? '', path: what(r), lat: at[0], lon: at[1], last: r.last, sig: `${r.key}@${what(r)}`, crowd: n })
   }
   return out
 }
