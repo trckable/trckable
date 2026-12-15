@@ -1,7 +1,7 @@
 // A country's ring cut at the globe's horizon. The ring is clipped to the visible hemisphere where each edge crosses the
 // great circle at the rim (the exact point, not a guess), and where it leaves and comes back the outline follows the rim
-// itself, in the ring's own direction: with the inside of the country on its left, the rim is walked counter-clockwise (and
-// the other way for a ring that runs the other way), never straight across and never the long way for a small piece.
+// itself, the way the hidden part of the ring went round behind the globe (its angle added up step by step): never straight
+// across, and never the long way round, which would fill the whole ball with land.
 import type { Ring } from './countryShapes'
 
 /** The view: sin and cos of the latitude in the middle, and of its longitude. */
@@ -25,6 +25,9 @@ const TAU = Math.PI * 2
 /** The rim is walked in steps of this many radians. */
 const STEP = Math.PI / 36
 
+/** An angle brought into -π..π: the short way round. */
+const turn = (a: number) => a - TAU * Math.round(a / TAU)
+
 /** Clips a ring to what faces the viewer. Returns how many points are in OUT (0: the ring is out of sight). */
 export function clipRing(ring: Ring, v: View, out: Float32Array = OUT, real: Uint8Array = REAL): number {
   const { n, pts, seam } = ring
@@ -46,7 +49,9 @@ export function clipRing(ring: Ring, v: View, out: Float32Array = OUT, real: Uin
     real[m++] = r
   }
   put(X[front], Y[front], 0)
-  let exit = 0
+  // The angle walked so far along the hidden stretch (each step the short way), from where the ring left the rim.
+  let sweep = 0
+  let last = 0
   let was = true
   for (let j = 1; j <= n; j++) {
     const i = (front + j) % n
@@ -65,17 +70,24 @@ export function clipRing(ring: Ring, v: View, out: Float32Array = OUT, real: Uin
       cy /= len
       const at = Math.atan2(cy, cx)
       if (was) {
-        exit = at
         put(cx, cy, border)
+        sweep = 0
+        last = at
+        sweep += turn(Math.atan2(Y[i], X[i]) - last)
+        last = Math.atan2(Y[i], X[i])
       } else {
-        // Back in sight: along the rim from where it left, in the ring's direction.
-        const ccw = (((at - exit) % TAU) + TAU) % TAU
-        const d = ring.ccw || ccw === 0 ? ccw : ccw - TAU
+        // Back in sight: along the rim the way the hidden stretch went round.
+        const exit = at - (sweep + turn(at - last))
+        const d = at - exit
         const steps = Math.ceil(Math.abs(d) / STEP)
         for (let s = 1; s < steps; s++) put(Math.cos(exit + (d * s) / steps), Math.sin(exit + (d * s) / steps), 0)
         put(cx, cy, 0)
         put(X[i], Y[i], border)
       }
+    } else {
+      const a = Math.atan2(Y[i], X[i])
+      sweep += turn(a - last)
+      last = a
     }
     was = f
   }
