@@ -163,6 +163,8 @@ export class Globe {
   private home = { lat: 18, lon: 10 }
   private ink: Ink = { land: '', edge: '', body: '', card: '', lime: '', bg: '', ring: '', text: '', name: '', grat: '' }
   private inkAt = -9999
+  /** A hidden element the theme tokens are resolved on (see colours). */
+  private probe: HTMLElement | null = null
   /** The markers are gathered again (a marker came or went, or the zoom changed enough). */
   private regroup = true
   private groupAt = -1
@@ -571,10 +573,20 @@ export class Globe {
   private colours(now: number) {
     if (now - this.inkAt < 1000) return this.ink
     this.inkAt = now
-    const s = getComputedStyle(this.canvas)
-    const v = (n: string) => s.getPropertyValue(n).trim()
+    // Each token is resolved to a plain rgb() by a hidden probe's `color`: a canvas that cannot read color-mix() would skip the
+    // fill and draw the land in the sea's colour. A read that comes back empty (the panel not laid out yet) keeps the last colours.
+    const probe = (this.probe ??= this.canvas.parentElement?.appendChild(document.createElement('i')) ?? null)
+    if (!probe) return this.ink
+    probe.style.display = 'none'
+    const v = (n: string) => {
+      probe.style.color = ''
+      probe.style.color = `var(${n})`
+      return getComputedStyle(probe).color
+    }
+    const next = { name: v('--g-name'), grat: v('--g-grat'), land: v('--g-land'), edge: v('--g-edge'), body: v('--g-sea'), card: v('--mk-card'), lime: v('--mk-lime'), bg: v('--mk-bg'), ring: v('--mk-limeM'), text: v('--mk-text') }
+    if (!next.body || !next.land || next.body === next.land) return this.ink
     const was = this.ink.card + this.ink.lime
-    this.ink = { name: v('--g-name'), grat: v('--g-grat'), land: v('--g-land'), edge: v('--g-edge'), body: v('--g-sea'), card: v('--mk-card'), lime: v('--mk-lime'), bg: v('--mk-bg'), ring: v('--mk-limeM'), text: v('--mk-text') }
+    this.ink = next
     if (was !== this.ink.card + this.ink.lime) this.sprites.clear()
     return this.ink
   }
@@ -980,5 +992,7 @@ export class Globe {
     this.raf = 0
     document.removeEventListener('visibilitychange', this.wake)
     this.motion?.removeEventListener('change', this.wake)
+    this.probe?.remove()
+    this.probe = null
   }
 }
