@@ -14,8 +14,6 @@ export interface Ring {
   n: number
   /** Four numbers a point: cos lat, sin lat, sin lon, cos lon. */
   pts: Float32Array
-  /** True when the ring runs counter-clockwise as seen from outside the sphere (north up): its inside is on the left. */
-  ccw: boolean
   /** For each point, 1 when the edge to the next lies on the date line (the map's cut, not a coast): it is not stroked. */
   seam: Uint8Array
   /** A cap round the ring: its middle as a unit vector, and the sine of the cap's angle (1 when the cap is a hemisphere or more). A ring whose cap is wholly behind the view is skipped without a look. */
@@ -30,8 +28,6 @@ export function makeRing(cc: string, ll: readonly (readonly [number, number])[])
   const n = ll.length
   const pts = new Float32Array(n * 4)
   const seam = new Uint8Array(n)
-  let area = 0
-  let prev = ll[0][1]
   for (let i = 0; i < n; i++) {
     const [lat, lon] = ll[i]
     pts[i * 4] = Math.cos(lat * RAD)
@@ -40,15 +36,6 @@ export function makeRing(cc: string, ll: readonly (readonly [number, number])[])
     pts[i * 4 + 3] = Math.cos(lon * RAD)
     const [lat2, lon2] = ll[(i + 1) % n]
     seam[i] = (Math.abs(lon) > 179.9 && Math.abs(lon2) > 179.9 && Math.sign(lon) === Math.sign(lon2)) || (Math.abs(lat) > 89.9 && Math.abs(lat2) > 89.9) ? 1 : 0
-    // The area on the flat map, with the longitude unwrapped across the date line: its sign is the ring's direction.
-    let x = lon
-    while (x - prev > 180) x -= 360
-    while (x - prev < -180) x += 360
-    prev = x
-    let nx = ll[(i + 1) % n][1]
-    while (nx - x > 180) nx -= 360
-    while (nx - x < -180) nx += 360
-    area += x * lat2 - nx * lat
   }
   let mx = 0
   let my = 0
@@ -65,7 +52,7 @@ export function makeRing(cc: string, ll: readonly (readonly [number, number])[])
   let low = 1
   for (let i = 0; i < n; i++) low = Math.min(low, mx * pts[i * 4] * pts[i * 4 + 2] + my * pts[i * 4 + 1] + mz * pts[i * 4] * pts[i * 4 + 3])
   const rad = Math.acos(Math.max(-1, Math.min(1, low)))
-  return { cc, n, pts, ccw: area > 0, seam, mid: [mx, my, mz], sinr: rad >= Math.PI / 2 ? 1 : Math.sin(rad), rad }
+  return { cc, n, pts, seam, mid: [mx, my, mz], sinr: rad >= Math.PI / 2 ? 1 : Math.sin(rad), rad }
 }
 
 let rings: Ring[] | null = null

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { makeRing } from './countryShapes'
+import { makeRing, sphereRings } from './countryShapes'
 import { clipRing, OUT, REAL, type View } from './horizon'
 
 const RAD = Math.PI / 180
@@ -54,5 +54,22 @@ describe('a ring cut at the horizon', () => {
     const m = clipRing(makeRing('XX', cap), view(90, 0))
     expect(m).toBe(13)
     expect(points(m).some(onRim)).toBe(false)
+  })
+
+  it('never fills the whole ball: a country on the rim is closed the short way, from every side', () => {
+    const rings = sphereRings()
+    for (let lat = -80; lat <= 80; lat += 4) {
+      for (let lon = -180; lon < 180; lon += 4) {
+        for (const r of rings) {
+          const m = clipRing(r, view(lat, lon))
+          let a = 0
+          for (let k = 0; k < m; k++) {
+            const j = (k + 1) % m
+            a += OUT[k * 2] * OUT[j * 2 + 1] - OUT[j * 2] * OUT[k * 2 + 1]
+          }
+          if (Math.abs(a) / 2 > Math.PI * 0.85) expect(`${r.cc} at ${lat},${lon}`).toBe('')
+        }
+      }
+    }
   })
 })
