@@ -573,7 +573,7 @@ export class Globe {
   private colours(now: number) {
     if (now - this.inkAt < 1000) return this.ink
     this.inkAt = now
-    // Each token is resolved to a plain rgb() by a hidden probe's `color`: a canvas that cannot read color-mix() would skip the
+    // Each token is resolved to a plain colour by a hidden probe's `color`: a canvas that cannot read color-mix() would skip the
     // fill and draw the land in the sea's colour. A read that comes back empty (the panel not laid out yet) keeps the last colours.
     const probe = (this.probe ??= this.canvas.parentElement?.appendChild(document.createElement('i')) ?? null)
     if (!probe) return this.ink
