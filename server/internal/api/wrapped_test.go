@@ -29,10 +29,9 @@ func (g *rig) wrappedYearOf(t *testing.T, from time.Time) uint64 {
 		}
 		for k := 0; k < n; k++ {
 			at := d.Add(time.Duration(9+k) * time.Hour)
-			switch {
-			case k == 0:
+			if k == 0 {
 				add(at, "", "Direct", "US")
-			default:
+			} else {
 				add(at, "news.ycombinator.com", "Social", "DE")
 			}
 		}

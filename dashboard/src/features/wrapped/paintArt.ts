@@ -1,5 +1,7 @@
 // The slides' art on a canvas, in the same 400-unit square (art.ts) the dialog draws in.
 import { GHOST, LINE } from '../../brand/logo'
+import { tag } from '../../i18n'
+import { dateFmt } from '../../lib/format'
 import { centerOf, dotsOf, linePoints, MAP_SCALE, mapPaths, monthly, sealPath, stackDots, U } from './art'
 import type { Icons } from './icons'
 import type { Facts } from './model'
@@ -40,8 +42,8 @@ function ghost(ctx: Ctx, p: Palette, world: string) {
 
 function calendar(ctx: Ctx, p: Palette, f: Facts, world: string) {
   const day = f.src.start ?? ''
-  const month = new Intl.DateTimeFormat(undefined, { month: 'long', timeZone: 'UTC' }).format(new Date(day + 'T12:00:00Z'))
-  const weekday = new Intl.DateTimeFormat(undefined, { weekday: 'long', timeZone: 'UTC' }).format(new Date(day + 'T12:00:00Z'))
+  const month = dateFmt(tag ?? 'en-US', { month: 'long', timeZone: 'UTC' }).format(new Date(day + 'T12:00:00Z'))
+  const weekday = dateFmt(tag ?? 'en-US', { weekday: 'long', timeZone: 'UTC' }).format(new Date(day + 'T12:00:00Z'))
   ctx.fillStyle = p.surface
   ctx.beginPath()
   ctx.roundRect(16, 32, 368, 344, 24)
