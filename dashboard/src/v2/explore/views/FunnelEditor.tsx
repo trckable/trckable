@@ -2,6 +2,7 @@
 // the note on when counting starts. It sits in the card's body, on the card's own surface.
 import { Flag, Plus, X } from 'lucide-react'
 import { createElement, useState } from 'react'
+import { setView } from '../../../lib/url'
 import { copy } from '../copy'
 import type { XCtx } from '../ctx'
 import { pageIcon } from '../pageIcon'
@@ -25,11 +26,16 @@ function Chip({ n, name, page, onRemove, removeLabel }: { n?: number; name: stri
   )
 }
 
-function Picker({ x, pages, onDone }: { x: XCtx; pages: Funnel['pages']; onDone: () => void }) {
+// The funnel's steps live in the address ("fs="), the same list "Save this funnel" keeps: adding or removing a step
+// rewrites that list, so the suggested steps can be dropped too and what is saved is what is on screen.
+const MIN_STEPS = 2
+
+function Picker({ x, spec, pages, onDone }: { x: XCtx; spec: Funnel['spec']; pages: Funnel['pages']; onDone: () => void }) {
   const [q, setQ] = useState('')
   const hits = pages.filter((p) => p.name.toLowerCase().includes(q.trim().toLowerCase()))
   const add = (name: string, kind: 'step' | 'goal') => {
-    x.addCustom(name, kind)
+    if (kind === 'goal') x.addCustom(name, 'goal')
+    else if (!spec.some((s) => s.kind === 'page' && s.value === name)) setView({ funnel: [...spec, { kind: 'page', value: name }] })
     onDone()
   }
   return (
@@ -56,17 +62,17 @@ function Picker({ x, pages, onDone }: { x: XCtx; pages: Funnel['pages']; onDone:
 }
 
 export function FunnelEditor({ x, d }: { x: XCtx; d: Funnel }) {
-  const { steps, goals } = x.custom
+  const { goals } = x.custom
   const [picking, setPicking] = useState(false)
-  const base = d.spec.map((s) => ({ name: label(s.value), page: s.kind === 'page' ? s.value : undefined }))
-  const all = [...base, ...steps.map((n) => ({ name: label(n), page: n }))]
+  const all = d.spec.map((s) => ({ name: label(s.value), page: s.kind === 'page' ? s.value : undefined }))
+  const drop = (i: number) => setView({ funnel: d.spec.filter((_, j) => j !== i) })
   return (
     <div className="xedc">
       <div className="xfs">
         {all.map((s, i) => (
           <span key={`${i}${s.name}`} className="xfsi">
             {i > 0 && <span className="xfar" aria-hidden="true">{'→'}</span>}
-            <Chip n={i + 1} name={s.name} page={s.page} removeLabel={copy.removeStep(s.name)} onRemove={i >= base.length ? () => x.removeCustom('step', i - base.length) : undefined} />
+            <Chip n={i + 1} name={s.name} page={s.page} removeLabel={copy.removeStep(s.name)} onRemove={all.length > MIN_STEPS ? () => drop(i) : undefined} />
           </span>
         ))}
         {goals.map((n, i) => (
@@ -77,7 +83,7 @@ export function FunnelEditor({ x, d }: { x: XCtx; d: Funnel }) {
           {all.length === 0 ? copy.pickFirst : copy.addStep}
         </button>
       </div>
-      {picking && <Picker x={x} pages={d.pages} onDone={() => setPicking(false)} />}
+      {picking && <Picker x={x} spec={d.spec} pages={d.pages} onDone={() => setPicking(false)} />}
       <div className="xedf">
         <span>{copy.countsFrom}</span>
         <button type="button" className="xb" id="xSaveF" onClick={() => x.setEdit(false)}>
