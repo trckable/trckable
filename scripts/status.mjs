@@ -58,9 +58,9 @@ line('npm trckable', mark(sh('npm', ['view', 'trckable', 'version'])))
 const token = (() => { try { return JSON.parse(sh('curl', ['-s', 'https://ghcr.io/token?scope=repository:trckable/trckable:pull'])).token } catch { return '' } })()
 const tags = (() => { try { return JSON.parse(sh('curl', ['-s', '-H', `Authorization: Bearer ${token}`, 'https://ghcr.io/v2/trckable/trckable/tags/list'])).tags ?? [] } catch { return [] } })()
 line('Docker image', tags.includes(want) ? G(want) : R(`no ${want} tag`))
-const docs = sh('curl', ['-sf', `https://trckable.com/docs/?status=${Date.now()}`])
+const docs = sh('curl', ['-sf', `https://docs.trckable.com/?status=${Date.now()}`])
 const onSite = [...new Set(docs.match(/\b\d+\.\d+\.\d+\b/g) ?? [])].includes(want)
-line('trckable.com docs', onSite ? G(want) : Y(`not ${want} yet: deploy the site`))
+line('docs.trckable.com', onSite ? G(want) : Y(`not ${want} yet: deploy the site`))
 
 if (SITE && existsSync(SITE)) local(SITE, 'the site (its own repo)')
 const shots = SITE && existsSync(join(SITE, 'ops', 'shots.json')) ? Object.keys(JSON.parse(readFileSync(join(SITE, 'ops', 'shots.json'), 'utf8'))).length : 0
