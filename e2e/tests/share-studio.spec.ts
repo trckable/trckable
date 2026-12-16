@@ -3,7 +3,7 @@
 import { expect, test, type Page } from './fixtures'
 import { flowSession } from './flows-kit'
 import { API, STEADY_DOMAIN } from '../playwright.config'
-import { openStudio } from './share-kit'
+import { openStudio, pickDays, pickPeriod, pickSize, sizeNames } from './share-kit'
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'one engine is enough for the studio')
 test.use({ permissions: ['clipboard-read', 'clipboard-write'] })
@@ -17,20 +17,23 @@ const MILESTONES = { enabled: true, moment: null, milestones: [{ kind: 'visitors
 
 test('Share studio: LinkedIn offers its sizes and the picture takes the size picked', async ({ page }) => {
   const dialog = await openStudio(page, 1280, cookie)
-  const sizes = dialog.getByRole('group', { name: 'Size' })
-  await expect(sizes.getByRole('button')).toHaveText([/Post.*1200×627/, /Square.*1080×1080/])
-  await expect(sizes.getByRole('button', { name: /^Post/ })).toHaveAttribute('aria-pressed', 'true')
+  const size = dialog.getByRole('button', { name: /^Size/ })
+  await expect(size).toHaveText('Post')
+  await size.click()
+  await expect(page.getByRole('menuitemradio')).toHaveText([/Post.*1200×627/, /Square.*1080×1080/])
+  await expect(page.getByRole('menuitemradio', { name: /^Post/ })).toHaveAttribute('aria-checked', 'true')
+  await page.keyboard.press('Escape')
   const ratio = async () => {
     const b = await dialog.locator('.sd-frame').boundingBox()
     return b!.width / b!.height
   }
   expect(await ratio()).toBeCloseTo(1200 / 627, 1)
-  await sizes.getByRole('button', { name: /^Square/ }).click()
+  await pickSize(page, dialog, 'Square')
   await expect.poll(ratio).toBeCloseTo(1, 1)
   // Another place: its own sizes, Instagram's post being 4:5.
   await dialog.getByRole('button', { name: 'More places' }).click()
   await dialog.locator('.sd-morelist').getByRole('button', { name: 'Instagram', exact: true }).click()
-  await expect(sizes.getByRole('button')).toHaveText([/Post.*1080×1350/, /Story.*1080×1920/, /Square.*1080×1080/])
+  expect(await sizeNames(page, dialog)).toEqual(['Post', 'Story', 'Square'])
   await expect.poll(ratio).toBeCloseTo(1080 / 1350, 1)
 })
 
@@ -42,7 +45,7 @@ test('Share studio: a milestone is a card of its own, drawn for that milestone',
   await asked
   // Newest first, and a card with no span of time has no periods.
   await expect(dialog.getByRole('radiogroup', { name: 'Cards' }).getByRole('radio')).toHaveCount(2)
-  await expect(dialog.getByRole('button', { name: '30 days', exact: true })).toHaveCount(0)
+  await expect(dialog.getByRole('button', { name: /^Period/ })).toHaveCount(0)
 })
 
 test('Share studio: the post is written from the card, can be edited, and X counts it with the link', async ({ page }) => {
@@ -55,7 +58,7 @@ test('Share studio: the post is written from the card, can be edited, and X coun
   await text.fill('My own words')
   await expect(dialog.getByText(`${'My own words'.length + 24} / 280`)).toBeVisible()
   // A card or a period picked after the edit keeps it.
-  await dialog.getByRole('button', { name: '30 days', exact: true }).click()
+  await pickPeriod(page, dialog, '30 days')
   await expect(text).toHaveValue('My own words')
 })
 
@@ -64,7 +67,7 @@ test('Share studio: LinkedIn gets a short multi-line post with the dashboard num
   const { day, visitors } = await steady(page)
   const text = dialog.getByRole('textbox')
   const words = page.waitForResponse((r) => r.url().includes('format=json') && r.url().includes('period=30d') && r.url().includes('t=overview'))
-  await dialog.getByRole('button', { name: '30 days', exact: true }).click()
+  await pickPeriod(page, dialog, '30 days')
   await words
   const number = await visitors(day(29))
   await expect(dialog.getByRole('button', { name: 'LinkedIn', exact: true })).toHaveAttribute('aria-pressed', 'true')
@@ -101,7 +104,7 @@ test('Share studio: the style is kept for the site', async ({ page }) => {
 test('Share studio: Post on LinkedIn opens LinkedIn with a public link whose preview is the card', async ({ page, context }) => {
   await context.route('https://www.linkedin.com/**', (r) => r.fulfill({ contentType: 'text/html', body: '<title>LinkedIn</title>' }))
   const dialog = await openStudio(page, 1280, cookie)
-  await dialog.getByRole('group', { name: 'Size' }).getByRole('button', { name: /^Square/ }).click()
+  await pickSize(page, dialog, 'Square')
   const popup = page.waitForEvent('popup')
   await dialog.getByRole('button', { name: /^Post on LinkedIn/ }).click()
   const win = await popup
@@ -134,7 +137,7 @@ test('Share studio: the card number is the dashboard number for 7 days, 30 days 
   }
   const bigAfter = async (chip: string, period: string) => {
     const words = page.waitForResponse((r) => r.url().includes('format=json') && r.url().includes(`period=${period}`) && r.url().includes('t=overview'))
-    await dialog.getByRole('button', { name: chip, exact: true }).click()
+    await pickPeriod(page, dialog, chip)
     return ((await (await words).json()) as { big: string }).big
   }
   expect(await bigAfter('30 days', '30d')).toBe((await visitors(day(29))).toLocaleString('en-US'))
@@ -163,34 +166,25 @@ test('Share studio: 12 months and a custom range say the dashboard\'s number for
     return ((await (await words).json()) as { big: string; foot: string }).big
   }
   const year = bigFor((u) => u.includes('period=12mo'))
-  await dialog.getByRole('button', { name: '12 months', exact: true }).click()
+  await pickPeriod(page, dialog, '12 months')
   const months = new Date(day(0) + 'T00:00:00Z')
   months.setUTCMonth(months.getUTCMonth() - 12)
   months.setUTCDate(months.getUTCDate() + 1)
   expect(await year).toBe(await visitors(months.toISOString().slice(0, 10)))
-  // A custom range opens its two days; a pair that cannot be drawn says why and changes nothing.
+  // A custom range is two days picked in our calendar.
   const from = day(10) // the steady site has two weeks behind it
   const to = day(3)
-  const range = dialog.getByRole('group', { name: 'Custom range' })
-  await dialog.getByRole('button', { name: 'Custom range', exact: true }).click()
-  await expect(range).toBeVisible()
-  const future = day(-2)
-  await range.getByLabel('To').fill(future)
-  await expect(range.getByRole('alert')).toHaveText('Pick a day no later than today')
   const custom = bigFor((u) => u.includes('period=custom') && u.includes(`from=${from}`) && u.includes(`to=${to}`))
-  await range.getByLabel('To').fill(to)
-  await range.getByLabel('From').fill(from)
+  await pickDays(page, dialog, to, from) // the later day first: either order takes the same range
   expect(await custom).toBe(await visitors(from, to))
-  await expect(range.getByRole('alert')).toHaveCount(0)
-  await range.getByLabel('From').fill(day(90))
-  await expect(range.getByRole('alert')).toHaveText(/^There is no data before /)
+  await expect(dialog.getByRole('button', { name: /^Period/ })).toHaveAttribute('title', /–/)
 })
 
 test('Share studio: Copy link for all time works, and the link page shows the same number', async ({ page, browser }) => {
   const dialog = await openStudio(page, 1280, cookie)
   const { visitors } = await steady(page)
   const words = page.waitForResponse((r) => r.url().includes('format=json') && r.url().includes('period=all') && r.url().includes('t=overview'))
-  await dialog.getByRole('button', { name: 'All time', exact: true }).click()
+  await pickPeriod(page, dialog, 'All time')
   const card = ((await (await words).json()) as { big: string }).big
   expect(card).toBe(await visitors('2012-01-01'))
   const copy = dialog.getByRole('button', { name: /^Copy link/ })

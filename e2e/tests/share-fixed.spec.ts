@@ -3,7 +3,7 @@
 import { mkdirSync } from 'node:fs'
 import { expect, test } from './fixtures'
 import { flowSession } from './flows-kit'
-import { openStudio } from './share-kit'
+import { openStudio, pickPeriod, pickSize, sizeNames } from './share-kit'
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'one engine is enough for the studio')
 
@@ -37,20 +37,18 @@ for (const width of [1280, 390]) {
     // Every place, with each of its own sizes.
     for (const name of ['X', 'LinkedIn']) {
       await place(name).click()
-      const sizes = dialog.getByRole('group', { name: 'Size' }).getByRole('button')
-      for (let i = 0; i < (await sizes.count()); i++) {
-        await sizes.nth(i).click()
-        await same(`${name} size ${i}`)
+      for (const size of await sizeNames(page, dialog)) {
+        await pickSize(page, dialog, size)
+        await same(`${name} size ${size}`)
       }
     }
     for (const name of ['Instagram', 'Threads', 'Facebook', 'Bluesky', 'Download', 'Email / embed']) {
       await dialog.locator('.sd-more').click()
       await dialog.locator('.sd-morelist').getByRole('button', { name, exact: true }).click()
       await same(`place ${name}`)
-      const sizes = dialog.getByRole('group', { name: 'Size' }).getByRole('button')
-      for (let i = 0; i < (await sizes.count()); i++) {
-        await sizes.nth(i).click()
-        await same(`${name} size ${i}`)
+      for (const size of await sizeNames(page, dialog)) {
+        await pickSize(page, dialog, size)
+        await same(`${name} size ${size}`)
       }
     }
     // Every group of cards, every period and every background.
@@ -61,7 +59,7 @@ for (const width of [1280, 390]) {
     }
     await tabs.first().click()
     for (const p of ['7 days', '30 days', 'All time']) {
-      await dialog.getByRole('button', { name: p, exact: true }).click()
+      await pickPeriod(page, dialog, p)
       await same(`period ${p}`)
     }
     if (width < 768) await dialog.getByRole('button', { name: 'Style' }).click()
