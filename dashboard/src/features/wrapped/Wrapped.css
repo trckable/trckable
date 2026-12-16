@@ -9,6 +9,17 @@
 .wr-chip .mk-chip {
   color: var(--accent);
 }
+/* Same box as the Share and Search chips beside it: their height, their quiet fill, no border. */
+.mk .hd .wr-chip .mk-chip {
+  flex: none;
+  height: var(--mk-h);
+  border-color: transparent;
+  background: var(--mk-field);
+}
+.mk .hd .wr-chip .mk-chip:hover {
+  border-color: transparent;
+  background: var(--mk-hovbg);
+}
 .wr-chip-text {
   max-width: 14ch;
   overflow: hidden;
