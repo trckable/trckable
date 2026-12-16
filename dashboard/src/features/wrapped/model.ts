@@ -25,6 +25,8 @@ export interface Row {
 
 export interface Facts {
   id: SlideId
+  /** The year's numbers the slide's art is drawn from. */
+  src: Wrapped
   kicker?: string
   big?: string
   /** The big figure as a number, for the count-up. */
@@ -51,11 +53,11 @@ const dayIndex = (year: number, day: string) => Math.round((Date.parse(day + 'T0
 
 export const titleName = (id: TitleId) => copy.title[id]
 
-const base = (id: SlideId): Facts => ({ id, lines: [], rows: [], badges: [] })
+const base = (id: SlideId, src: Wrapped): Facts => ({ id, src, lines: [], rows: [], badges: [] })
 
 /** What a slide says of the year. `site` is the domain, as the page shows it. */
 export function factsOf(id: SlideId, w: Wrapped, site: string): Facts {
-  const f = base(id)
+  const f = base(id, w)
   switch (id) {
     case 'intro':
       return { ...f, big: copy.intro.title(site), lines: [copy.intro.line(w.year)] }
@@ -77,7 +79,7 @@ export function factsOf(id: SlideId, w: Wrapped, site: string): Facts {
     case 'milestones': {
       const shown = w.milestones.slice(-BADGES)
       const badges = shown.map((m) => ({ id: m.kind + m.step, kind: m.kind, text: tileLabel({ ...m, created_at: 0, new: false, shared: false }, true), day: fmtDay(m.day) }))
-      return { ...f, kicker: copy.milestones.kicker, badges, more: w.milestones.length > shown.length ? copy.milestones.more(fmtInt(w.milestones.length - shown.length)) : undefined }
+      return { ...f, kicker: copy.milestones.kicker, big: fmtInt(w.milestones.length), count: w.milestones.length, badges, more: w.milestones.length > shown.length ? copy.milestones.more(fmtInt(w.milestones.length - shown.length)) : undefined }
     }
     case 'title': {
       const pick = Math.max(0, TITLES.indexOf(w.title ?? 'steady_builder'))
