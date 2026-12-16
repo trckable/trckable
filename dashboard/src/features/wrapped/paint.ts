@@ -1,6 +1,6 @@
 // A slide as a picture: the same facts and the same art the dialog draws, on a canvas at the size of a post or a
 // square, to save, copy or hand to the share sheet. The colours are the page's own (the theme in use), read once.
-import { linePoints, WORLD, scatter } from './art'
+import { calm, linePoints, RIBBON, WORLD, scatter } from './art'
 import { iconsFor, type Icons } from './icons'
 import type { Facts } from './model'
 import { copy } from './copy'
@@ -122,12 +122,17 @@ function tiles(ctx: Ctx, p: Palette, f: Facts, icons: Icons, width: number, size
         ctx.fill()
         const icon = icons.get(`tile${i}`)
         if (icon) ctx.drawImage(icon, tx + size * 0.7, y + size * 0.7, size * 1.3, size * 1.3)
+        // The text is set small enough that its longest word fits the tile.
+        const room = w - size * 1.4
         ctx.font = `700 ${size}px ${p.font}`
+        const longest = Math.max(...l.split(/\s+/).map((word) => ctx.measureText(word).width))
+        const fit = longest > room ? (size * room) / longest : size
+        ctx.font = `700 ${fit}px ${p.font}`
         ctx.fillStyle = p.text
         ctx.textBaseline = 'top'
-        wrap(ctx, l, w - size * 1.4)
+        wrap(ctx, l, room)
           .slice(0, 3)
-          .forEach((line, k) => ctx.fillText(line, tx + size * 0.7, y + size * 2.3 + k * size * 1.2))
+          .forEach((line, k) => ctx.fillText(line, tx + size * 0.7, y + size * 2.3 + k * fit * 1.2))
       })
     },
   }
@@ -135,7 +140,7 @@ function tiles(ctx: Ctx, p: Palette, f: Facts, icons: Icons, width: number, size
 
 /** The year's line as a bright ribbon over the whole picture. */
 function ribbon(ctx: Ctx, f: Facts, p: Palette, w: number, h: number) {
-  const pts = linePoints(f.spark?.values ?? [], 60, 360)
+  const pts = linePoints(calm(f.spark?.values ?? []), RIBBON.top, RIBBON.bottom)
   ctx.save()
   ctx.scale(w / 400, h / 400)
   ctx.beginPath()
@@ -143,7 +148,7 @@ function ribbon(ctx: Ctx, f: Facts, p: Palette, w: number, h: number) {
   ctx.restore()
   ctx.strokeStyle = p.accent
   ctx.globalAlpha = 0.85
-  ctx.lineWidth = Math.min(w, h) * 0.035
+  ctx.lineWidth = Math.min(w, h) * 0.012
   ctx.lineCap = ctx.lineJoin = 'round'
   ctx.shadowColor = p.accent
   ctx.shadowBlur = 30
@@ -198,6 +203,7 @@ export function paintSlide(canvas: HTMLCanvasElement, f: Facts, domain: string, 
   let ty = pad
   let tw = w - pad * 2
   let th = h - pad * 2
+  if (outro) th -= h * 0.2 // the ribbon has the band below the words
   if (!outro && wide) {
     tw = w * 0.46 - pad
     const art = h * 0.84

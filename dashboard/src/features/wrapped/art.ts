@@ -84,3 +84,17 @@ export function centerOf(code: string): Pt | null {
 export function pageOf(day: string, month: (d: string) => string, weekday: (d: string) => string) {
   return { month: month(day), num: String(Number(day.slice(8, 10))), weekday: weekday(day) }
 }
+
+/** The line for a ribbon, with spikes pulled in (to 1.5 times the 90th percentile) and smoothed by the week: the art only, never the numbers. */
+export function calm(values: number[]): number[] {
+  if (values.length === 0) return values
+  const cap = 1.5 * [...values].sort((x, y) => x - y)[Math.floor((values.length - 1) * 0.9)]
+  // A week's average of each day, so the day-to-day wobble does not scribble.
+  return values.map((_, i) => {
+    const week = values.slice(Math.max(0, i - 3), i + 4)
+    return Math.min(week.reduce((n, v) => n + v, 0) / week.length, cap)
+  })
+}
+
+/** Where the outro's ribbon runs, in the card's 400 units: a band below the words. */
+export const RIBBON = { top: 318, bottom: 386 }

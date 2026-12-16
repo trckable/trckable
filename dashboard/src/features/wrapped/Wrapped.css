@@ -149,12 +149,17 @@
     --row: 1.2em;
     font-size: 11.5cqh;
   }
-  .wr-outro .wr-art {
-    display: none;
-  }
   .wr-outro {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+/* The ribbon has the band below the words and the tiles. */
+.wr-outro {
+  grid-template-rows: minmax(0, 1fr);
+  padding-bottom: 22cqh;
+}
+.wr-outro .wr-art {
+  display: none;
 }
 .wr-grain {
   position: absolute;
@@ -589,9 +594,9 @@
 }
 .wr-tiles li {
   display: flex;
-  flex: 1 1 22cqmin;
-  flex-direction: column;
-  gap: 1cqmin;
+  flex: 1 1 100%;
+  align-items: center;
+  gap: 2.4cqmin;
   min-width: 0;
   padding: 2.6cqmin 3cqmin;
   border-radius: 12px;
@@ -603,6 +608,10 @@
 }
 @container (min-width: 640px) {
   .wr-tiles li {
+    flex: 1 1 22cqmin;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1cqmin;
     font-size: 3.3cqh;
   }
 }

@@ -2,7 +2,7 @@
 // seal, and the year's ribbon.
 import { Blocks, Globe, Rocket, Search, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
-import { centerOf, mapPaths, sealPath, U, linePoints, pathOf } from './art'
+import { calm, centerOf, mapPaths, sealPath, U, linePoints, pathOf, RIBBON } from './art'
 import { ICON } from '../milestones/icons'
 import type { Facts } from './model'
 import type { TitleId } from './types'
@@ -80,7 +80,7 @@ export function SealArt({ f }: { f: Facts }) {
 
 /** The year's line as a bright ribbon across the whole card. */
 export function Ribbon({ f, draw }: { f: Facts; draw: boolean }) {
-  const d = pathOf(linePoints(f.spark?.values ?? [], 60, 360))
+  const d = pathOf(linePoints(calm(f.spark?.values ?? []), RIBBON.top, RIBBON.bottom))
   return (
     <svg className="wr-ribbon" viewBox={`0 0 ${U} ${U}`} preserveAspectRatio="none" aria-hidden="true">
       <path d={d} className={draw ? 'wr-rib draw' : 'wr-rib'} pathLength={1} fill="none" vectorEffect="non-scaling-stroke" />
