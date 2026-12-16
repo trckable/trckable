@@ -373,6 +373,7 @@ func (a *API) Routes(mux *http.ServeMux) {
 	handle("GET /api/v1/sites/{site}/surge", a.authed(a.surgeNow))
 	handle("GET /api/v1/sites/{site}/surges/near", a.authed(a.surgeNear))
 	handle("GET /api/v1/sites/{site}/busier", a.authed(a.busierNow))
+	handle("GET /api/v1/sites/{site}/wrapped", a.authed(a.wrappedYear))
 	handle("GET /api/v1/sites/{site}/incidents", a.authed(a.incidents))
 	handle("GET /api/v1/sites/{site}/probes", a.authed(a.probes))
 	handle("GET /api/v1/sites/{site}/uptime", a.authed(a.uptime))
