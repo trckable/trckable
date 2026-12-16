@@ -10,6 +10,27 @@ under Unreleased, into the release section.
 
 ## Unreleased
 
+## 0.11.0 (16 Dec 2026)
+
+- The Add a site dialog is shorter, 620 px instead of 680 px, with less empty space; every step and every install tab still fits without scrolling.
+- Mark all read in the bell now sticks, however long the list: it stays read after you go to another page or reload, and if it cannot be saved you are told.
+- Share: Brand searches counts your domain's name on its own, and when no one searches it yet, the tile opens Seen in Google
+- Share: the Brand searches card stays in Sources, greyed out with what it still needs, instead of disappearing
+- Share: a brand name entered as a domain (kalendarfestash.com) counts searches for the name alone
+- The Brand name setting under Search Console suggests up to three names people really search Google for the site by, taken from its Search Console queries; one click uses one.
+- Share: the Brand searches card says when Google has no searches for the brand name, and its reasons fit the tile
+- Share: the Brand searches card says plainly when no one searched Google for the name yet
+- Live's globe keeps its colours: the land no longer turns the same grey as the sea now and then.
+- Live's globe no longer turns all grey now and then: a country on the globe's edge is closed the short way round.
+- Live's globe stays still: a pin pulses only when someone opens a page or reaches a goal, not each time the list refreshes.
+- With Compare set to Off, the overview cards show their numbers alone: no change against an earlier period, no "too little before to compare" note and no red tint.
+- Live's globe view is one screen: a 3D or flat map with visitors as faces and the countries they are in tinted, Rooms for the pages people are on, and an Activity strip, with a "new" badge on people first seen today.
+- In the share dialog you can pick which small numbers show under the chart of the People picture, up to three, in the order you pick them.
+- Share: pick the period and size from two tidy menus, with our own calendar.
+- Explore → Sources opens with Google's details already open under its row, so it is clear there is more to see. With payments connected, the All sources table ends with a "Revenue by source" link that opens Sources that pay.
+- A traffic surge on one site no longer slows the dashboard for everyone: surge checks run once a minute in the background, reads of the analytics store queue instead of piling up, and who you are signed in as is read without waiting for writes.
+- Wrapped: in December and January each site gets a year-in-review story of eight slides, with every slide saved as a post or square picture or shared
+
 ## 0.10.0 (3 Dec 2026)
 
 - Every visit says how it opened your site: Desktop, iOS browser, iOS app, Android browser, Android app, or a social app. Overview shows how many used your app, Explore's Devices gets a "How they open it" bar you can filter by, and apps that hide what they are (Expo, Ionic Portals, Tauri, Electron, or any web view) are found, or told with `app`, `inApp()` or `?app=1`. `data-app` now also counts a desktop visit, shown as "Desktop app".

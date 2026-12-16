@@ -1,1 +1,0 @@
-A traffic surge on one site no longer slows the dashboard for everyone: surge checks run once a minute in the background, reads of the analytics store queue instead of piling up, and who you are signed in as is read without waiting for writes.
