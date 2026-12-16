@@ -10,6 +10,7 @@ import { AccountMenu } from '../components/AccountMenu'
 import { appVersion, isShared, updateChecks } from '../lib/me'
 import { useLatest } from '../lib/update'
 import { SectionsButton } from './explore/SectionsButton'
+import { WrappedEntry } from '../features/wrapped/WrappedEntry'
 import { SHARE_EVENT, ShareButton } from '../features/share/ShareButton'
 import { can } from '../lib/permissions'
 import { Settings } from 'lucide-react'
@@ -156,6 +157,7 @@ export function PageHeader(p: PageHeaderProps) {
             <>
               {here === 'briefing' && <ShareButton site={site} sites={p.sites} period={p.shareFor} />}
               <SectionsButton />
+              <WrappedEntry site={site} />
             </>
           ) : null
         }

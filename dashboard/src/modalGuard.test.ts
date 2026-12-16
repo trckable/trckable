@@ -39,6 +39,7 @@ const OWN_CHROME: Record<string, string> = {
   'features/heatmap/HeatOverlay.tsx': 'the heatmap: its header is the toolbar (page, width, layers)',
   'features/share/ShareDialog.tsx': 'the share studio: a header with the site and the links corner, a body of three columns held at one size',
   'features/milestones/ShareSheet.tsx': 'a two-column sheet: the card and its side actions share one grid',
+  'features/wrapped/Wrapped.tsx': 'the year story: a progress bar and the slide itself are the content, held in one fixed picture',
   'features/milestones/Timeline.tsx': 'the milestones window: its own scroll region and a full screen on a phone',
   'components/CardModal/CardModal.tsx': 'a story card: tinted kind header and its own action row',
   'v2/bell/EventCard.tsx': 'the event card: its header is the event, with a corner close, and its one action is the row\'s own link',
