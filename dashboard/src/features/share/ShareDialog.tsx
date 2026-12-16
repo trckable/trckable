@@ -201,7 +201,7 @@ export default function ShareDialog({ site, period = '30d', topic, onClose }: Pr
         <div className="sd-studio">
           <ShareTo place={place} onPick={pickPlace} />
           <div className="sd-stage">
-            <SizeBar place={place} size={size} card={look.card} look={look} today={today} first={first} onSize={setSize} onPeriod={pickPeriod} onRange={(from, to) => set({ from, to })} />
+            <SizeBar place={place} size={size} card={look.card} look={look} today={today} first={first} onSize={setSize} onPeriod={pickPeriod} onRange={(from, to) => set({ period: 'custom', from, to })} />
             <Preview site={site.id} look={shown} alt={copy.previewAlt(copy.cards[look.card])} />
             {placeOf(place).social ? <PostText place={place} text={text} edited={edited !== null} onChange={setEdited} onReset={() => setEdited(null)} /> : <span className="sd-note faint">{copy.sizes[sizeAt(place, size).name]} {px.w}×{px.h}</span>}
           </div>
