@@ -5,7 +5,9 @@
 import { useState, type ReactNode } from 'react'
 import { Search } from 'lucide-react'
 import { Modal } from '../../kit/Modal'
-import { fmtRange, todayIn } from '../../lib/dates'
+import { todayIn } from '../../lib/dates'
+import { rangeWords } from '../dayWords'
+import { copy as v2 } from '../copy'
 import { setView } from '../../lib/url'
 import { XError } from '../ui/XBits'
 import { copy } from './copy'
@@ -18,6 +20,7 @@ import { nameOf, toggled, toggledAny } from './filters'
 import { HOSTED } from './sections'
 import { copy as one } from './onePageCopy'
 import { Rows } from './OneCard'
+import { PLAIN_TABS } from './onePageCards'
 import { Card } from './SectionPage'
 import type { Table, Tab } from './types'
 import { isPlaceTab, PlacesCard } from './views/Places'
@@ -26,11 +29,10 @@ import { XKcsPlain } from '../ui/XKcs'
 import './details.css'
 
 /** The card tabs that are one plain list. The funnel, the goals and Google's table keep their own views. */
-const PLAIN: Tab[] = ['channel', 'sources', 'utm', 'pages', 'entries', 'exits', 'countries', 'cities', 'devices', 'browsers', 'earners']
-export const isPlain = (tab: Tab) => PLAIN.includes(tab)
+export const isPlain = (tab: Tab) => PLAIN_TABS.includes(tab)
 
 /** The tables of plain rows that a search narrows. */
-const SEARCHABLE: Tab[] = [...PLAIN, 'search', 'outbound', 'bversion', 'screens', 'languages', 'groups']
+const SEARCHABLE: Tab[] = [...PLAIN_TABS, 'search', 'outbound', 'bversion', 'screens', 'languages', 'groups']
 export const searchable = (tab: Tab) => SEARCHABLE.includes(tab) && !HOSTED.includes(tab)
 
 type Search = { value: string; onChange: (v: string) => void; label: string }
@@ -62,14 +64,12 @@ function Plain({ tab, x, c, q }: { tab: Tab; x: XCtx; c: DataCtx; q: string }) {
   if (rows.length === 0) return <p className="mk-quiet xdw-none">{w ? words.nothing : words.empty}</p>
   return (
     <div className="xop-rows xdw-rows" data-xcols={extra.length} data-otab-body={tab}>
-      {extra.length > 0 && (
-        <div className="xdw-heads" aria-hidden="true">
-          <span />
-          <span>{words.people}</span>
-          <span>{words.change}</span>
-          {extra.map((h) => <span key={h} className="xdw-extra">{h}</span>)}
-        </div>
-      )}
+      <div className="xdw-heads" aria-hidden="true">
+        <span />
+        <span>{words.people}</span>
+        <span>{words.change}</span>
+        {extra.map((h) => <span key={h} className="xdw-extra">{h}</span>)}
+      </div>
       <Rows
         rows={rows}
         tab={tab as never}
@@ -116,8 +116,12 @@ function titleOf(tab: Tab): string {
   return copy.sub[tab] ?? tab
 }
 
-/** One of Explore's tables in the window. */
-export function DetailsWindow({ tab, x, c }: { tab: Tab; x: XCtx; c: DataCtx }) {
+/** One of Explore's tables in the window; moving to another table starts it afresh (the search text stays with its table). */
+export function DetailsWindow(p: { tab: Tab; x: XCtx; c: DataCtx }) {
+  return <TableWindow key={p.tab} {...p} />
+}
+
+function TableWindow({ tab, x, c }: { tab: Tab; x: XCtx; c: DataCtx }) {
   const [q, setQ] = useState('')
   const close = () => closeDetails(tab)
   // The window's own context: a row tap narrows the page and shuts it; moving to another table stays in it.
@@ -130,7 +134,7 @@ export function DetailsWindow({ tab, x, c }: { tab: Tab; x: XCtx; c: DataCtx }) 
   }
   const list = isPlain(tab)
   const title = titleOf(tab)
-  const sub = fmtRange(x.data.range, todayIn(x.site.timezone || 'UTC'))
+  const sub = rangeWords(x.data.range, todayIn(x.site.timezone || 'UTC'), v2.todayWord)
   const search = searchable(tab) ? { value: q, onChange: setQ, label: words.searchLabel(title) } : null
   return (
     <DetailsShell title={title} sub={sub} onClose={close} search={search} list={list} tab={tab}>

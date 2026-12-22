@@ -10,9 +10,6 @@
   justify-content: space-between;
   min-height: 28px;
 }
-.mk .xop-fm {
-  position: relative;
-}
 .mk .xop-fb {
   display: inline-flex;
   align-items: center;
@@ -32,37 +29,6 @@
 .mk .xop-fb:hover,
 .mk .xop-fb[aria-expanded='true'] {
   color: var(--mk-text);
-  background: var(--mk-band);
-}
-.mk .xop-more {
-  position: absolute;
-  right: calc(var(--mk-s2) * -1);
-  bottom: calc(100% + 4px);
-  z-index: var(--z-menu, 30);
-  display: flex;
-  flex-direction: column;
-  min-width: 168px;
-  max-height: 260px;
-  overflow: auto;
-  padding: var(--mk-s2);
-  border: 1px solid var(--mk-line);
-  border-radius: 12px;
-  background: var(--mk-card2);
-  box-shadow: 0 12px 32px var(--mk-shc2, rgb(0 0 0 / 0.3));
-}
-.mk .xop-more button {
-  padding: 8px 10px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--mk-text);
-  font: inherit;
-  font-size: 13px;
-  text-align: left;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.mk .xop-more button:hover {
   background: var(--mk-band);
 }
 
@@ -221,5 +187,52 @@
   }
   .mk .xdw-extra {
     display: none;
+  }
+}
+
+/* The list's bars take the card's own fill. */
+.xdw-mk.mk .mk-bar > i {
+  height: 100%;
+  min-width: 4px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--mk-soft) 58%, transparent), color-mix(in srgb, var(--mk-soft) 26%, transparent));
+}
+/* The funnel: Save and Edit share one row at the top right; its steps scroll sideways and say so (an edge fades where there is more). */
+.xdw-mk.mk[data-xwtab='funnels'] .xfade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--mk-s2);
+  width: 100%;
+}
+.xdw-mk.mk[data-xwtab='funnels'] .xfade > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.xdw-mk.mk[data-xwtab='funnels'] .xfade > .xsec,
+.xdw-mk.mk[data-xwtab='funnels'] .xfade > .xsvf {
+  grid-row: 1;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  width: auto;
+}
+.xdw-mk.mk[data-xwtab='funnels'] .xfade > .xsvf {
+  grid-column: 2;
+}
+.xdw-mk.mk[data-xwtab='funnels'] .xfade > .xsec {
+  grid-column: 3;
+}
+.xdw .fs {
+  scrollbar-width: thin;
+  background:
+    linear-gradient(90deg, var(--modal-surface), var(--modal-surface)) left / 24px 100% no-repeat local,
+    linear-gradient(270deg, var(--modal-surface), var(--modal-surface)) right / 24px 100% no-repeat local,
+    linear-gradient(90deg, rgb(127 127 127 / 0.35), transparent) left / 16px 100% no-repeat scroll,
+    linear-gradient(270deg, rgb(127 127 127 / 0.35), transparent) right / 16px 100% no-repeat scroll;
+}
+@media (--xs) {
+  .xdw .fs {
+    mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
   }
 }

@@ -2,8 +2,10 @@
 // (a table under More opens it without), so a link opens it, Back closes it, and a table is never two things at once.
 import type { Filter } from '../../lib/api'
 import { setView, type ViewState } from '../../lib/url'
-import { landing } from './onePageCards'
+import { isShared } from '../../lib/me'
+import { landing, PLAIN_TABS } from './onePageCards'
 import type { OneTab } from './onePageCards'
+import { offered } from './sections'
 import type { Ask } from './open'
 import type { Tab } from './types'
 
@@ -16,6 +18,13 @@ export function detailsAddress(tab: Tab | OneTab): Partial<ViewState> {
 
 /** The table the window shows for an address, or null while it is shut. */
 export function windowTab(ask: Ask, xw: boolean | undefined): Tab | null {
+  const tab = wanted(ask, xw)
+  if (!tab || !isShared()) return tab
+  // A shared link opens only what it offers and what the report it already has can fill: Google's table, Sales and the rest ask endpoints a link has no part in.
+  return PLAIN_TABS.includes(tab) && offered(tab) ? tab : null
+}
+
+function wanted(ask: Ask, xw: boolean | undefined): Tab | null {
   const where = landing(ask.tab, ask.source)
   if (where === 'window') return ask.tab
   if (where === 'card' && xw) return ask.tab === 'sources' && ask.source === 'google' ? 'search' : ask.tab

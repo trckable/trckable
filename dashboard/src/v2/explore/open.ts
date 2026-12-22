@@ -4,10 +4,10 @@ import type { Filter } from '../../lib/api'
 import { readView, setView, type ViewState } from '../../lib/url'
 import { isTab, movedTo, type Tab } from './sections'
 
-/** Open on a table, narrowed by some filters (the page's own when none are given). */
-export function openExplore(tab: Tab = 'overview', filters?: Filter[]) {
+/** Open on a table, narrowed by some filters (the page's own when none are given); `details` opens a card's table in the window, where its editor and its pages are (the funnel). */
+export function openExplore(tab: Tab = 'overview', filters?: Filter[], details = false) {
   const cur = readView(new URLSearchParams(location.search))
-  setView({ xp: tab, xf: filters ?? cur.xf ?? cur.filters, xw: undefined })
+  setView({ xp: tab, xf: filters ?? cur.xf ?? cur.filters, xw: details || undefined })
 }
 
 /** An address that narrows the site (?f=country:US) opens Explore with those filters on, where the chips show them and every table is narrowed. */
