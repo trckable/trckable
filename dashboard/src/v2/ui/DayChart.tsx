@@ -3,14 +3,10 @@
 // shaded, and a dot that pulses at "now". Everything that happened at a time (notes, sales, outages, the moments) sits in
 // one lane under the plot. The line never runs into hours that have not happened. Hovering reads one point in the line above.
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { flushSync } from 'react-dom'
 import { copy } from '../briefing/copy'
-import { tag } from '../../i18n'
-import { dateFmt } from '../../lib/format'
 import { capital, readOf } from '../briefing/compare'
 import { Tip } from '../../charts/Tip'
 import { beforeName } from './beforeName'
-import { downLabel } from './chartNote'
 import { niceStep } from '../briefing/geometry'
 import type { ChartGeo } from '../../features/moments/marks'
 import { useGlide } from './glide'
@@ -19,58 +15,17 @@ import { NoteMarks, firstData } from './ChartMarks'
 import { OutcomeBars, OutcomeFaces, OutcomeKey } from './ChartOutcome'
 import { useLabelLayout } from './labelLayout'
 import { segments, stretch, type Pt } from './smooth'
+import { DOT, LANE, LAYER_TOP, dayMonth, keepOf, type Clean } from './dayChartBits'
+import { DownMarks, RunPill } from './ChartRun'
+import { useChartSize } from './useChartSize'
 import type { ChartIn, ChartPoint } from './dayChartTypes'
 import './chartLayer.css'
 
 export type { ChartIn, ChartPoint, Down } from './dayChartTypes'
-
-/** The boxes the line's own labels take (its usual, the period before's name): a face keeps clear of them. */
-const keepOf = (usual: Pt | undefined, name: { x: number; y: number } | null | undefined, chars: number) => [
-  ...(usual ? [{ l: usual[0] - 44, r: usual[0], t: usual[1] - 18, b: usual[1] }] : []),
-  ...(name ? [{ l: name.x - chars * 7, r: name.x, t: name.y - 14, b: name.y + 2 }] : []),
-]
-
-/** The layer starts this far down the chart, under the line of words that sits on its top edge. */
-const LAYER_TOP = 26
-/** The lane under the plot, above the axis, that the notes, sales, outages and moments share. */
-const LANE = 26
-
-const DOT = { up: 'var(--mk-lime)', dn: 'var(--mk-red)', none: 'var(--mk-text)' }
-
-/** `layer` draws over the plot, in pixels of the chart's own box: the moments' markers, the sources' pills, the busy band. */
-/** The clean chart (the Explore page's): one line, a grid, dates along the bottom, and only the layers a person ticked. */
-export interface Clean {
-  revenue: boolean
-  payments: boolean
-  usual: boolean
-  notes: boolean
-  /** The date of each bucket ("2026-09-17T09:00"), for the axis. */
-  dates: string[]
-  /** What the hover says of a bucket (the page writes the card; it is only read from what is loaded). */
-  card?: (i: number, how: { touch: boolean }) => ReactNode
-  /** Picking a bucket: whether it can be opened, and opening it. A mouse clicks, a finger taps then presses the card's button, a key presses Enter. */
-  pick?: { can: (i: number) => boolean; open: (i: number) => void }
-}
-
-/** "17 Sep": the day first, as the page says its dates. */
-export function dayMonth(date: string): string {
-  const d = new Date(`${date.slice(0, 10)}T12:00:00Z`)
-  const parts = dateFmt(tag ?? 'en-US', { day: 'numeric', month: 'short', timeZone: 'UTC' }).formatToParts(d)
-  return `${parts.find((x) => x.type === 'day')?.value ?? ''} ${parts.find((x) => x.type === 'month')?.value ?? ''}`.trim()
-}
+export { dayMonth, type Clean } from './dayChartBits'
 
 export function HeroChart({ c, at, onAt, layer, clean }: { c: ChartIn; at: number | null; onAt: (i: number | null) => void; layer?: (g: ChartGeo) => ReactNode; clean?: Clean }) {
-  const box = useRef<SVGSVGElement>(null)
-  const [size, setSize] = useState({ W: 900, H: 180 })
-  useEffect(() => {
-    const el = box.current
-    if (!el) return
-    const read = () => setSize({ W: Math.max(260, el.clientWidth || 900), H: el.clientHeight || 260 })
-    read()
-    const ro = new ResizeObserver(() => el.clientWidth > 0 && flushSync(read)) // out of sight (behind Live) no size: kept as it was; shown, applied before the paint
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
+  const { box, size } = useChartSize()
   const { W, H } = size
   const pick = clean?.pick
   const how = useRef<'mouse' | 'touch' | 'key'>('mouse')
@@ -146,7 +101,8 @@ export function HeroChart({ c, at, onAt, layer, clean }: { c: ChartIn; at: numbe
   const solid = dashed ? stretch(geo, segs, 0, geo.length - 2) : line
   const tail = dashed ? stretch(geo, segs, geo.length - 2, geo.length - 1) : ''
   const was: Pt[] = before.map((p) => [X(p.i), Y(p.v)])
-  const nameAt = beforeName(c.compare ? capital(c.compare.name).length : 0, was, geo, W - Rr - 2)
+  const nameLen = c.compare ? capital(c.compare.name).length : 0
+  const nameAt = beforeName(nameLen, was, geo, W - Rr - 2)
   const hiLine: Pt[] = usual.map((p) => [X(p.i), Y(Math.min(p.hi, mx))])
   const loLine = usual.map((p): Pt => [X(p.i), Y(p.lo)]).reverse()
   const bandPath = banded ? `${stretch(hiLine, segments(hiLine), 0, hiLine.length - 1)}L${loLine[0][0]},${loLine[0][1]}${segments(loLine).join('')}Z` : ''
@@ -209,21 +165,7 @@ export function HeroChart({ c, at, onAt, layer, clean }: { c: ChartIn; at: numbe
           {nameAt && <text className="lbl lbl-halo" data-lbl="5" style={{ opacity: at !== null && pts[at] && Math.abs(pts[at].i - before[before.length - 1].i) <= 2 ? 0 : undefined }} x={nameAt.x} y={nameAt.y} textAnchor="end" fill="var(--mk-axis)" fontSize="12">{capital(c.compare.name)}</text>}
         </>
       )}
-      {c.downs.map((d, k) => {
-        const mark = clean ? B + 1 : B + 2
-        const x1 = edge(d.a)
-        const w = Math.max(3, edge(d.b) - x1)
-        return (
-          <g key={d.a} data-rv={x1}>
-            <rect x={x1} y={mark} width={w} height="4" rx="2" fill="var(--mk-red)" />
-            {!clean && k === c.downs.length - 1 && (
-              <text x={Math.max(L, Math.min(x1 + w / 2, W - Rr - 40))} y={B + LANE - 3} textAnchor="middle" fill="var(--mk-red)" fontSize="11" fontWeight="600">
-                {downLabel(c.downs, ph)}
-              </text>
-            )}
-          </g>
-        )
-      })}
+      <DownMarks downs={c.downs} g={{ edge, B, L, W, Rr, LANE, clean: !!clean, ph }} />
       {f0 > 0 && !clean && (
         <>
           <rect x={edge(0)} y={T} width={edge(f0) - edge(0)} height={B - T} fill="var(--mk-nowshade)" />
@@ -268,16 +210,8 @@ export function HeroChart({ c, at, onAt, layer, clean }: { c: ChartIn; at: numbe
           )}
         </g>
       )}
-      {run && (
-        <g data-rv={X(run.p.i)} data-run="">
-          <line x1={X(run.p.i)} x2={X(run.p.i)} y1={pill.y + pill.h} y2={B} stroke={run.dir === 'up' ? 'var(--mk-lime)' : 'var(--mk-red)'} strokeOpacity=".7" strokeDasharray="1.5 3.5" strokeLinecap="round" />
-          <rect x={pill.x} y={pill.y} width={pill.w} height={pill.h} rx={pill.h / 2} fill={run.dir === 'up' ? 'var(--mk-limeP)' : 'var(--mk-redP)'} stroke={run.dir === 'up' ? 'var(--mk-lime)' : 'var(--mk-red)'} strokeOpacity=".6" />
-          <text x={pill.x + pill.w / 2} y={pill.y + pill.h / 2 + 4} textAnchor="middle" fill={run.dir === 'up' ? 'var(--mk-lime)' : 'var(--mk-red)'} fontSize="11.5" fontWeight="600">
-            {run.text}
-          </text>
-        </g>
-      )}
-      {faces && <OutcomeFaces faces={faces} id={fill} X={X} Y={(i) => (pts[i] ? Y(pts[i].v) : null)} top={T} gap={ph ? 22 : 28} keep={keepOf(usualAt, nameAt, c.compare ? capital(c.compare.name).length : 0)} />}
+      {run && <RunPill run={run} pill={pill} X={X} B={B} />}
+      {faces && <OutcomeFaces faces={faces} id={fill} X={X} Y={(i) => (pts[i] ? Y(pts[i].v) : null)} top={T} gap={ph ? 22 : 28} keep={keepOf(usualAt, nameAt, nameLen)} />}
       {(!clean || clean.notes) && <NoteMarks notes={c.notes} X={X} cy={lane} />}
       {ticks.map((p) => (
         <text key={p.i} x={ph ? Math.max(20, Math.min(W - 20, X(p.i))) : X(p.i)} y={B + lanePx + 17} fill="var(--mk-axis)" fontSize="12" textAnchor="middle">
