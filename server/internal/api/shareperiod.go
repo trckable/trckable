@@ -67,7 +67,7 @@ func (a *API) fixSharePeriod(r *http.Request, siteID string) {
 		return
 	}
 	p := sharePeriodFor(int(to.Sub(from).Hours()/24+0.5), today)
-	for _, k := range []string{"compare", "cfrom", "cto", "sofar", "sincehour", "bucket"} {
+	for _, k := range []string{"compare", "cfrom", "cto", "sofar", "sincehour", "hour", "bucket"} {
 		v.Del(k)
 	}
 	v.Set("from", p.start(today).Format("2006-01-02"))

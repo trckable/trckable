@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { FunnelResult, Report } from '../../lib/api'
 import type { Insight } from '../../features/extras/extrasApi'
-import { funnelDrop, topLine, type TopInput } from './topLine'
+import { funnelDrop, running, topLine, type TopInput } from './topLine'
 
 const usd = (n: number) => `$${(n / 100).toFixed(2)}`
 
@@ -27,7 +27,9 @@ const drop: Insight = { kind: 'conversion_drop', dim: 'entry_page', value: '/pri
 const fresh: Insight = { kind: 'new_referrer', dim: 'referrer', value: 'linkedin.com', now: 463 }
 const money: Insight = { kind: 'top_revenue', dim: 'channel', value: 'Email', now: 500, per_visitor: 444, times: 1.9 }
 
-const input = (o: Partial<TopInput> = {}): TopInput => ({ report: report(), insights: [], filtered: false, money: usd, ...o })
+// The report ends 7 December: a day after it, the period is over.
+const after = new Date('2026-12-08T12:00:00Z')
+const input = (o: Partial<TopInput> = {}): TopInput => ({ report: report(), insights: [], filtered: false, now: after, money: usd, ...o })
 
 // Pricing: 1000 reached it now and 1000 before. 84 go on now (8.4%), 190 before (19%).
 const funnel = (reachedNow = 1000, goOnNow = 84, reachedWas = 1000, goOnWas = 190) => ({
@@ -80,9 +82,21 @@ describe('the top line, funnel', () => {
     expect(topLine(input({ funnel: f }))).toBeNull()
   })
 
-  it('says nothing from a period still running: the earlier one is cut on the page, the funnel’s is not', () => {
-    expect(topLine(input({ report: report(1000, true), funnel: funnel() }))).toBeNull()
-    expect(topLine(input({ report: report(1000, true), funnel: funnel(), insights: [move] }))?.kind).toBe('source_move')
+  it('says nothing from a period still running, whichever way it is compared, and on its last day', () => {
+    // The earlier period is cut on the page when it is the one before, but compared with the year before or a chosen period there is no previous_series: the period still runs.
+    const now = new Date('2026-12-07T12:00:00Z')
+    expect(topLine(input({ now, report: report(1000, true), funnel: funnel() }))).toBeNull()
+    expect(topLine(input({ now, report: report(1000, false), funnel: funnel() }))).toBeNull()
+    expect(topLine(input({ now: new Date('2026-12-05T12:00:00Z'), funnel: funnel() }))).toBeNull()
+    expect(topLine(input({ now, report: report(1000, false), funnel: funnel(), insights: [move] }))?.kind).toBe('source_move')
+    expect(topLine(input({ now: after, funnel: funnel() }))?.kind).toBe('funnel')
+  })
+
+  it('reads today in the site’s zone, not the reader’s', () => {
+    const late = new Date('2026-12-07T23:30:00Z') // 8 December in Auckland, still the 7th in London
+    const inZone = (timezone: string): Report => ({ ...report(), timezone })
+    expect(running(inZone('Europe/London'), late)).toBe(true)
+    expect(running(inZone('Pacific/Auckland'), late)).toBe(false)
   })
 })
 

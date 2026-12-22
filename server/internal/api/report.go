@@ -146,17 +146,19 @@ func (a *API) parse(w http.ResponseWriter, r *http.Request, siteID string, allow
 		params.Bucket, params.Daily, params.BySession = "hour", false, true
 		bucket = "hour"
 	}
-	// sameHour moves a comparison period of one day onto the hour asked. An
-	// hour that day did not have is an empty period.
-	sameHour := func(p *query.Params, day time.Time) {
+	// sameHour moves a comparison period of one day onto the hour asked. False
+	// for an hour that day did not have: there is nothing to compare with, so
+	// no comparison is sent.
+	sameHour := func(p *query.Params, day time.Time) bool {
 		if hour < 0 {
-			return
+			return true
 		}
 		hf, ht, ok := hourWindow(startOfDay(day, loc), hour)
 		if !ok {
-			hf, ht = startOfDay(day, loc), startOfDay(day, loc)
+			return false
 		}
 		p.From, p.To = hf.UTC(), ht.UTC()
+		return true
 	}
 
 	var prev, prevFull *query.Params
@@ -164,7 +166,9 @@ func (a *API) parse(w http.ResponseWriter, r *http.Request, siteID string, allow
 	case "previous":
 		p := params
 		p.From, p.To = previousStart(from, to, loc).UTC(), params.From
-		sameHour(&p, previousStart(from, to, loc))
+		if !sameHour(&p, previousStart(from, to, loc)) {
+			break
+		}
 		// A period still running is told against the same stretch of the one
 		// before (today at 14:00 against yesterday up to 14:00), not all of it.
 		if v.Get("sofar") == "1" {
@@ -175,7 +179,9 @@ func (a *API) parse(w http.ResponseWriter, r *http.Request, siteID string, allow
 	case "year":
 		p := params
 		p.From, p.To = startOfDay(from.AddDate(-1, 0, 0), loc).UTC(), startOfDay(to.AddDate(-1, 0, 0), loc).UTC()
-		sameHour(&p, from.AddDate(-1, 0, 0))
+		if !sameHour(&p, from.AddDate(-1, 0, 0)) {
+			break
+		}
 		p.Daily = false
 		prev = &p
 	case "custom":
@@ -191,7 +197,9 @@ func (a *API) parse(w http.ResponseWriter, r *http.Request, siteID string, allow
 				fail(w, http.StatusBadRequest, "compare range: an hour compares with one day")
 				return nil
 			}
-			sameHour(&p, cf)
+			if !sameHour(&p, cf) {
+				break
+			}
 		}
 		prev = &p
 	}

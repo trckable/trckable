@@ -1,7 +1,9 @@
 package api
 
 import (
+	"context"
 	"fmt"
+	"net/http"
 	"net/url"
 	"testing"
 	"time"
@@ -215,25 +217,142 @@ func TestReportHourClockChanges(t *testing.T) {
 	}
 }
 
-// A link reads its fixed period and no hour of it: hour on a link is refused,
-// and the dates it can reach do not change.
+// A link keeps to its period: hour is one more key it may not set, dropped like compare, so a link fixed to one day
+// reads that whole day however the address asks, and one that lets the reader choose is held to its offered periods.
 func TestReportHourOnShareLink(t *testing.T) {
 	g := newRig(t)
 	c := client()
 	g.setup(t, c)
+	day := time.Date(2026, 9, 21, 0, 0, 0, 0, time.UTC)
+	s := &hourSeed{t: t, g: g}
+	s.pv(day.Add(3*time.Hour), 1, "/a")
+	s.pv(day.Add(15*time.Hour), 2, "/a")
+	s.pv(day.Add(16*time.Hour), 3, "/a")
+	s.g.waitApplied(t, s.n)
 	base := g.srv.URL + "/api/v1/sites/" + g.site
-	_, made := do(t, c, "POST", base+"/shares", `{"name":"x"}`, csrf, "1")
-	link, _ := made["url"].(string)
-	anon := client()
-	if code, _ := do(t, anon, "POST", g.srv.URL+"/api/v1/share/open", `{"token":"`+link[len(link)-26:]+`"}`); code != 200 {
-		t.Fatalf("open: %d", code)
+	visitors := func(period, qs string) (int, float64) {
+		code, made := do(t, c, "POST", base+"/shares", `{"name":"x","period":"`+period+`"}`, csrf, "1")
+		if code != http.StatusCreated {
+			t.Fatalf("share %q: %d %v", period, code, made)
+		}
+		link := made["url"].(string)
+		anon := client()
+		if code, _ := do(t, anon, "POST", g.srv.URL+"/api/v1/share/open", `{"token":"`+link[len(link)-26:]+`"}`); code != 200 {
+			t.Fatalf("open: %d", code)
+		}
+		code, out := do(t, anon, "GET", g.srv.URL+"/api/v1/share/report"+qs, "")
+		if code != 200 {
+			return code, 0
+		}
+		return code, hourOf(hourOf(out, "current"), "kpis")["visitors"].(float64)
 	}
-	for _, qs := range []string{"?hour=3", "?from=2026-09-21&to=2026-09-21&hour=3", "?from=2026-09-21&to=2026-09-21&hour=3&compare=previous"} {
-		if code, out := do(t, anon, "GET", g.srv.URL+"/api/v1/share/report"+qs, ""); code != 400 {
-			t.Errorf("%s on a link: %d %v", qs, code, out)
+	for _, period := range []string{"2026-09-21..2026-09-21", "7d"} {
+		_, whole := visitors(period, "")
+		for _, qs := range []string{"?hour=3", "?from=2026-09-21&to=2026-09-21&hour=15", "?from=2026-09-21&to=2026-09-21&hour=15&compare=previous"} {
+			if code, got := visitors(period, qs); code != 200 || got != whole {
+				t.Errorf("%s with %s: %d, %v people against %v", period, qs, code, got, whole)
+			}
 		}
 	}
-	if code, _ := do(t, anon, "GET", g.srv.URL+"/api/v1/share/report", ""); code != 200 {
-		t.Errorf("the link's own report: %d", code)
+	if _, whole := visitors("2026-09-21..2026-09-21", ""); whole != 3 {
+		t.Errorf("the one-day link reads %v people, want 3", whole)
+	}
+}
+
+// An hour's breakdowns read no further than a day past it, and still hold a visit that began in the hour and read on.
+func TestReportHourReadsBoundedEvents(t *testing.T) {
+	g := newRig(t)
+	c := client()
+	g.setup(t, c)
+	day := time.Date(2026, 9, 10, 0, 0, 0, 0, time.UTC)
+	s := &hourSeed{t: t, g: g}
+	// One visit that never goes quiet for 30 minutes: a view every 20 minutes from 15:50 for 26 hours.
+	start := day.Add(15*time.Hour + 50*time.Minute)
+	for i := 0; i <= 78; i++ {
+		s.pv(start.Add(time.Duration(i)*20*time.Minute), 1, "/chain")
+	}
+	s.g.waitApplied(t, s.n)
+	_, out := do(t, c, "GET", g.srv.URL+"/api/v1/sites/"+g.site+"/report?from=2026-09-10&to=2026-09-10&hour=15", "")
+	cur := hourOf(out, "current")
+	if v := hourOf(cur, "kpis")["visitors"].(float64); v != 1 {
+		t.Fatalf("the visit began in hour 15: %v people", v)
+	}
+	views := 0.0
+	for _, r := range hourOf(cur, "dims")["page"].([]any) {
+		views += r.(map[string]any)["pageviews"].(float64)
+	}
+	// Views up to a day past the hour's end (16:00 the next day) are read, the ones after are not: 73 of the 79.
+	if views != 73 {
+		t.Errorf("hour 15 reads %v views of the long visit, want 73", views)
+	}
+}
+
+// The day before the clocks went forward has an hour 2, the day after has not: a comparison there is not sent.
+func TestReportHourSkippedOnComparisonDay(t *testing.T) {
+	g := newRig(t)
+	c := client()
+	g.setup(t, c)
+	g.clock.Store(time.Date(2026, 4, 5, 12, 0, 0, 0, time.UTC).UnixMilli())
+	base := g.srv.URL + "/api/v1/sites/" + g.site + "/report?tz=Europe%2FBerlin&hour=2"
+	// 29 March 2026 is the day Berlin skipped 02:00; 30 March compared with the day before is the skipped hour.
+	for _, tc := range []struct{ day, compare string }{
+		{"2026-03-30", "&compare=previous"},
+		{"2026-03-30", "&compare=custom&cfrom=2026-03-29&cto=2026-03-29"},
+		{"2027-03-29", "&compare=year"},
+	} {
+		code, out := do(t, c, "GET", base+"&from="+tc.day+"&to="+tc.day+tc.compare, "")
+		if code != 200 {
+			t.Fatalf("%s%s: %d %v", tc.day, tc.compare, code, out)
+		}
+		if _, ok := out["previous"]; ok {
+			t.Errorf("%s%s sent a comparison: %v..%v", tc.day, tc.compare, out["previous_from"], out["previous_to"])
+		}
+	}
+}
+
+// With a signup goal, the people who signed up in the hour are the chart's signups for that hour, for every hour.
+func TestReportHourSignupsEqualChartPoint(t *testing.T) {
+	g := newRig(t)
+	c := client()
+	g.setup(t, c)
+	g.clock.Store(time.Date(2026, 9, 22, 12, 0, 0, 0, time.UTC).UnixMilli())
+	s := &hourSeed{t: t, g: g}
+	day := time.Date(2026, 9, 21, 0, 0, 0, 0, time.UTC)
+	for h := 0; h < 24; h++ {
+		for i := 0; i < 3; i++ {
+			v := uint64(h*100 + i + 1)
+			at := day.Add(time.Duration(h)*time.Hour + time.Duration(i)*time.Minute)
+			s.pv(at, v, "/")
+			if i <= h%3 && h%4 != 3 {
+				s.n++
+				// The first of them signs up in the next hour's first minutes: it still belongs to the hour it began in.
+				when := at.Add(time.Minute)
+				if i == 0 {
+					when = day.Add(time.Duration(h)*time.Hour + 25*time.Minute)
+				}
+				g.event(t, event.Event{Kind: event.KindGoal, EventID: s.n, TS: when.UnixMilli(), Visitor: v, Goal: "sign-up", Path: "/"})
+			}
+		}
+	}
+	s.g.waitApplied(t, s.n)
+	g.ctl.NoteGoalLabel(context.Background(), g.site, "sign-up", "Sign up")
+	base := g.srv.URL + "/api/v1/sites/" + g.site + "/report?from=2026-09-21&to=2026-09-21"
+	_, whole := do(t, c, "GET", base+"&bucket=hour", "")
+	series := hourOf(whole, "current")["series"].([]any)
+	total := 0.0
+	for h := 0; h < 24; h++ {
+		_, out := do(t, c, "GET", fmt.Sprintf("%s&hour=%d", base, h), "")
+		got := 0.0
+		if sg, ok := hourOf(out, "current")["signup"].(map[string]any); ok {
+			got = sg["visitors"].(float64)
+		}
+		want, _ := series[h].(map[string]any)["signups"].(float64)
+		if got != want {
+			t.Errorf("hour %d: report %v signed up, chart %v", h, got, want)
+		}
+		total += want
+	}
+	if total == 0 {
+		t.Fatal("the seed has no signups to compare")
 	}
 }

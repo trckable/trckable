@@ -619,7 +619,8 @@ func sessionsCTEOf(p Params, cols string) (string, []any, error) {
 
 func eventScope(p Params) (string, []any) {
 	if p.BySession {
-		return `site_id = ? AND ts >= ?`, []any{p.Site, p.From}
+		// A session ends within a day of the window, as the filters' own event reads assume (filter.go eventsWhere).
+		return `site_id = ? AND ts >= ? AND ts < ? + INTERVAL 1 DAY`, []any{p.Site, p.From, p.To}
 	}
 	return `site_id = ? AND ts >= ? AND ts < ?`, []any{p.Site, p.From, p.To}
 }

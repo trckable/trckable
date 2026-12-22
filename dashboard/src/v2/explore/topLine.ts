@@ -34,6 +34,8 @@ export interface TopInput {
   funnel?: { now: FunnelResult[]; before: FunnelResult[] }
   /** A filter is on: the insights and the funnel ignore it, so they would not describe what the page shows. */
   filtered: boolean
+  /** The moment the page is read at: with the report's zone, it says whether the period is still running. */
+  now: Date
   /** Formats a sum of money in minor units (top revenue). */
   money: (minor: number) => string
 }
@@ -61,14 +63,19 @@ export function funnelDrop(now: FunnelResult[], before: FunnelResult[]): { step:
   return best
 }
 
+/** The date of an instant on the wall clock of a zone, YYYY-MM-DD. */
+const dayIn = (at: Date, zone: string): string => new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(at)
+
+/** Whether the period still runs: it ends today or later in the site's own zone (a comparison with the year before or a chosen period does not change that). */
+export const running = (r: Report, now: Date): boolean => r.to >= dayIn(now, r.timezone)
+
 export function topLine(i: TopInput): TopFinding | null {
   const r = i.report
   // No earlier period (or one too thin to measure against), a filter on, or still loading: no line.
   if (!r || !r.previous || i.filtered || !i.insights || !baseEnough(r.previous.kpis.visitors)) return null
-  // A period still running has its earlier one cut to the same stretch on the page (previous_series is the whole of it).
-  // The funnel reads whole days before, so the two would not be the same stretch: it says nothing then.
-  const sameStretch = !r.previous_series
-  if (sameStretch && i.funnel) {
+  // A period still running has its earlier one cut to the same stretch on the page, while the funnel reads whole days
+  // before: not the same stretch, so the funnel says nothing then.
+  if (!running(r, i.now) && i.funnel) {
     const d = funnelDrop(i.funnel.now, i.funnel.before)
     if (d) {
       const name = d.step.label || d.step.value
