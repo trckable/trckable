@@ -3,7 +3,6 @@
 // searches, the funnel) ask when their tab is opened.
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useNotes } from '../../features/notes/useNotes'
-import { NotesSheet } from '../ui/BriefingSheets'
 import { SourceChip } from '../../features/verified/SourceChip'
 import { proofFor } from '../../features/verified/model'
 import type { Verified } from '../../lib/api'
@@ -19,7 +18,7 @@ import { CARDS, type CardId, type Chosen, type OneTab, placeOf, recall, remember
 import { OneCard } from './OneCard'
 import { TopLine } from './TopLineView'
 import type { Tab } from './types'
-import { NOTES_EVENT } from './views/NotesHost'
+import { NotesHost } from './views/NotesHost'
 import { OneChart } from './views/chartChunk'
 import { windowTab } from './detailsOpen'
 
@@ -40,12 +39,6 @@ export function OnePage({ x, c, tab, source, onRead }: { x: XCtx; c: DataCtx; ta
   const report = usePageReport(c)
   const notes = useNotes(x.site.id, { from: x.query.from, to: x.query.to }, () => undefined)
   const [sheet, setSheet] = useState(false)
-  // The ⋯ menu asks for the period's notes.
-  useEffect(() => {
-    const open = () => setSheet(true)
-    window.addEventListener(NOTES_EVENT, open)
-    return () => window.removeEventListener(NOTES_EVENT, open)
-  }, [])
   const [number, setNumber] = useState<NumberKey>('people')
   const [chosen, setChosen] = useState<Chosen>(() => recall(c.site.id))
   // The tab an address named: shown over the person's own choice, until they choose.
@@ -74,11 +67,12 @@ export function OnePage({ x, c, tab, source, onRead }: { x: XCtx; c: DataCtx; ta
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data])
   const details = open && <Suspense fallback={null}><DetailsWindow tab={open} x={x} c={c} /></Suspense>
-  // A site without a visit still opens the table its address names: Answers and AI need no visitors.
-  if (data && !x.site.last_event_at && data.current.kpis.visitors === 0 && x.filters.length === 0) return <><Waiting site={x.site} />{details}</>
+  // A site without a visit still opens the table its address names: Answers and AI need no visitors, nor do notes. Both windows
+  // stand beside the page, so the first visit changes the page under them and leaves what is open, and what is typed, alone.
+  const waiting = data && !x.site.last_event_at && data.current.kpis.visitors === 0 && x.filters.length === 0
   const nums = data ? mapNumbers(data, { money: x.money, off: c.view.compare === 'none' }) : []
   const sel = nums.find((n) => n.key === number) ?? nums[0]
-  return (
+  const page = () => (
     <div className="xop">
       {report.state === 'error' ? (
         <XError title={copy.failed} hint={report.message} onRetry={report.retry} />
@@ -102,8 +96,13 @@ export function OnePage({ x, c, tab, source, onRead }: { x: XCtx; c: DataCtx; ta
           return t && tabsOf(card.id, x.conn.rev).length > 0 ? <OneCard key={card.id} id={card.id} tab={t} report={data} x={x} c={c} onTab={(n) => choose(card.id, n)} /> : null
         })}
       </div>}
-      {details}
-      {sheet && !isShared() && <NotesSheet site={x.site.domain} siteId={x.site.id} notes={notes.notes} onChanged={notes.load} onClose={() => setSheet(false)} />}
     </div>
+  )
+  return (
+    <>
+      {waiting ? <Waiting site={x.site} /> : page()}
+      {details}
+      <NotesHost site={x.site} to={x.query.to} notes={notes.notes} onChanged={notes.load} sheet={sheet} setSheet={setSheet} />
+    </>
   )
 }

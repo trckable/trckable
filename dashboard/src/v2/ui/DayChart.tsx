@@ -19,6 +19,7 @@ import { DOT, LANE, LAYER_TOP, dayMonth, keepOf, type Clean } from './dayChartBi
 import { DownMarks, RunPill } from './ChartRun'
 import { useChartSize } from './useChartSize'
 import type { ChartIn, ChartPoint } from './dayChartTypes'
+import { useCardHold } from './useCardHold'
 import './chartLayer.css'
 
 export type { ChartIn, ChartPoint, Down } from './dayChartTypes'
@@ -30,6 +31,8 @@ export function HeroChart({ c, at, onAt, layer, clean }: { c: ChartIn; at: numbe
   const pick = clean?.pick
   const how = useRef<'mouse' | 'touch' | 'key'>('mouse')
   const [touch, setTouch] = useState(false)
+  const cardBox = useRef<HTMLDivElement>(null)
+  const hold = useCardHold(cardBox, at, onAt)
   // A finger's pick stays until the next tap away from the chart and its card.
   useEffect(() => {
     if (!clean || at === null) return
@@ -119,16 +122,18 @@ export function HeroChart({ c, at, onAt, layer, clean }: { c: ChartIn; at: numbe
       data-open={pick && at !== null && pick.can(at) ? '' : undefined}
       onPointerMove={(e) => {
         if (clean) how.current = e.pointerType === 'touch' ? 'touch' : 'mouse'
-        onAt(indexAt(e))
+        if (pick && how.current === 'mouse') hold.move(indexAt(e), { x: e.clientX, y: e.clientY })
+        else onAt(indexAt(e))
       }}
       onPointerDown={clean ? (e) => {
         how.current = e.pointerType === 'touch' ? 'touch' : 'mouse'
         setTouch(how.current === 'touch')
-        onAt(indexAt(e))
+        hold.read(indexAt(e))
       } : undefined}
       onPointerLeave={(e) => {
         if (clean && e.pointerType === 'touch') return // a finger lifted: the point stays until the next tap elsewhere
-        onAt(null)
+        if (pick) hold.leave()
+        else onAt(null)
       }}
       onClick={pick ? () => at !== null && how.current === 'mouse' && pick.can(at) && pick.open(at) : undefined}
       onKeyDown={pick ? (e) => {
@@ -229,7 +234,7 @@ export function HeroChart({ c, at, onAt, layer, clean }: { c: ChartIn; at: numbe
   )
   // The point under the pointer, read out next to it: "13:00 · 42 people · yesterday 31 · +35%".
   const hover = at !== null ? pts[at] : undefined
-  const tip = <Tip width={W} under={clean?.card ? H : undefined} at={hover ? { x: X(hover.i), y: Y(hover.v), body: clean?.card && at !== null ? clean.card(at, { touch }) : readOf(hover.name, hover.raw, c.compare?.name ?? null, hover.was, hover.delta) + (bars && bars.kind !== 'views' && bars.vals[hover.i] ? ` · ${bars.read(bars.vals[hover.i])}` : '') } : null} />
+  const tip = <Tip width={W} under={clean?.card ? H : undefined} at={hover ? { x: X(hover.i), y: Y(hover.v), body: clean?.card && at !== null ? <div ref={cardBox} className="xmo-hold" data-held={hold.held || undefined} onPointerEnter={hold.enter} onPointerLeave={(e) => e.pointerType !== 'touch' && hold.leave()}>{clean.card(at, { touch })}</div> : readOf(hover.name, hover.raw, c.compare?.name ?? null, hover.was, hover.delta) + (bars && bars.kind !== 'views' && bars.vals[hover.i] ? ` · ${bars.read(bars.vals[hover.i])}` : '') } : null} />
   const key = clean ? null : <OutcomeKey c={c} />
   if (!layer) return <>{chart}{tip}{key}</>
   return (

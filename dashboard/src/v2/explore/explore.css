@@ -501,7 +501,7 @@
   border-radius: 16px;
   background: var(--mk-card);
 }
-.mk .xop-top .xkw .sumrow {
+.mk .xop-top .xkw .sumrow.plain {
   margin: 0 0 var(--mk-s3);
 }
 .mk .xop-numsk {
@@ -510,13 +510,14 @@
   gap: var(--mk-s2);
   margin-bottom: var(--mk-s3);
 }
+/* As tall as a number: its name, its figure and its padding. */
 .mk .xop-numsk .sk {
-  height: 109px;
+  height: 60.9px;
 }
 /* The room the chart takes once drawn (its own height, its head and its legend), held while it comes. */
 .mk .xop-chart {
   min-width: 0;
-  min-height: 280px;
+  min-height: 288px;
 }
 .mk .xop-chart .kit-area {
   display: block;
@@ -527,7 +528,7 @@
   height: 100%;
 }
 .mk .xop-chartsk {
-  height: 280px;
+  height: 288px;
 }
 .mk .xop-card .xcp-b {
   min-height: 304px;
@@ -552,8 +553,9 @@
   flex-direction: column;
   gap: 6px;
 }
+/* Five lines and their gaps are as tall as a card's rows at least are, so the answer moves nothing. */
 .mk .xop-sk .sk {
-  height: 38px;
+  height: calc((210px - 4 * 6px) / 5);
 }
 .mk .xop-empty {
   display: flex;
@@ -590,10 +592,13 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .mk .xop-chart {
-    min-height: 178px;
+    min-height: 186px;
+  }
+  .mk .xop-numsk .sk {
+    height: 59.7px;
   }
   .mk .xop-chartsk {
-    height: 178px;
+    height: 186px;
   }
 }
 
@@ -643,10 +648,10 @@
 }
 
 /* The page keeps its top margin to itself: joined with the header's, it would shrink when the header sticks and the page would jump. */
-.mk .xp.xpage.full #xpBody {
+.mk .xp.xpage #xpBody {
   display: flow-root;
 }
-.mk .xp.xpage.full .xtb.bare {
+.mk .xp.xpage .xtb.bare {
   margin-top: 8px;
 }
 /* The one page's top row: the date and the ⋯ are one size. */

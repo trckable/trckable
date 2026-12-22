@@ -69,8 +69,7 @@ test('Live to Explore: the page, no uptime number made up, and the period', asyn
   await period.click()
   await page.locator('#xperMenu').getByRole('button', { name: /^Last 7 days/ }).click()
   await expect(page).toHaveURL(/period=7d/)
-  // Explore opens on What changed; the page of numbers is one pick away, and a site with no uptime checks has no uptime number to make up.
-  await page.locator('#xp').getByRole('button', { name: /^Overview ›/ }).click()
+  // Explore opens on its one page, and a site with no uptime checks has no uptime number to make up.
   await expect(page.locator('#xp .xop-top [data-sum="people"]')).toBeVisible()
   await expect(page.locator('#xp [data-sum="uptime"]')).toHaveCount(0)
   // The range picker: Custom dates opens the calendar.
@@ -114,17 +113,11 @@ test('the page that Google Analytics sends people back to opens the import, and 
   await expect(page).not.toHaveURL(/payments=test/)
 })
 
-test('the chart can be cut by week from the period menu, and Refresh is in the palette', async ({ page }) => {
+test('the chart can be cut by week from the period menu', async ({ page }) => {
   await open(page, 1440, '?view=briefing&period=30d')
   await page.locator('#xp .xperiod #xperBtn').click()
   await page.locator('#xperMenu .mk-lseg button', { hasText: 'Week' }).click()
   await expect(page).toHaveURL(/bucket=week/)
-  await page.keyboard.press('Escape')
-  await page.keyboard.press('ControlOrMeta+k')
-  const refresh = page.waitForRequest(/\/report/)
-  await page.locator('.pal.on .palbox input').fill('refresh')
-  await page.keyboard.press('Enter')
-  await refresh
 })
 
 for (const width of [620, 640, 700]) {

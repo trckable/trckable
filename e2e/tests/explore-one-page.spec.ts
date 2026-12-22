@@ -160,6 +160,19 @@ test('a shared link has no menu of chart layers', async ({ page, browser }) => {
   await reader.close()
 })
 
+test('the Explore button opens the one page, and New note in search opens its dialog there', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])
+  await page.goto(`${URL.split('?')[0]}?view=live`)
+  await page.locator('#views').getByText('Explore', { exact: true }).click()
+  await expect(page).toHaveURL(/view=briefing/)
+  await expect(page.locator('.xop-card')).toHaveCount(4, { timeout: 30_000 })
+  await page.keyboard.press('ControlOrMeta+k')
+  await page.locator('.pal input').fill('note on the chart')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog', { name: 'Add a note' })).toBeVisible()
+})
+
 test('the Briefing address keeps the Briefing', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])

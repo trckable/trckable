@@ -16,7 +16,7 @@ for (const [width, colorScheme] of [[1280, 'dark'], [1280, 'light'], [390, 'dark
     await page.emulateMedia({ colorScheme })
     await page.setViewportSize({ width, height: 900 })
     await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])
-    await page.goto(`${API}/${STEADY_DOMAIN}?view=briefing&period=30d&v=`)
+    await page.goto(`${API}/${STEADY_DOMAIN}?view=briefing&x=changed&period=30d&v=`)
     await expect(page.locator('svg#chart')).toBeVisible({ timeout: 20_000 })
     // The comparison has not begun: one pill says how much of the usual range there is, and nothing counts days outside it.
     const pill = page.locator('.cc-learn')

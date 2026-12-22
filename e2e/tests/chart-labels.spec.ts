@@ -75,7 +75,7 @@ for (const width of [1440, 2000, 390]) {
   test(`the chart's words and marks each have their own place (${width}px)`, async ({ page }) => {
     await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])
     await page.setViewportSize({ width, height: 1000 })
-    await page.goto(`${API}/${LABELS_DOMAIN}?view=briefing&period=30d`)
+    await page.goto(`${API}/${LABELS_DOMAIN}?view=briefing&x=changed&period=30d`)
     await expect(page.locator('svg#chart')).toBeVisible({ timeout: 20_000 })
     await expect(page.locator('.chlay .sm-mark, .chlay .moment-mark').first()).toBeVisible({ timeout: 20_000 })
     await page.waitForTimeout(1200)

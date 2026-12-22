@@ -91,7 +91,7 @@ export function V2View(p: V2Props) {
     <PeriodChip
       idBase={idBase}
       label={label}
-      vs={compares((p.view.xp ?? 'changed') as Tab) ? vsDates(p.view, p.range, today) : undefined}
+      vs={compares((p.view.xp ?? 'overview') as Tab) ? vsDates(p.view, p.range, today) : undefined}
       options={options}
       more={more}
       value={p.view.period}

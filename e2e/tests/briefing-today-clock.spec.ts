@@ -70,7 +70,7 @@ for (const [width, height] of [
       body.current = { ...body.current, kpis: { ...body.current.kpis, visitors: Math.max(1, body.current.kpis.visitors) } }
       await route.fulfill({ response: res, json: body })
     })
-    await page.goto(`${API}/${HISTORY_DOMAIN}?view=briefing&period=today&v=`)
+    await page.goto(`${API}/${HISTORY_DOMAIN}?view=briefing&x=changed&period=today&v=`)
     await expect(page.locator('svg#chart')).toBeVisible()
     await page.waitForTimeout(800)
     const where = await page.evaluate(() => {

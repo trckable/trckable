@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { switchTab } from '../features/live/switchView'
 import { pressed } from '../lib/keys'
 import { isShared } from '../lib/me'
-import { goExplore } from './briefing/deeper'
+import { openExplore } from './explore/open'
 
 export function useViewKeys(here: 'live' | 'briefing', on = true) {
   useEffect(() => {
@@ -14,7 +14,7 @@ export function useViewKeys(here: 'live' | 'briefing', on = true) {
       if (document.querySelector('.xscrim.on, .pal.on, .cd.on')) return
       if (pressed(e, 'live') && !isShared()) void switchTab('live', here)
       else if (pressed(e, 'briefing')) void switchTab('briefing', here)
-      else if (pressed(e, 'explore')) goExplore()
+      else if (pressed(e, 'explore')) openExplore()
       else return
       e.preventDefault()
     }
