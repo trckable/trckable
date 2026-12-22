@@ -12,7 +12,7 @@ import type { How } from '../types'
 const DIM = 'device_app'
 
 /** The picture before a way's name: the system's mark, the desktop, or the social app's brand. */
-export function howIcon(key: string): ReactNode {
+function howIcon(key: string): ReactNode {
   const [system, kind] = key.split('|')
   if (kind) return logoOf(system) ?? plain(kind === 'app' ? AppWindow : Compass)
   if (system === 'Desktop') return plain(Monitor)

@@ -6,7 +6,7 @@ import { useId, useState } from 'react'
 import { useWidth } from '../../charts/useWidth'
 import { fmtPct } from '../../lib/format'
 
-export interface ShapeStep {
+interface ShapeStep {
   name: string
   v: number
 }
@@ -37,7 +37,7 @@ export function outline(heights: number[], col: number, layer = 1, tall = H): st
 }
 
 /** A share that is more than nothing never reads as 0.0%. */
-export const shareText = (n: number) => (n > 0 && n < 0.001 ? '<0.1%' : fmtPct(n))
+const shareText = (n: number) => (n > 0 && n < 0.001 ? '<0.1%' : fmtPct(n))
 
 export function FunnelShape({ steps, label, red = -1, ghost, short }: { steps: ShapeStep[]; label: string; red?: number; ghost?: string; short?: boolean }) {
   const { ref, w: room } = useWidth<HTMLDivElement>()

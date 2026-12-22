@@ -15,7 +15,7 @@ import { dayBandOf, hourlyPeople, hourTable, stretchBand, periodBand, usualPeopl
 import { useHistory, useHourly, wantsHours } from './useHistory'
 import { outcomeChart, useOutcome } from './useOutcome'
 
-export interface BriefingChart {
+interface BriefingChart {
   chart: ChartIn
   series: Point[]
   bucket: Bucket

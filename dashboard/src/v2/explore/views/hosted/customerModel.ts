@@ -2,7 +2,7 @@
 // how long after the purchase, and how many devices were added after the first. Plain functions, so the sheet stays dumb.
 import type { LicenseKey } from '../../../../features/extras/extrasApi'
 
-export interface DeviceView {
+interface DeviceView {
   /** Position in the order of activation, from 1: "Device 1". */
   n: number
   at: number
@@ -23,7 +23,7 @@ export interface LicenseView {
   devices: DeviceView[]
 }
 
-export const STATUS = ['active', 'disabled', 'expired'] as const
+const STATUS = ['active', 'disabled', 'expired'] as const
 
 export function licenseView(l: LicenseKey): LicenseView {
   const times = l.activations.map((a) => Date.parse(a)).filter((t) => Number.isFinite(t)).sort((a, b) => a - b)

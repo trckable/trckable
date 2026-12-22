@@ -5,7 +5,7 @@ import { shippedNames } from '../../lib/payProviders'
 import { lockCopy, type LockKind } from './lockCopy'
 import './lockCard.css'
 
-export interface LockCardProps {
+interface LockCardProps {
   kind: LockKind
   size?: 'row' | 'big'
   /** The button (what the feature asks for: "Connect", "Turn on"). */

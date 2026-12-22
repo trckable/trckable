@@ -90,8 +90,6 @@
 .mk .xp.xpage .xrw .d,.mk .xp.xpage .xrw [class*=tag]{white-space:nowrap}
 /* A site that is down stays in sight as a small pill, not a banner across the page. */
 /* Under 1024 the menu is a drawer, and the section's name a plain heading. */
-.mk .xdrawer-open{flex:none;width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center}
-.mk .xp.xpage .xtitle.on-drawer{display:inline-flex!important;align-items:center;gap:var(--mk-s2);font-size:17px;margin-right:auto}
 /* Room to breathe: under the header, and between the controls and what they control. */
 .mk .xp.xpage #xpBody{padding-top:var(--mk-s4)}
 .mk .xp.xpage .xtb{margin-bottom:var(--mk-s3)}
@@ -319,7 +317,6 @@
   .mk .xp.xpage{padding-top:0}
   .mk .xp.xpage .xtb{row-gap:2px;column-gap:2px;margin-bottom:var(--mk-s2)}
   .mk .xp.xpage .xtb>.xb,.mk .xp.xpage .xtb>.xw>.xb{min-width:40px;padding-inline:8px;border:0!important;background:none!important;box-shadow:none}
-  .mk .xp.xpage .xdrawer-open{margin-left:-8px}
   .mk .xp.xpage .xtitle b{font-size:19px;letter-spacing:-.01em}
   .mk .xp.xpage .xperiod .pwrap{width:100%;min-height:0;padding:0;border:0!important;background:none!important;box-shadow:none}
   .mk .xp.xpage .xperiod .vs{padding:0;background:none!important;color:var(--mk-muted);font-weight:500}

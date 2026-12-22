@@ -4,7 +4,7 @@ import type { Row } from '../../lib/api'
 import { addDays, diffDays } from '../../lib/dates'
 
 /** How far Google's newest complete day trails today. */
-export const LAG_DAYS = 3
+const LAG_DAYS = 3
 
 export interface Seen {
   shown: number

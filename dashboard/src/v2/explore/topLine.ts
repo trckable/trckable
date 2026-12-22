@@ -11,14 +11,14 @@ import { highlightRows } from '../../features/extras/highlightModel'
 import { copy } from './topLineCopy'
 
 /** People who reached the step a share is counted from, in each period, at least. */
-export const FUNNEL_MIN_REACHED = 200
+const FUNNEL_MIN_REACHED = 200
 /** The share going on has to have fallen by this much of what it was, at least. */
-export const FUNNEL_MIN_FALL = 0.3
+const FUNNEL_MIN_FALL = 0.3
 
-export type TopKind = 'funnel' | 'conversion_drop' | 'source_move' | 'new_referrer' | 'top_revenue'
+type TopKind = 'funnel' | 'conversion_drop' | 'source_move' | 'new_referrer' | 'top_revenue'
 
 /** What a tap opens: the funnel's tab, or a filter on the page. */
-export type TopOpen = { to: 'funnel' } | { to: 'filter'; dim: string; value: string }
+type TopOpen = { to: 'funnel' } | { to: 'filter'; dim: string; value: string }
 
 export interface TopFinding {
   kind: TopKind

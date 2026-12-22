@@ -9,7 +9,7 @@ import { changeOf } from './stats'
 import { reportRows, type OneRow } from './onePage'
 import { howParts } from './mapReport'
 
-export interface DetailRow extends OneRow {
+interface DetailRow extends OneRow {
   /** The change against the period before ("+12%"), empty where there is nothing to say. */
   change: { tag: string; tone: Tone }
   /** The extra columns, in order. */

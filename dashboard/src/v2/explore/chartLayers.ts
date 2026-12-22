@@ -1,6 +1,6 @@
 // What the Explore page's clean chart shows on top of its line: each layer off until a person ticks it, and the choice
 // kept in this browser. Pure but for the storage: chartLayers.test.ts.
-export type Layer = 'revenue' | 'payments' | 'usual' | 'notes'
+type Layer = 'revenue' | 'payments' | 'usual' | 'notes'
 export type Layers = Record<Layer, boolean>
 
 export const LAYERS: Layer[] = ['revenue', 'payments', 'usual', 'notes']

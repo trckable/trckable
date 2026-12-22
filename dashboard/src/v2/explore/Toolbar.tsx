@@ -1,9 +1,7 @@
 // The row under the header: which section, and the rest in ⋯; then what is filtered, and the section's
 // own tabs. On a phone each menu is a sheet.
 import type { ReactNode } from 'react'
-import type { Filter, Verified } from '../../lib/api'
-import { VerifiedBadge } from '../../features/verified/VerifiedBadge'
-import { slotOfSection } from '../../features/verified/model'
+import type { Filter } from '../../lib/api'
 import { XSub } from '../ui/XBits'
 import { XIco } from '../ui/XIcons'
 import { XMenu } from '../ui/XMenu'
@@ -27,11 +25,7 @@ interface ToolbarProps {
   noTabs?: boolean
   /** The one page: no title and no menu of sections, only the period and the menu of the rest. */
   bare?: boolean
-  /** Opens the menu of sections, where it is a drawer: the name is then a heading, not a menu. */
-  onDrawer?: () => void
   section: Section
-  /** The sources behind the numbers, where the title may carry their badge (a shared page). */
-  verified?: Verified
   tab: Tab
   filters: Filter[]
   options: Partial<Record<FilterDim, Option[]>>
@@ -95,20 +89,14 @@ export function Toolbar(p: ToolbarProps) {
   return (
     <>
       <div className={`xtb${p.bare ? ' bare' : ''}`}>
-        {!p.bare && p.onDrawer && (
-          <button type="button" className="xb xdrawer-open" aria-label={copy.sections} onClick={p.onDrawer}>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
-          </button>
-        )}
         {!p.bare && (
-          <span className={`xtitle${p.onDrawer ? ' on-drawer' : ''}`} data-xtitle={p.section}>
+          <span className="xtitle" data-xtitle={p.section}>
             <XIco name={p.section} />
             <b>{name}</b>
           </span>
         )}
-        <VerifiedBadge verified={p.verified} slot={slotOfSection(p.section)} />
         {!p.bare && p.noTabs && <span className="xtitle-sub" title={sub}>{sub}</span>}
-        {!p.bare && !p.onDrawer && <XMenu
+        {!p.bare && <XMenu
           id="pick"
           cls="xpw"
           pick

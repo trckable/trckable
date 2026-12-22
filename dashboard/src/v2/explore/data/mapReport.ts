@@ -187,7 +187,7 @@ export function howParts(apps: ApiRow[] | null | undefined): How[] {
 }
 
 /** The least share of people that makes the site's app worth a line on the Overview. */
-export const APP_CHIP_MIN = 0.05
+const APP_CHIP_MIN = 0.05
 
 /** The line under the people number: how many used the site's app, once at least 5% did. Tapping it filters to the app's visits. */
 export function appChip(apps: ApiRow[] | null | undefined, people: number): { chip?: Kc['chip'] } {
@@ -241,7 +241,7 @@ function visitCard(icon: string, label: string, val: string, cur: number | undef
 }
 
 /** How many visits stayed past the first page, how many pages one reads and how long it lasts: each against the period before. */
-export function mapVisits(now: Kp, before?: Kp): { engaged: Xkc; perVisit: Xkc; time: Xkc } {
+function mapVisits(now: Kp, before?: Kp): { engaged: Xkc; perVisit: Xkc; time: Xkc } {
   const k = [now.kpis, before?.kpis] as const
   return {
     engaged: visitCard('spark', copy.engage.engaged, fmtInt(engagedOf(k[0])), k[0].sessions > 0 ? engagedOf(k[0]) : undefined, k[1] && engagedOf(k[1]), fmtInt(k[1] ? engagedOf(k[1]) : 0)),

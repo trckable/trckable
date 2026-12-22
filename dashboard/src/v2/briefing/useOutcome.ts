@@ -12,7 +12,7 @@ import { siteNow } from './chart'
 import { facesOf, outcomeOf, type Mark, type Outcome } from '../ui/outcome'
 import type { ChartIn } from '../ui/dayChartTypes'
 
-export interface OutcomeRead {
+interface OutcomeRead {
   kind: Outcome
   /** Per bucket of the chart; none until it is read. */
   vals: number[] | null

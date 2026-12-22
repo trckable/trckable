@@ -26,7 +26,7 @@ const NARROW = 480
 const STACK = 560
 
 /** How long ago the row's last activity was, short: "12s", "3m". */
-export const agoShort = (ms: number) => (ms < 60_000 ? `${Math.max(0, Math.floor(ms / 1000))}s` : `${Math.floor(ms / 60_000)}m`)
+const agoShort = (ms: number) => (ms < 60_000 ? `${Math.max(0, Math.floor(ms / 1000))}s` : `${Math.floor(ms / 60_000)}m`)
 
 export function FeedList({ rows, up, signup, clock, empty, onVisitor, cookieless }: { rows: Row[]; up: Set<string>; signup?: string; clock: number; empty: string; onVisitor?: (v: string) => void; cookieless?: boolean }) {
   const box = useRef<HTMLDivElement>(null)

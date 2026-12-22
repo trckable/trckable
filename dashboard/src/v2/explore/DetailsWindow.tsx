@@ -30,7 +30,7 @@ import { XKcsPlain } from '../ui/XKcs'
 import './details.css'
 
 /** The card tabs that are one plain list. The funnel, the goals and Google's table keep their own views. */
-export const isPlain = (tab: Tab) => PLAIN_TABS.includes(tab)
+const isPlain = (tab: Tab) => PLAIN_TABS.includes(tab)
 
 /** The tables of plain rows that a search narrows. */
 const SEARCHABLE: Tab[] = [...PLAIN_TABS, 'search', 'outbound', 'bversion', 'screens', 'languages', 'groups']

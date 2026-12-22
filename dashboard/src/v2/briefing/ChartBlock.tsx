@@ -20,7 +20,7 @@ const MomentLayer = lazyLoad(() => import('../../features/moments/MomentLayer'))
 
 const TONE = { up: { color: 'var(--mk-green)' }, dn: { color: 'var(--mk-red)' }, none: undefined }
 
-export interface ChartBlockProps {
+interface ChartBlockProps {
   site: Site
   range: Range
   chart: ChartIn

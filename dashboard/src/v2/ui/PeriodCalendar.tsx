@@ -100,7 +100,7 @@ function Month({
   )
 }
 
-export type CalendarProps = {
+type CalendarProps = {
   customRange: { from: ISODate; to: ISODate }
   today: ISODate
   /** The unit the chart is cut in for the dates: left out, the calendar does not say one. */

@@ -23,7 +23,7 @@ import type { Row, Table, Tab, Xkc } from '../types'
 const PlacesMap = lazy(() => import('../PlacesMap'))
 
 /** The tables the card holds, in the order of its switch. */
-export const PLACE_TABS = ['countries', 'regions', 'cities', 'timezones', 'languages'] as const
+const PLACE_TABS = ['countries', 'regions', 'cities', 'timezones', 'languages'] as const
 type PlaceTab = (typeof PLACE_TABS)[number]
 export const isPlaceTab = (t: Tab): t is PlaceTab => (PLACE_TABS as readonly string[]).includes(t)
 

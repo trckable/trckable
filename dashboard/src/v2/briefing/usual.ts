@@ -123,7 +123,7 @@ export function verdictOf(now: number, band: Band | null | undefined): Verdict |
 }
 
 /** The stretch of a period that counts against its usual: hours that have happened, and the share of the hour now running. */
-export interface CountedHour {
+interface CountedHour {
   day: string
   hour: number
   fr: number
