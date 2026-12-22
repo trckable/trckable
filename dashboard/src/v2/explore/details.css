@@ -32,9 +32,17 @@
   background: var(--mk-band);
 }
 
+/* A grey that reads the same on a light and a dark window. */
+.xdw {
+  --xdw-soft: rgb(127 127 127 / 0.12);
+  --xdw-soft2: rgb(127 127 127 / 0.2);
+  --xdw-edge: rgb(127 127 127 / 0.35);
+}
+
 /* The window: fixed size, the body scrolls inside; the page behind is dimmed, not blurred. */
 .modal-back:has(> .modal.xdw) {
-  background: rgba(0, 0, 0, 0.4);
+  --xdw-dim: rgba(0, 0, 0, 0.4);
+  background: var(--xdw-dim);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -108,11 +116,11 @@
   padding: 0 10px;
   border: 0;
   border-radius: 10px;
-  background: var(--mk-band, rgb(127 127 127 / 0.12));
+  background: var(--mk-band, var(--xdw-soft));
   color: var(--mk-muted, inherit);
 }
 .xdw .xdw-q:focus-within {
-  background: var(--mk-bandh, rgb(127 127 127 / 0.2));
+  background: var(--mk-bandh, var(--xdw-soft2));
   outline: 0;
 }
 .xdw .xdw-q input,
@@ -228,11 +236,11 @@
   background:
     linear-gradient(90deg, var(--modal-surface), var(--modal-surface)) left / 24px 100% no-repeat local,
     linear-gradient(270deg, var(--modal-surface), var(--modal-surface)) right / 24px 100% no-repeat local,
-    linear-gradient(90deg, rgb(127 127 127 / 0.35), transparent) left / 16px 100% no-repeat scroll,
-    linear-gradient(270deg, rgb(127 127 127 / 0.35), transparent) right / 16px 100% no-repeat scroll;
+    linear-gradient(90deg, var(--xdw-edge), transparent) left / 16px 100% no-repeat scroll,
+    linear-gradient(270deg, var(--xdw-edge), transparent) right / 16px 100% no-repeat scroll;
 }
 @media (--xs) {
   .xdw .fs {
-    mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(90deg, black calc(100% - 36px), transparent);
   }
 }

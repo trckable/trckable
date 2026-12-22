@@ -31,8 +31,12 @@
   color: var(--mk-text);
 }
 @media (--xs) {
+  /* Room for two short lines; a single one sits in the middle of it. */
   .mk .xtl {
-    min-height: 44px;
+    align-items: center;
+    min-height: 36px;
+    margin-bottom: 0;
+    line-height: 18px;
   }
   .mk .xtl-t {
     display: -webkit-box;
