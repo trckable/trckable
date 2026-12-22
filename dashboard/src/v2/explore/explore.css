@@ -642,6 +642,13 @@
   background: var(--mk-lime) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.5l2.5 2.5L11 4' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / 12px no-repeat;
 }
 
+/* The page keeps its top margin to itself: joined with the header's, it would shrink when the header sticks and the page would jump. */
+.mk .xp.xpage.full #xpBody {
+  display: flow-root;
+}
+.mk .xp.xpage.full .xtb.bare {
+  margin-top: 8px;
+}
 /* The one page's top row: the date and the ⋯ are one size. */
 .mk .xp.xpage .xtb.bare :is(.pill, .pill-x, .xmore) {
   height: 44px;

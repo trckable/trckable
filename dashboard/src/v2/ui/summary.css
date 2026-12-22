@@ -207,6 +207,13 @@
 .mk .sum.tap.on .sum-l {
   color: var(--mk-text);
 }
+/* On the lifted card the change is a shade closer to the text, so it stays readable (4.5:1) in both themes. */
+.mk .sum.tap.on .sum-n.up {
+  color: color-mix(in srgb, var(--mk-lime) 85%, var(--mk-text));
+}
+.mk .sum.tap.on .sum-n.dn {
+  color: color-mix(in srgb, var(--mk-red) 85%, var(--mk-text));
+}
 /* The plain variant: one light row, no box or icon on each number, the change beside the number, a thin divider between them. */
 .mk .xkw .sumrow.plain {
   display: grid;

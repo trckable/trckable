@@ -6,7 +6,7 @@ export const copy = defineCopy('v2details', {
   more: 'More',
   chartTables: 'The chart in tables',
   moreLabel: (card: string) => `More tables of ${card}`,
-  detailsLabel: (table: string) => `Open ${table} in full`,
+  detailsLabel: (table: string) => `Details: ${table}`,
   search: 'Search',
   searchLabel: (table: string) => `Search ${table}`,
   filtered: (what: string) => `Filtered like the page: ${what}`,
