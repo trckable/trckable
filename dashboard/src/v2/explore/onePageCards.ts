@@ -58,3 +58,27 @@ export function shownTab(id: CardId, chosen: Chosen): OneTab | null {
   const first = CARDS.find((c) => c.id === id)?.first
   return first && tabs.includes(first) ? first : (tabs[0] ?? null)
 }
+
+/** The tables a card holds under its More (the card's tabs are the ones it shows). The one map of where every table lives: the plan's table. */
+export const MORE: Record<CardId, Tab[]> = {
+  sources: ['outbound', 'ai', 'answers', 'mentions'],
+  pages: ['reading', 'paths', 'groups', 'speed'],
+  audience: ['regions', 'languages', 'timezones', 'networks', 'bversion', 'screens', 'people'],
+  goals: ['sales', 'payments', 'customers', 'retention', 'vsale', 'toconvert', 'flow', 'sells', 'revmap'],
+}
+
+/** The chart's own More, in the page's ⋯ menu. */
+export const CHART_MORE: Tab[] = ['overtime', 'hours', 'highlights']
+
+/** A card's More tables that are offered here (Networks only when a visit named a provider, Mentions and Answers when the site has them). */
+export const moreOf = (id: CardId): Tab[] => MORE[id].filter(offered)
+
+export const chartMore = (): Tab[] => CHART_MORE.filter(offered)
+
+/** Where an address lands: on the page itself (the chart, or the Briefing's own content), on a tab of a card, or in the details window (a table under More). */
+export type Landing = 'page' | 'card' | 'window'
+
+export function landing(tab: Tab, source?: string): Landing {
+  if (tab === 'overview' || tab === 'changed') return 'page'
+  return placeOf(tab, source) ? 'card' : 'window'
+}

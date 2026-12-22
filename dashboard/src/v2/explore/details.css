@@ -1,0 +1,225 @@
+/* The quiet row under a card's five rows (Details left, More right) and the details window's own parts. */
+.mk .xop-card .xcp-b {
+  display: flex;
+  flex-direction: column;
+}
+.mk .xop-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+}
+.mk .xop-fm {
+  position: relative;
+}
+.mk .xop-fb {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 var(--mk-s2);
+  margin: 0 calc(var(--mk-s2) * -1);
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--mk-muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mk .xop-fb:hover,
+.mk .xop-fb[aria-expanded='true'] {
+  color: var(--mk-text);
+  background: var(--mk-band);
+}
+.mk .xop-more {
+  position: absolute;
+  right: calc(var(--mk-s2) * -1);
+  bottom: calc(100% + 4px);
+  z-index: var(--z-menu, 30);
+  display: flex;
+  flex-direction: column;
+  min-width: 168px;
+  max-height: 260px;
+  overflow: auto;
+  padding: var(--mk-s2);
+  border: 1px solid var(--mk-line);
+  border-radius: 12px;
+  background: var(--mk-card2);
+  box-shadow: 0 12px 32px var(--mk-shc2, rgb(0 0 0 / 0.3));
+}
+.mk .xop-more button {
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--mk-text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mk .xop-more button:hover {
+  background: var(--mk-band);
+}
+
+/* The window: fixed size, the body scrolls inside; the page behind is dimmed, not blurred. */
+.modal-back:has(> .modal.xdw) {
+  background: rgba(0, 0, 0, 0.4);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.modal.framed.xdw {
+  --modal-h: 780px;
+  width: min(920px, 100%);
+}
+/* A plain list is narrower. */
+.modal.framed.xdw.xdw-list {
+  --modal-h: 720px;
+  width: min(640px, 100%);
+}
+.xdw .modal-head-text {
+  min-width: 0;
+}
+.xdw .modal-title,
+.xdw .modal-head-text .faint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xdw .modal-body {
+  padding: 0;
+}
+.xdw .xdw-mk {
+  min-width: 0;
+  min-height: 0;
+  padding: var(--mk-s4);
+  background: none;
+}
+/* The funnel is the window's title already: its own heading goes, its Edit button stays. */
+.xdw-mk.mk .xsec,
+.xdw-mk.mk .xcp-b .mf,
+.xdw-mk.mk .xcp-b .xsvf,
+.xdw-mk.mk .xcp-bare .xfade > .mf {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.xdw-mk.mk .xsec {
+  padding-inline: 0;
+}
+.xdw-mk.mk[data-xwtab='funnels'] .xsec:first-of-type > span {
+  display: none;
+}
+.xdw-mk.mk[data-xwtab='funnels'] .xsec:first-of-type {
+  justify-content: flex-end;
+}
+/* One box only: a table that brings its own card loses the box inside the window. */
+.xdw .xcp,
+.xdw .xcp-bare {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.xdw .xcp-plain {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 var(--mk-s2);
+}
+.xdw .xdw-q {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 220px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--mk-band, rgb(127 127 127 / 0.12));
+  color: var(--mk-muted, inherit);
+}
+.xdw .xdw-q:focus-within {
+  background: var(--mk-bandh, rgb(127 127 127 / 0.2));
+  outline: 0;
+}
+.xdw .xdw-q input,
+.xdw .xdw-q input:focus,
+.xdw .xdw-q input:focus-visible {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  box-shadow: none;
+  background: none;
+  color: var(--mk-text, inherit);
+  font: inherit;
+  font-size: 13px;
+}
+.xdw .xdw-q input::placeholder {
+  color: var(--mk-faint, var(--mk-muted));
+  opacity: 1;
+}
+.xdw-note {
+  margin: 0 0 var(--mk-s3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xdw-none {
+  padding: var(--mk-s5) 0;
+  text-align: center;
+}
+/* The list: the card's rows, then the change and the extra columns, quiet. */
+.mk .xdw-rows {
+  min-height: 0;
+  --xdw-cols: minmax(0, 1fr) 64px 56px;
+}
+.mk .xdw-rows[data-xcols='1'] {
+  --xdw-cols: minmax(0, 1fr) 64px 56px 88px;
+}
+.mk .xdw-rows > .xop-row.xrw,
+.mk .xdw-heads {
+  grid-template-columns: var(--xdw-cols);
+}
+.mk .xdw-heads {
+  display: grid;
+  gap: var(--mk-s3);
+  padding: 0 0 var(--mk-s2);
+  color: var(--mk-muted);
+  font-size: 11.5px;
+  text-align: right;
+}
+.mk .xdw-c {
+  color: var(--mk-muted);
+  font-size: 12px;
+  text-align: right;
+  white-space: nowrap;
+}
+.mk .xdw-c.up {
+  color: var(--mk-lime);
+}
+.mk .xdw-c.dn {
+  color: var(--mk-red);
+}
+@media (--xs) {
+  .xdw .xdw-q {
+    flex-basis: 110px;
+  }
+  .mk .xdw-rows,
+  .mk .xdw-rows[data-xcols='1'] {
+    --xdw-cols: minmax(0, 1fr) 64px 52px;
+  }
+  .mk .xdw-extra {
+    display: none;
+  }
+}

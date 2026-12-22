@@ -13,10 +13,12 @@ import { CARD_ROWS, funnelRows, reportRows, searchRows, type OneRow } from './da
 import { valueOf } from './filters'
 import { copy as words } from './onePageCopy'
 import { type CardId, type OneTab, tabsOf } from './onePageCards'
+import { CardFoot } from './CardFoot'
 import { rowMark } from './rowMarks'
 import type { Funnel, Search, Tab } from './types'
 
-function Rows({ rows, tab, x }: { rows: OneRow[]; tab: OneTab; x: XCtx }) {
+/** The rows of a table; `after` adds quiet columns behind the number (the details window's change and extra columns). */
+export function Rows({ rows, tab, x, after }: { rows: OneRow[]; tab: OneTab; x: XCtx; after?: (r: OneRow) => ReactNode }) {
   return (
     <>
       {rows.map((r) => {
@@ -32,6 +34,7 @@ function Rows({ rows, tab, x }: { rows: OneRow[]; tab: OneTab; x: XCtx }) {
               </span>
             </span>
             <span className="mk-n">{r.shown}</span>
+            {after?.(r)}
           </>
         )
         const pick = r.pick
@@ -120,6 +123,7 @@ export function OneCard({ id, tab, report, x, c, onTab }: { id: CardId; tab: One
         <div className="xop-rows" data-otab-body={tab}>
           <Body tab={tab} report={report} x={x} c={c} />
         </div>
+        <CardFoot id={id} tab={tab} report={report} x={x} c={c} />
       </div>
     </section>
   )

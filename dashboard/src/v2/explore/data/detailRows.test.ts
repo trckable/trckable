@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest'
+import type { Report, Result } from '../../../lib/api'
+import { columnsOf, detailRows } from './detailRows'
+
+const kpis = { visitors: 1000, sessions: 1200, pageviews: 3000, bounce_rate: 0.4, avg_session_s: 60, views_per_session: 2.5, new_visitor_share: 0.5 }
+const rows = (n: number, visitors = 100) => Array.from({ length: n }, (_, i) => ({ value: `/p${i}`, visitors: visitors - i, sessions: visitors - i }))
+const result = (pages: ReturnType<typeof rows>): Result => ({ kpis, series: [], dims: { page: pages } }) as unknown as Result
+const money = (m: number) => `$${m / 100}`
+
+describe('detailRows', () => {
+  it('lists every row, not the card five', () => {
+    const r = { current: result(rows(40)) } as Report
+    expect(detailRows('pages', r, money)).toHaveLength(40)
+  })
+
+  it('says the change against the period before, and nothing without one', () => {
+    const r = { current: result(rows(3, 150)), previous: result(rows(3, 100)) } as Report
+    expect(detailRows('pages', r, money)[0].change.tag).toBe('+50%')
+    expect(detailRows('pages', { current: result(rows(3)) } as Report, money)[0].change.tag).toBe('')
+  })
+
+  it('keeps the tap that filters the page', () => {
+    const r = { current: result(rows(2)) } as Report
+    expect(detailRows('pages', r, money)[0].pick).toEqual({ dim: 'page', value: '/p0' })
+  })
+
+  it('has at most two extra columns, none for the plain tables', () => {
+    for (const t of ['pages', 'countries', 'devices', 'browsers', 'cities'] as const) expect(columnsOf(t)).toEqual([])
+    for (const t of ['sources', 'utm', 'entries', 'exits'] as const) expect(columnsOf(t).length).toBeLessThanOrEqual(2)
+  })
+})

@@ -72,22 +72,22 @@ function pickOf(dim: string | undefined, value: string): OneRow['pick'] {
   return dim === 'referrer' ? referrerPick(value) : { dim, value }
 }
 
-function bars(list: { key: string; name: string; v: number; shown: string; pick?: OneRow['pick']; row?: Row }[]): OneRow[] {
+function bars(list: { key: string; name: string; v: number; shown: string; pick?: OneRow['pick']; row?: Row }[], limit = CARD_ROWS): OneRow[] {
   const max = Math.max(1, ...list.map((r) => r.v))
-  return list.slice(0, CARD_ROWS).map(({ v, ...r }) => ({ ...r, bar: v / max }))
+  return list.slice(0, limit).map(({ v, ...r }) => ({ ...r, bar: v / max }))
 }
 
 /** The rows of a tab that reads the report: the report's tables, the goals and the money by source. */
-export function reportRows(tab: Tab, r: Report, money: (minor: number) => string): OneRow[] {
+export function reportRows(tab: Tab, r: Report, money: (minor: number) => string, limit = CARD_ROWS): OneRow[] {
   if (tab === 'goals')
-    return bars([...(r.current.goals ?? [])].filter((g) => g.visitors > 0).sort((a, b) => b.visitors - a.visitors).map((g) => ({ key: g.value, name: g.label || g.value, v: g.visitors, shown: fmtInt(g.visitors), pick: { dim: 'goal', value: g.value } })))
+    return bars([...(r.current.goals ?? [])].filter((g) => g.visitors > 0).sort((a, b) => b.visitors - a.visitors).map((g) => ({ key: g.value, name: g.label || g.value, v: g.visitors, shown: fmtInt(g.visitors), pick: { dim: 'goal', value: g.value } })), limit)
   if (tab === 'earners') {
     const list = (r.current.revenue_dims?.referrer ?? []).filter((x) => (x.revenue ?? 0) > 0).sort((a, b) => (b.revenue ?? 0) - (a.revenue ?? 0))
-    return bars(list.map((x) => ({ key: x.value, name: host(x.value) || copy.direct, v: x.revenue ?? 0, shown: money(x.revenue ?? 0), pick: referrerPick(x.value) })))
+    return bars(list.map((x) => ({ key: x.value, name: host(x.value) || copy.direct, v: x.revenue ?? 0, shown: money(x.revenue ?? 0), pick: referrerPick(x.value) })), limit)
   }
   const t = mapTable(tab, r)
   const dim = t.dim ?? PICK_DIM[tab]
-  return bars(t.rows.filter((x) => x.v > 0).map((x) => ({ key: x.val, name: x.name, v: x.v, shown: fmtInt(x.v), pick: pickOf(dim, x.val), row: x })))
+  return bars(t.rows.filter((x) => x.v > 0).map((x) => ({ key: x.val, name: x.name, v: x.v, shown: fmtInt(x.v), pick: pickOf(dim, x.val), row: x })), limit)
 }
 
 /** The funnel's steps as rows: each step's people out of the first step's. */

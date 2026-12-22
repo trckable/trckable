@@ -7,7 +7,7 @@ import { isTab, movedTo, type Tab } from './sections'
 /** Open on a table, narrowed by some filters (the page's own when none are given). */
 export function openExplore(tab: Tab = 'overview', filters?: Filter[]) {
   const cur = readView(new URLSearchParams(location.search))
-  setView({ xp: tab, xf: filters ?? cur.xf ?? cur.filters })
+  setView({ xp: tab, xf: filters ?? cur.xf ?? cur.filters, xw: undefined })
 }
 
 /** An address that narrows the site (?f=country:US) opens Explore with those filters on, where the chips show them and every table is narrowed. */
