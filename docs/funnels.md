@@ -4,7 +4,7 @@ description: "Build a funnel from pages and goals in Explore and see where peopl
 ---
 
 A funnel is the steps people take, in order, and how many get to each one. Build
-it in Explore, under Goals.
+it in Explore: the **Funnel** tab of the last card, then **Details**.
 
 ## Build one
 

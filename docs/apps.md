@@ -7,8 +7,7 @@ Every visit is counted as one of these: Desktop, iOS browser, iOS app, Android b
 
 You see it in three places:
 
-- **Overview** shows a quiet line under the visitor number, "12% used your app", once at least 5% of the people did. Tap it to look at only those visits.
-- **Explore → Devices** shows a thin bar, "How they open it", with each way, its icon and its share. Tap a part to filter by it. It appears once any visit came through an app.
+- **Explore**, the Device tab, **Details**, shows a thin bar, "How they open it", with each way, its icon and its share. Tap a part to filter by it. It appears once any visit came through an app.
 - **Live and the visitor window** name the way too: "iOS app", "Android browser", "Instagram".
 
 Filter by it with the `app` filter (`browser`, `app`, or a social app's name in lowercase such as `instagram`) and the `device_app` filter (`iOS|app`, `Android|browser`, `Desktop|app`, `instagram`). The CSV export lists the same ways as "device and app". The name of your app is never sent or kept.
