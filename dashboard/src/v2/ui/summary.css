@@ -278,6 +278,9 @@
     column-gap: 6px;
     padding-inline: 10px;
   }
+  .mk .sumrow.plain .sum-v {
+    font-size: clamp(18px, 5.4vw, 22px);
+  }
   .mk .sumrow.plain .sum:nth-child(odd)::before {
     display: none;
   }

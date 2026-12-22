@@ -655,6 +655,23 @@
     order: 1;
     margin-left: auto;
   }
+  /* Too narrow for both dates: the earlier period shortens, the × and the ⋯ keep their place. */
+  .mk .xp.xpage .xtb.bare :is(.xperiod, .pwrap.set, .pwrap.set .pill, .pl-main) {
+    min-width: 0;
+  }
+  .mk .xp.xpage .xtb.bare .pwrap.set .pill {
+    flex: 0 1 auto;
+  }
+  .mk .xp.xpage .xtb.bare .pl-main > span:first-child {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mk .xp.xpage .xtb.bare .pill-x {
+    flex: none;
+    width: 32px;
+  }
 }
 
 /* The tabs of a card are a line with an underline in both themes: the light theme's field fill is not wanted here. */
