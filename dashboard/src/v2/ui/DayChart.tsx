@@ -36,7 +36,7 @@ export function HeroChart({ c, at, onAt, layer, clean }: { c: ChartIn; at: numbe
     const away = (e: Event) => !(e.target as Element).closest('.xmo-card') && !box.current?.contains(e.target as Node) && onAt(null)
     document.addEventListener('pointerdown', away)
     return () => document.removeEventListener('pointerdown', away)
-  }, [clean, at, onAt])
+  }, [box, clean, at, onAt])
   const ph = W < 500
   const bars = clean && !clean.revenue ? undefined : c.bars
   const faces = clean && !clean.payments ? undefined : c.faces
