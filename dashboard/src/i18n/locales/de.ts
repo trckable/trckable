@@ -3773,7 +3773,7 @@ export default {
   'v2details.search': 'Suche',
   'v2details.searchLabel': (table: string) => `${table} durchsuchen`,
   'v2details.filtered': (what: string) => `Gefiltert wie die Seite: ${what}`,
-  'v2details.leftAtOnce': 'Nach einer Seite gegangen',
+  'v2details.leftAtOnce': 'Nur 1 Seite',
   'v2details.people': 'Personen',
   'v2details.change': 'Änderung',
   'v2details.nothing': 'Nichts gefunden.',

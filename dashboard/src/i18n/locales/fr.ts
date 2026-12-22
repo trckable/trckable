@@ -3771,7 +3771,7 @@ export default {
   'v2details.search': 'Recherche',
   'v2details.searchLabel': (table: string) => `Rechercher dans ${table}`,
   'v2details.filtered': (what: string) => `Filtré comme la page : ${what}`,
-  'v2details.leftAtOnce': 'Partis après une page',
+  'v2details.leftAtOnce': 'Une seule page',
   'v2details.people': 'Personnes',
   'v2details.change': 'Évolution',
   'v2details.nothing': 'Rien trouvé.',

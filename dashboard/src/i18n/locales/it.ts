@@ -3783,7 +3783,7 @@ export default {
   'v2details.search': 'Cerca',
   'v2details.searchLabel': (table: string) => `Cerca in ${table}`,
   'v2details.filtered': (what: string) => `Filtrato come la pagina: ${what}`,
-  'v2details.leftAtOnce': 'Se ne vanno dopo una pagina',
+  'v2details.leftAtOnce': 'Una sola pagina',
   'v2details.people': 'Persone',
   'v2details.change': 'Variazione',
   'v2details.nothing': 'Non c’è niente.',

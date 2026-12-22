@@ -3783,7 +3783,7 @@ export default {
   'v2details.search': 'Zoeken',
   'v2details.searchLabel': (table: string) => `Zoeken in ${table}`,
   'v2details.filtered': (what: string) => `Gefilterd zoals de pagina: ${what}`,
-  'v2details.leftAtOnce': 'Weg na één pagina',
+  'v2details.leftAtOnce': 'Eén pagina',
   'v2details.people': 'Mensen',
   'v2details.change': 'Verschil',
   'v2details.nothing': 'Niets gevonden.',
