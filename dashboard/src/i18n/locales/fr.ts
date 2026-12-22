@@ -2488,7 +2488,7 @@ export default {
   'v2explore.kc.views': 'Vues',
   'v2explore.kc.money': 'Argent',
   'v2explore.kc.uptime': 'Disponibilité',
-  'v2explore.kc.leave': 'Partis après une page',
+  'v2explore.kc.leave': 'Une seule page',
   'v2explore.asUsual': '≈ pareil',
   'v2explore.higher': 'plus haut qu’avant',
   'v2explore.noDowntime': 'aucune panne',

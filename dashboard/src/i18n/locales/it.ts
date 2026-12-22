@@ -2487,7 +2487,7 @@ export default {
   'v2explore.kc.views': 'Visualizzazioni',
   'v2explore.kc.money': 'Soldi',
   'v2explore.kc.uptime': 'Uptime',
-  'v2explore.kc.leave': 'Se ne vanno dopo una pagina',
+  'v2explore.kc.leave': 'Solo una pagina',
   'v2explore.asUsual': '≈ uguale',
   'v2explore.higher': 'più alto di prima',
   'v2explore.noDowntime': 'nessun downtime',

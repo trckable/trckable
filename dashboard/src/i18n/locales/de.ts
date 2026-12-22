@@ -2490,7 +2490,7 @@ export default {
   'v2explore.kc.views': 'Aufrufe',
   'v2explore.kc.money': 'Geld',
   'v2explore.kc.uptime': 'Verfügbarkeit',
-  'v2explore.kc.leave': 'Nach einer Seite gegangen',
+  'v2explore.kc.leave': 'Nur eine Seite',
   'v2explore.asUsual': '≈ gleich',
   'v2explore.higher': 'höher als davor',
   'v2explore.noDowntime': 'keine Ausfallzeit',

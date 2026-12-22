@@ -2487,7 +2487,7 @@ export default {
   'v2explore.kc.views': 'Weergaven',
   'v2explore.kc.money': 'Geld',
   'v2explore.kc.uptime': 'Bereikbaarheid',
-  'v2explore.kc.leave': 'Weg na één pagina',
+  'v2explore.kc.leave': 'Eén pagina',
   'v2explore.asUsual': '≈ gelijk',
   'v2explore.higher': 'hoger dan ervoor',
   'v2explore.noDowntime': 'geen downtime',
