@@ -65,7 +65,7 @@ test('Details opens the open table in full; Back and Esc close it', async ({ pag
 test('More lists the card\'s other tables and opens one in the window', async ({ page }) => {
   await open(page, 1280)
   await card(page, 'sources').getByRole('button', { name: /^More/ }).click()
-  await card(page, 'sources').locator('[data-xmore="outbound"]').click()
+  await page.getByRole('menuitem', { name: 'Links' }).click()
   await expect(win(page)).toBeVisible()
   await expect(page).toHaveURL(/x=outbound/)
   await page.keyboard.press('Escape')

@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { setShared, setSharedScope } from '../../lib/me'
 import { readView, writeView } from '../../lib/url'
 import { detailsAddress, pageAddress, windowTab } from './detailsOpen'
 import { CARDS, CHART_MORE, landing, MORE } from './onePageCards'
-import { ALL_TABS } from './sections'
+import { ALL_TABS, offered } from './sections'
 import type { Tab } from './types'
 
 describe('where every table lives', () => {
@@ -45,6 +46,11 @@ describe('an address lands on the right thing', () => {
 })
 
 describe('the window', () => {
+  it('is the owner\'s whatever the table', () => {
+    expect(windowTab({ tab: 'networks', filters: [] }, undefined)).toBe('networks')
+    expect(windowTab({ tab: 'sources', filters: [], source: 'google' }, true)).toBe('search')
+  })
+
   it('opens for a table under More from the address alone', () => {
     expect(windowTab({ tab: 'payments', filters: [] }, undefined)).toBe('payments')
   })
@@ -73,5 +79,31 @@ describe('the window', () => {
     expect(pageAddress('pages')).toMatchObject({ xp: 'pages', xw: undefined })
     expect(pageAddress('search')).toMatchObject({ xp: 'sources', xs: 'google' })
     expect(pageAddress('payments')).toMatchObject({ xp: 'overview', xw: undefined })
+  })
+})
+
+describe('a shared link', () => {
+  afterEach(() => setSharedScope())
+
+  const every = [...ALL_TABS, 'channel', 'search'] as Tab[]
+
+  it('opens no window of a table it does not offer, whatever the address says', () => {
+    setShared()
+    setSharedScope([])
+    for (const t of every) {
+      for (const xw of [undefined, true]) {
+        const w = windowTab({ tab: t, filters: [] }, xw)
+        if (w) expect(offered(w), `${t} ${xw}`).toBe(true)
+      }
+    }
+    for (const t of ['countries', 'networks', 'sales', 'payments', 'regions', 'speed', 'reading'] as Tab[]) expect(windowTab({ tab: t, filters: [] }, true), t).toBeNull()
+    expect(windowTab({ tab: 'sources', filters: [], source: 'google' }, true)).toBeNull()
+  })
+
+  it('opens only a list of the report it already has, and only where the link offers the table', () => {
+    setShared()
+    setSharedScope(['pages'])
+    const open = every.filter((t) => windowTab({ tab: t, filters: [] }, true) !== null)
+    expect(open).toEqual(['pages'])
   })
 })

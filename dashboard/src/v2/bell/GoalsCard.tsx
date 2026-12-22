@@ -30,7 +30,7 @@ export function GoalsCard({ n, sites, site, onClose }: { n: Notice; sites: Site[
 /** Explore's Goals tab over the day, on that goal's page (or the list). */
 function openGoal(s: Site, site: Site | null, day: string, goal?: string) {
   const today = dayOf(Date.now() / 1000, s.timezone)
-  const patch = { xp: 'goals', xg: goal, xf: [], ...(day && day !== today ? { period: 'custom', from: day, to: day } : { period: 'today' }) }
+  const patch = { xp: 'goals', xg: goal, xw: goal ? true : undefined, xf: [], ...(day && day !== today ? { period: 'custom', from: day, to: day } : { period: 'today' }) }
   if (site?.id === s.id) setView(patch)
   else navigate(`/${encodeURIComponent(s.domain)}${writeView({ ...readView(new URLSearchParams()), ...patch })}`)
 }

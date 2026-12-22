@@ -7,7 +7,6 @@ export const copy = defineCopy('v2details', {
   chartTables: 'The chart in tables',
   moreLabel: (card: string) => `More tables of ${card}`,
   detailsLabel: (table: string) => `Open ${table} in full`,
-  close: 'Close',
   search: 'Search',
   searchLabel: (table: string) => `Search ${table}`,
   filtered: (what: string) => `Filtered like the page: ${what}`,
@@ -17,5 +16,4 @@ export const copy = defineCopy('v2details', {
   change: 'Change',
   nothing: 'Nothing found.',
   empty: 'Nothing here in this period.',
-  tapRow: 'Tap a row to filter the page by it.',
 })

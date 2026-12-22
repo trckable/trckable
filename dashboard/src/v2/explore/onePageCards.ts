@@ -59,6 +59,9 @@ export function shownTab(id: CardId, chosen: Chosen): OneTab | null {
   return first && tabs.includes(first) ? first : (tabs[0] ?? null)
 }
 
+/** The card tabs the details window shows as one plain list read from the page's own report: no request of its own, so it is also the only window a shared link can open. */
+export const PLAIN_TABS: Tab[] = ['channel', 'sources', 'utm', 'pages', 'entries', 'exits', 'countries', 'cities', 'devices', 'browsers', 'earners']
+
 /** The tables a card holds under its More (the card's tabs are the ones it shows). The one map of where every table lives: the plan's table. */
 export const MORE: Record<CardId, Tab[]> = {
   sources: ['outbound', 'ai', 'answers', 'mentions'],
