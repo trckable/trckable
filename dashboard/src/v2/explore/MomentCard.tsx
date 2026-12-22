@@ -7,7 +7,7 @@ import './moment.css'
 interface Props {
   facts: Facts
   money: ((minor: number) => string) | null
-  /** Where the point can be opened: a mouse says so in words, a finger gets a button. */
+  /** Where the point can be opened: a mouse clicks the point or anywhere on the card, a finger gets a button of its own. */
   open: { touch: boolean; run: () => void } | null
 }
 
@@ -23,10 +23,10 @@ export function MomentCard({ facts, money, open }: Props) {
         <span key={s} className="xmo-more">{s}</span>
       ))}
       {open && !open.touch && (
-        <span className="xmo-see">
+        <button type="button" className="xmo-see" tabIndex={-1} onClick={open.run}>
           {copy.more}
           <ChevronRight size={12} aria-hidden="true" />
-        </span>
+        </button>
       )}
       {open?.touch && (
         <button type="button" className="xmo-btn" onClick={open.run}>

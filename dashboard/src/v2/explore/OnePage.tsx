@@ -67,12 +67,12 @@ export function OnePage({ x, c, tab, source, onRead }: { x: XCtx; c: DataCtx; ta
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data])
   const details = open && <Suspense fallback={null}><DetailsWindow tab={open} x={x} c={c} /></Suspense>
-  const notesHost = <NotesHost site={x.site} to={x.query.to} notes={notes.notes} onChanged={notes.load} sheet={sheet} setSheet={setSheet} />
-  // A site without a visit still opens the table its address names: Answers and AI need no visitors, nor do notes.
-  if (data && !x.site.last_event_at && data.current.kpis.visitors === 0 && x.filters.length === 0) return <><Waiting site={x.site} />{details}{notesHost}</>
+  // A site without a visit still opens the table its address names: Answers and AI need no visitors, nor do notes. Both windows
+  // stand beside the page, so the first visit changes the page under them and leaves what is open, and what is typed, alone.
+  const waiting = data && !x.site.last_event_at && data.current.kpis.visitors === 0 && x.filters.length === 0
   const nums = data ? mapNumbers(data, { money: x.money, off: c.view.compare === 'none' }) : []
   const sel = nums.find((n) => n.key === number) ?? nums[0]
-  return (
+  const page = () => (
     <div className="xop">
       {report.state === 'error' ? (
         <XError title={copy.failed} hint={report.message} onRetry={report.retry} />
@@ -96,8 +96,13 @@ export function OnePage({ x, c, tab, source, onRead }: { x: XCtx; c: DataCtx; ta
           return t && tabsOf(card.id, x.conn.rev).length > 0 ? <OneCard key={card.id} id={card.id} tab={t} report={data} x={x} c={c} onTab={(n) => choose(card.id, n)} /> : null
         })}
       </div>}
-      {details}
-      {notesHost}
     </div>
+  )
+  return (
+    <>
+      {waiting ? <Waiting site={x.site} /> : page()}
+      {details}
+      <NotesHost site={x.site} to={x.query.to} notes={notes.notes} onChanged={notes.load} sheet={sheet} setSheet={setSheet} />
+    </>
   )
 }

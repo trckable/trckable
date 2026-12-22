@@ -44,10 +44,37 @@ async function hoverBusy(page: Page) {
     const at = { x: box.x + box.width * f, y: box.y + box.height * 0.5 }
     await page.mouse.move(at.x, at.y)
     const text = (await card(page).first().textContent({ timeout: 500 }).catch(() => null)) ?? ''
-    if (peopleOf(text) > 0) return { ...at, text }
+    if (peopleOf(text) === 0 || !text) continue
+    // The card may still wait for the pointer on the point before: what it says once it has settled is what counts.
+    await page.waitForTimeout(500)
+    const said = (await card(page).first().textContent()) ?? ''
+    if (peopleOf(said) > 0) return { ...at, text: said }
   }
   throw new Error('no point with people')
 }
+
+test('the hover card waits for the mouse: it can be reached slowly, stays while the mouse is on it, and a click on it opens the point', async ({ page }) => {
+  await open(page, DAYS)
+  const at = await hoverBusy(page)
+  const box = (await card(page).boundingBox())!
+  const to = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  // A hand's pace: small steps, half a second in all.
+  for (let i = 1; i <= 12; i++) {
+    await page.mouse.move(at.x + ((to.x - at.x) * i) / 12, at.y + ((to.y - at.y) * i) / 12)
+    await page.waitForTimeout(25)
+  }
+  await page.waitForTimeout(1_500)
+  await expect(card(page)).toHaveText(at.text)
+  await page.mouse.down()
+  await page.mouse.up()
+  await expect(win(page)).toBeVisible()
+  await expect(win(page).locator('[data-sum="people"]')).toContainText(peopleOf(at.text).toLocaleString('en-US'))
+  await page.keyboard.press('Escape')
+  await expect(win(page)).toHaveCount(0)
+  // Away from the chart and the card, it goes.
+  await page.mouse.move(5, 5)
+  await expect(card(page)).toHaveCount(0)
+})
 
 test('a click on a day opens its window with the same people, four lists, one read; Esc closes it and Back works', async ({ page }) => {
   await open(page, DAYS)
