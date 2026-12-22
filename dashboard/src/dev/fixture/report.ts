@@ -1,6 +1,6 @@
 // The report API's answers, counted from a fixture's visitors the way the server counts them. Dev only.
 import type { Bucket, Day, Money, Point, Report, Result, Row } from '../../lib/api'
-import { CTYS, DEVS, NH, NS, SITES, SRCS, type SiteDef } from './data'
+import { cityOf, CTYS, DEVS, NH, NS, SITES, SRCS, type SiteDef } from './data'
 import type { Sale, World } from './engine'
 import { hash, mulberry } from './rand'
 import { BROWSERS, goalsOf, osOf, slug, visitsOf, type Visits } from './visits'
@@ -79,6 +79,8 @@ function testOf(site: SiteDef, f: Flt): Test | null {
       return yes((v, i) => CHANNEL[SRCS[v.s[i]].id] === f.value)
     case 'country':
       return yes((v, i) => CTYS[v.cty[i]].id === f.value)
+    case 'city':
+      return yes((v, i) => cityOf(CTYS[v.cty[i]].id, v.t[i]) === f.value)
     case 'device':
       return yes((v, i) => DEVS[v.dev[i]].name === f.value)
     case 'browser':
@@ -106,6 +108,8 @@ function saleTest(f: Flt, site: SiteDef): ((x: Sale) => boolean) | null {
       return yes((x) => CHANNEL[SRCS[x.s].id] === f.value)
     case 'country':
       return yes((x) => CTYS[x.cty].id === f.value)
+    case 'city':
+      return yes((x) => cityOf(CTYS[x.cty].id, x.min) === f.value)
     case 'device':
       return yes((x) => DEVS[x.dev].name === f.value)
     case 'entry_page':
@@ -170,6 +174,7 @@ function attribute(out: Result, d: Record<string, Row[] | null>, sales: Sale[], 
     channel: (x) => CHANNEL[SRCS[x.s].id],
     referrer: (x) => REFS[SRCS[x.s].id] || '',
     country: (x) => CTYS[x.cty].id,
+    city: (x) => cityOf(CTYS[x.cty].id, x.min),
     device: (x) => DEVS[x.dev].name,
     entry_page: (x) => site.pages[x.page][0],
     browser: (x) => BROWSERS[(x.cty + x.dev) % BROWSERS.length],
@@ -199,7 +204,7 @@ function resultOf(c: Ctx, v: Visits, a: number, b: number, bucket: Bucket, filte
   const nb = Math.max(1, Math.round((b - a) / step))
   const per: Acc[] = Array.from({ length: nb }, acc)
   const tot = acc()
-  const dims: Record<string, Map<string, Acc>> = { browser: new Map(), channel: new Map(), country: new Map(), device: new Map(), entry_page: new Map(), os: new Map(), referrer: new Map(), page: new Map() }
+  const dims: Record<string, Map<string, Acc>> = { browser: new Map(), channel: new Map(), country: new Map(), city: new Map(), device: new Map(), entry_page: new Map(), os: new Map(), referrer: new Map(), page: new Map() }
   const goalN = new Array<number>(v.list.length).fill(0)
   // The goal called a signup, as the server finds it: the people who reached it are counted in all and per row.
   const su = c.conn.goals ? v.list.findIndex((g) => /^(sign-?up|signed-?up|register(ed)?|create-?account)$/.test(g.key)) : -1
@@ -231,6 +236,7 @@ function resultOf(c: Ctx, v: Visits, a: number, b: number, bucket: Bucket, filte
     bump(dims.browser, BROWSERS[v.br[i]], v.np[i], v.bounced[i])
     bump(dims.channel, CHANNEL[id], v.np[i], v.bounced[i])
     bump(dims.country, CTYS[v.cty[i]].id, v.np[i], v.bounced[i])
+    bump(dims.city, cityOf(CTYS[v.cty[i]].id, v.t[i]), v.np[i], v.bounced[i])
     bump(dims.device, DEVS[v.dev[i]].name, v.np[i], v.bounced[i])
     bump(dims.entry_page, site.pages[v.pg[i]][0], v.np[i], v.bounced[i])
     bump(dims.os, osOf(v.dev[i], v.br[i]), v.np[i], v.bounced[i])
@@ -256,7 +262,7 @@ function resultOf(c: Ctx, v: Visits, a: number, b: number, bucket: Bucket, filte
   const pageRows: Row[] = [...pages.entries()]
     .map(([value, pv]): Row => ({ value, visitors: Math.round(pv * 0.8), pageviews: Math.round(pv) }))
     .sort((p, q) => (q.pageviews ?? 0) - (p.pageviews ?? 0))
-  const d: Record<string, Row[] | null> = { browser: rows(dims.browser), campaign: [], channel: rows(dims.channel), country: rows(dims.country), device: rows(dims.device), entry_page: rows(dims.entry_page), os: rows(dims.os), page: pageRows, referrer: rows(dims.referrer) }
+  const d: Record<string, Row[] | null> = { browser: rows(dims.browser), campaign: [], channel: rows(dims.channel), country: rows(dims.country), city: rows(dims.city), device: rows(dims.device), entry_page: rows(dims.entry_page), os: rows(dims.os), page: pageRows, referrer: rows(dims.referrer) }
   // How people opened the site: the desktop, phones and tablets by system, a share of them through the site's own app or a social app.
   const share = (v: string, f: number) => Math.round((d.device?.find((x) => x.value === v)?.visitors ?? 0) * f)
   const way = (value: string, visitors: number): Row => ({ ...(d.device?.[0] as Row), value, visitors })

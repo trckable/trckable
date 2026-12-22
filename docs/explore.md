@@ -28,7 +28,7 @@ there only when a change is large enough to trust, never with a filter on.
 | Goals | Goals, Funnel, Money, Customers |
 
 - Click a row to filter the whole page by it. Click a customer to open them.
-- **Details** opens the full list, with search.
+- **Details** opens the full list, with search. Country and City have a world map on top: click a country to filter by it.
 - **More** opens the card's other tables, for example Regions, Languages or
   Payments.
 

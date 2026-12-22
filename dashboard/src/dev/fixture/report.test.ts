@@ -26,6 +26,14 @@ describe('the fixture report of one hour', () => {
     const h = reportOf(c, site, { from: day, to: day, hour: 14, filters: [] })
     expect((h.current.dims.country ?? []).reduce((n, r) => n + r.visitors, 0)).toBe(h.current.kpis.visitors)
   })
+  it('puts every person in a city, and a city filter leaves only its people and its sales', () => {
+    const all = reportOf(c, site, { from: day, to: day, filters: [] }).current
+    const cities = all.dims.city ?? []
+    expect(cities.reduce((n, r) => n + r.visitors, 0)).toBe(all.kpis.visitors)
+    const one = reportOf(c, site, { from: day, to: day, filters: [{ dim: 'city', not: false, value: cities[0].value }] }).current
+    expect(one.kpis.visitors).toBe(cities[0].visitors)
+    expect(one.dims.country).toHaveLength(1)
+  })
   it('compares an hour with the same hour of the day before', () => {
     const r = reportOf(c, site, { from: day, to: day, hour: 14, compare: 'previous', filters: [] })
     const before = reportOf(c, site, { from: dateOf(c, END - 2), to: dateOf(c, END - 2), hour: 14, filters: [] })

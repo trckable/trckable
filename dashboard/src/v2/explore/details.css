@@ -86,6 +86,11 @@
 .xdw-mk.mk .xsec {
   padding-inline: 0;
 }
+/* The app count is the window's first thing: its heading starts at the top. */
+.xdw-mk.mk .xhow > .xsec {
+  margin-top: 0;
+  padding-top: 0;
+}
 .xdw-mk.mk[data-xwtab='funnels'] .xsec:first-of-type > span {
   display: none;
 }

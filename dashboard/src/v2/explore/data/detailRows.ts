@@ -41,3 +41,9 @@ export function detailRows(tab: Tab, report: Report, money: (minor: number) => s
 export function howOf(tab: Tab, r: Report): How[] {
   return tab === 'devices' ? howParts(r.current.dims.device_app) : []
 }
+
+/** The countries the map above the Countries and Cities lists shades, from the page's own report: none where nobody was placed. */
+export function mapRowsOf(tab: Tab, r: Report): Row[] {
+  if (tab !== 'countries' && tab !== 'cities') return []
+  return reportRows('countries', r, () => '', 100_000).flatMap((o) => (o.row?.code && o.row.v > 0 ? [o.row] : []))
+}

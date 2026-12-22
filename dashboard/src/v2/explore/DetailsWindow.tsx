@@ -2,17 +2,18 @@
 // card's own rows, all of them, with the change and at most two quiet columns, and a search); the funnel, the goals and
 // Google's table keep their own views, and so does everything under More. A tap on a row filters the page and closes it.
 // The shell takes what it shows as children: the moment under a click on the chart opens the same window.
-import { useState, type ReactNode } from 'react'
+import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react'
 import { Search } from 'lucide-react'
 import { Modal } from '../../kit/Modal'
 import { todayIn } from '../../lib/dates'
 import { rangeWords } from '../dayWords'
 import { copy as v2 } from '../copy'
 import { setView } from '../../lib/url'
-import { XError } from '../ui/XBits'
+import { XError, XNote } from '../ui/XBits'
+import { Loading } from '../../components/loading/Loading'
 import { copy } from './copy'
 import type { XCtx } from './ctx'
-import { columnsOf, detailRows, howOf } from './data/detailRows'
+import { columnsOf, detailRows, howOf, mapRowsOf } from './data/detailRows'
 import { usePageReport, type DataCtx, useTab } from './data/useExplore'
 import { copy as words } from './detailsCopy'
 import { closeDetails, detailsAddress, narrowFrom } from './detailsOpen'
@@ -22,12 +23,16 @@ import { copy as one } from './onePageCopy'
 import { Rows } from './OneBits'
 import { PLAIN_TABS } from './onePageCards'
 import { Card } from './SectionPage'
+import { copy as places } from './placesCopy'
 import type { Table, Tab } from './types'
+import { DbIp } from './views/DbIp'
 import { HowBar } from './views/HowBar'
 import { isPlaceTab, PlacesCard } from './views/Places'
 import { TopTiles } from './views/TopTiles'
 import { XKcsPlain } from '../ui/XKcs'
 import './details.css'
+
+const PlacesMap = lazy(() => import('./PlacesMap'))
 
 /** The card tabs that are one plain list. The funnel, the goals and Google's table keep their own views. */
 const isPlain = (tab: Tab) => PLAIN_TABS.includes(tab)
@@ -55,6 +60,8 @@ export function DetailsShell({ title, sub, onClose, search, list, tab, tools: ow
 
 function Plain({ tab, x, c, q }: { tab: Tab; x: XCtx; c: DataCtx; q: string }) {
   const r = usePageReport(c)
+  const report = r.state === 'ok' ? r.data : null
+  const onMap = useMemo(() => (report ? mapRowsOf(tab, report) : []), [tab, report])
   if (r.state === 'error') return <XError title={copy.failed} hint={r.message} onRetry={r.retry} />
   if (r.state !== 'ok') return <div className="xop-sk" aria-busy="true" aria-label={copy.loading}>{Array.from({ length: 8 }, (_, i) => <i key={i} className="sk" />)}</div>
   const all = detailRows(tab, r.data, x.money)
@@ -67,6 +74,11 @@ function Plain({ tab, x, c, q }: { tab: Tab; x: XCtx; c: DataCtx; q: string }) {
   return (
     <>
     {how.length > 0 && <HowBar parts={how} of={r.data.current.kpis.visitors} selected={valueOf(x.filters, 'device_app')} onPick={x.pick} />}
+    {onMap.length > 0 && !w && (
+      <Suspense fallback={<Loading height={190} />}>
+        <PlacesMap rows={onMap} onPick={(code) => x.pick('country', code)} />
+      </Suspense>
+    )}
     <div className="xop-rows xdw-rows" data-xcols={extra.length} data-otab-body={tab}>
       <div className="xdw-heads" aria-hidden="true">
         <span />
@@ -89,6 +101,7 @@ function Plain({ tab, x, c, q }: { tab: Tab; x: XCtx; c: DataCtx; q: string }) {
         }}
       />
     </div>
+    {(tab === 'countries' || tab === 'cities') && <XNote><DbIp label={places.credit} /></XNote>}
     </>
   )
 }

@@ -1,6 +1,6 @@
 // The API a fixture answers with, by path. Anything it does not know answers 404, and says so in the console. Dev only.
 import type { FunnelStep, Site, VerifiedSource } from '../../lib/api'
-import { CTYS, DEVS, END, GKIND, GNEW, GSC, SITES, SRCS, type SiteDef } from './data'
+import { CITY, CTYS, DEVS, END, GKIND, GNEW, GSC, SITES, SRCS, type SiteDef } from './data'
 import { customerDetail, customerList } from './customers'
 import {
   CHANNEL_OF,
@@ -161,17 +161,6 @@ function siteJson(c: Ctx, s: SiteDef): Site {
     out.down_cause = 'no answer'
   }
   return out
-}
-
-const CITY: Record<string, string[]> = {
-  US: ['Austin', 'Brooklyn', 'Seattle'],
-  DE: ['Berlin', 'Hamburg', 'Munich'],
-  GB: ['Leeds', 'Bristol', 'Glasgow'],
-  IN: ['Pune', 'Bengaluru', 'Hyderabad'],
-  FR: ['Lyon', 'Nantes', 'Lille'],
-  NL: ['Utrecht', 'Rotterdam', 'Eindhoven'],
-  CA: ['Toronto', 'Montreal', 'Calgary'],
-  AL: ['Tirana', 'Durrës', 'Shkodër'],
 }
 
 function events(c: Ctx, id: string, limit: number) {
