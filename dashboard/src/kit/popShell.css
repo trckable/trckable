@@ -99,7 +99,7 @@
 }
 
 /* The rows: one hover, one selected. */
-html:root .pshell :is(.nf, .xtile, .lrow, button[role='menuitem']):is(:hover, :focus-visible) {
+html:root .pshell :is(.nf, .lrow, button[role='menuitem']):is(:hover, :focus-visible) {
   background: var(--pop-hover);
 }
 html:root .pshell :is(button[role='menuitem'][data-act], [aria-selected='true'], [aria-current='true']) {
