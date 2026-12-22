@@ -1,0 +1,90 @@
+// Explore as one page: the filters on top, four numbers (tap one and the chart shows it), the chart, and four cards with
+// tabs. One deep report feeds the numbers, the chart and the cards that read it; the cards that read their own (Google's
+// searches, the funnel) ask when their tab is opened.
+import { Suspense, useEffect, useState } from 'react'
+import { Area } from '../../kit/Area'
+import { Waiting } from '../ui/Waiting'
+import { XError } from '../ui/XBits'
+import { SummaryCards } from '../ui/SummaryCards'
+import { copy } from './copy'
+import type { XCtx } from './ctx'
+import { type DataCtx, usePageReport } from './data/useExplore'
+import { mapNumbers, type Num, type NumberKey } from './data/onePage'
+import { copy as words } from './onePageCopy'
+import { CARDS, type CardId, type Chosen, type OneTab, placeOf, recall, remember, shownTab, tabsOf } from './onePageCards'
+import { OneCard } from './OneCard'
+import type { Tab } from './types'
+import { OverviewChart } from './views/chartChunk'
+
+function Numbers({ nums, on, onPick }: { nums: Num[]; on: NumberKey; onPick: (k: NumberKey) => void }) {
+  return (
+    <SummaryCards
+      items={nums.map((n) => ({ key: n.key, data: n.key, icon: n.icon, label: n.label, val: n.val, tag: n.tag, tone: n.tone, on: n.key === on, onClick: () => onPick(n.key) }))}
+    />
+  )
+}
+
+function Line({ n }: { n: Num }) {
+  if (n.series.length < 2) return <p className="mk-quiet xop-noline">{words.noLine}</p>
+  return <Area values={n.series} was={n.was.length > 1 ? n.was : undefined} color="var(--mk-lime)" />
+}
+
+export function OnePage({ x, c, tab, source, onRead }: { x: XCtx; c: DataCtx; tab: Tab; source?: string; onRead: () => void }) {
+  const report = usePageReport(c)
+  const [number, setNumber] = useState<NumberKey>('people')
+  const [chosen, setChosen] = useState<Chosen>(() => recall(c.site.id))
+  // The tab an address named: shown over the person's own choice, until they choose.
+  const [named, setNamed] = useState<Chosen>({})
+  const choose = (card: CardId, t: OneTab) => {
+    setNamed((o) => ({ ...o, [card]: undefined }))
+    setChosen((o) => {
+      const next = { ...o, [card]: t }
+      remember(c.site.id, next)
+      return next
+    })
+  }
+  // An address that names a card's table (?x=pages) opens that tab, once for each address (the choice is not kept for it).
+  const want = placeOf(tab, source)
+  const asked = `${tab}|${source ?? ''}`
+  const [seen, setSeen] = useState<string | null>(null)
+  if (seen !== asked) {
+    setSeen(asked)
+    setNamed(want ? { [want.card]: want.tab } : {})
+  }
+  const data = report.state === 'ok' ? report.data : null
+  useEffect(() => {
+    if (data) onRead()
+    // Each answer moves the time the page says it was read.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data])
+  if (data && !x.site.last_event_at && data.current.kpis.visitors === 0 && x.filters.length === 0) return <Waiting site={x.site} />
+  const nums = data ? mapNumbers(data, { money: x.money, off: c.view.compare === 'none' }) : []
+  const sel = nums.find((n) => n.key === number) ?? nums[0]
+  return (
+    <div className="xop">
+      {report.state === 'error' ? (
+        <XError title={copy.failed} hint={report.message} onRetry={report.retry} />
+      ) : (
+        <section className="xop-top">
+          {data ? <Numbers nums={nums} on={sel.key} onPick={setNumber} /> : <div className="xop-numsk"><i className="sk" /><i className="sk" /><i className="sk" /><i className="sk" /></div>}
+          <div className="xop-chart" data-xchart={sel?.key}>
+            {data && sel && (sel.key === 'people' ? (
+              <Suspense fallback={<i className="sk xop-chartsk" />}>
+                <OverviewChart x={x} report={data} />
+              </Suspense>
+            ) : (
+              <Line n={sel} />
+            ))}
+            {!data && <i className="sk xop-chartsk" />}
+          </div>
+        </section>
+      )}
+      {report.state !== 'error' && <div className="xcards xop-cards">
+        {CARDS.map((card) => {
+          const t = shownTab(card.id, { ...chosen, ...(named[card.id] ? { [card.id]: named[card.id] } : {}) })
+          return t && tabsOf(card.id).length > 0 ? <OneCard key={card.id} id={card.id} tab={t} report={data} x={x} c={c} onTab={(n) => choose(card.id, n)} /> : null
+        })}
+      </div>}
+    </div>
+  )
+}

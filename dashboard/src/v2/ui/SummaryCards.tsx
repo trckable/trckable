@@ -33,6 +33,8 @@ export interface SumItem {
   /** A quiet line of its own under the card's last line, that filters when tapped. */
   chip?: { text: string; on: boolean; onClick: () => void }
   onClick?: () => void
+  /** A card that picks something: the one picked now. */
+  on?: boolean
   data?: string
 }
 
@@ -79,7 +81,7 @@ export function SummaryCards({ items }: { items: SumItem[] }) {
       <div className="sumrow">
         {items.map((k) =>
           k.onClick ? (
-            <button key={k.key} type="button" className={`sum tap ${k.tone === 'dn' ? 'dn' : ''}`} data-sum={k.data} onClick={k.onClick}>
+            <button key={k.key} type="button" className={`sum tap ${k.tone === 'dn' ? 'dn' : ''}${k.on ? ' on' : ''}`} data-sum={k.data} aria-pressed={k.on} onClick={k.onClick}>
               <Body k={k} />
             </button>
           ) : (

@@ -485,3 +485,120 @@
 .mk .xsrc-ph h3 { flex: 1; min-width: 0; margin: 0; font-size: 14px; font-weight: 650; }
 .mk .xsrc-x { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 8px; background: none; color: var(--mk-muted); cursor: pointer; }
 .mk .xsrc-x:hover { color: var(--mk-text); background: var(--mk-line); }
+
+/* The one page: the numbers and their chart in one card, then four cards of five rows each. Every part keeps its height
+   while its numbers load or its tab changes, so nothing under it moves. */
+.mk .xop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mk-s4);
+  min-width: 0;
+}
+.mk .xop-top {
+  min-width: 0;
+  padding: var(--mk-s3) var(--mk-s4) var(--mk-s4);
+  border: 1px solid var(--mk-line);
+  border-radius: 16px;
+  background: var(--mk-card);
+}
+.mk .xop-top .xkw .sumrow {
+  margin: 0 0 var(--mk-s3);
+}
+.mk .xop-numsk {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--mk-s2);
+  margin-bottom: var(--mk-s3);
+}
+.mk .xop-numsk .sk {
+  height: 109px;
+}
+/* The room the chart takes once drawn (its own height, its head and its legend), held while it comes. */
+.mk .xop-chart {
+  min-width: 0;
+  min-height: 350px;
+}
+.mk .xop-chart .kit-area {
+  display: block;
+  height: 160px;
+}
+.mk .xop-chart .kit-area svg {
+  width: 100%;
+  height: 100%;
+}
+.mk .xop-chartsk {
+  height: 350px;
+}
+.mk .xop-noline {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+  margin: 0;
+}
+.mk .xop-card .xcp-b {
+  min-height: 304px;
+  box-sizing: border-box;
+}
+.mk .xop-rows {
+  display: flex;
+  flex-direction: column;
+  min-height: 210px;
+}
+.mk .xop .xop-rows > .xop-row.xrw {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.mk .xop-row .mk-n {
+  min-width: 36px;
+}
+.mk .xop-row.sel .mk-bar {
+  background: color-mix(in srgb, var(--mk-lime) 16%, var(--mk-band));
+}
+.mk .xop-sk {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mk .xop-sk .sk {
+  height: 38px;
+}
+.mk .xop-empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 190px;
+  padding: var(--mk-s3);
+  color: var(--mk-muted);
+  text-align: center;
+  font-size: 13px;
+}
+.mk .xop-empty p {
+  margin: 0;
+}
+.mk .xop-from {
+  margin: var(--mk-s2) 0 0;
+  font-size: 12px;
+  color: var(--mk-muted);
+}
+@media (--xs) {
+  .mk .xop .xop-rows > .xop-row.xrw {
+    min-height: 48px;
+  }
+  .mk .xop-rows {
+    min-height: 250px;
+  }
+  .mk .xop-card .xcp-b {
+    min-height: 344px;
+  }
+  .mk .xop-numsk {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mk .xop-chart {
+    min-height: 232px;
+  }
+  .mk .xop-chartsk {
+    height: 232px;
+  }
+}

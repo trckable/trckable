@@ -42,6 +42,9 @@ import { dateFmt } from '../../../lib/format'
 /** The people of this period are counted once per day: a site without cookies, over more than one day. */
 const once = (c: DataCtx) => countedOncePerDay(c.site.cookieless, diffDays(c.range.from, c.range.to) + 1)
 const query = (c: DataCtx, filters: Filter[] = c.filters): ReportQuery => ({ ...queryOf({ ...c.view, filters }, c.range), deep: true, limit: EXPLORE_ROWS })
+/** The one page's read: the deep report, which numbers, chart and the first three cards are all drawn from. */
+export const loadPage = (c: DataCtx, signal: AbortSignal): Promise<Report> => cachedReport(c.site.id, query(c), undefined, signal)
+
 /** Overview and What changed read only pages, sources and the other plain breakdowns, never the deep ones, so they ask for the lighter report and it comes back sooner. */
 const plainQuery = (c: DataCtx): ReportQuery => ({ ...query(c), deep: false })
 

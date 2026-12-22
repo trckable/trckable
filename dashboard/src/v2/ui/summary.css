@@ -199,3 +199,11 @@
   border-radius: 3px;
   background: var(--mk-blue);
 }
+/* A card that picks one of a few things (the one page's numbers): the one picked is lifted. */
+.mk .sum.tap.on {
+  background: var(--mk-sel);
+  border-color: var(--mk-line);
+}
+.mk .sum.tap.on .sum-l {
+  color: var(--mk-text);
+}

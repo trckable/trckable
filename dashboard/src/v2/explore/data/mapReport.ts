@@ -2,6 +2,7 @@
 import type { KPIs, Report, Result, Row as ApiRow, ScrollReport } from '../../../lib/api'
 import type { ISODate } from '../../../lib/dates'
 import { countryName, fmtDuration, fmtFixed, fmtInt, fmtPct, languageName, zoneName } from '../../../lib/format'
+import { channelLabel } from '../../../lib/palette'
 import { plainSpan } from '../../../lib/plainSpan'
 import { baseEnough, tooFew } from '../../../lib/thin'
 import { compareOf, whyNot } from '../../briefing/compare'
@@ -117,6 +118,7 @@ const LEAVES = new Set(['entry_page', 'exit_page'])
 const TABLES: Partial<Record<Tab, TableCfg>> = {
   pages: { key: 'page', dim: 'page', name: (v) => v },
   sources: { key: 'referrer', dim: 'referrer', name: (v) => host(v) || copy.direct },
+  channel: { key: 'channel', dim: 'channel', name: (v) => channelLabel(v) },
   utm: { key: 'campaign', dim: 'campaign', name: (v) => v },
   countries: { key: 'country', dim: 'country', name: countryName, code: true },
   devices: { key: 'device', dim: 'device', name: (v) => v },

@@ -25,6 +25,8 @@ interface ToolbarProps {
   /** Where the period has no pill of its own to carry it (a shared page): the time the numbers were read, as a line in the row. */
   updated?: ReactNode
   noTabs?: boolean
+  /** The one page: no title and no menu of sections, only the period and the menu of the rest. */
+  bare?: boolean
   /** Opens the menu of sections, where it is a drawer: the name is then a heading, not a menu. */
   onDrawer?: () => void
   section: Section
@@ -91,18 +93,20 @@ export function Toolbar(p: ToolbarProps) {
   return (
     <>
       <div className="xtb">
-        {p.onDrawer && (
+        {!p.bare && p.onDrawer && (
           <button type="button" className="xb xdrawer-open" aria-label={copy.sections} onClick={p.onDrawer}>
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
           </button>
         )}
-        <span className={`xtitle${p.onDrawer ? ' on-drawer' : ''}`} data-xtitle={p.section}>
-          <XIco name={p.section} />
-          <b>{name}</b>
-        </span>
+        {!p.bare && (
+          <span className={`xtitle${p.onDrawer ? ' on-drawer' : ''}`} data-xtitle={p.section}>
+            <XIco name={p.section} />
+            <b>{name}</b>
+          </span>
+        )}
         <VerifiedBadge verified={p.verified} slot={slotOfSection(p.section)} />
-        {p.noTabs && <span className="xtitle-sub" title={sub}>{sub}</span>}
-        {!p.onDrawer && <XMenu
+        {!p.bare && p.noTabs && <span className="xtitle-sub" title={sub}>{sub}</span>}
+        {!p.bare && !p.onDrawer && <XMenu
           id="pick"
           cls="xpw"
           pick

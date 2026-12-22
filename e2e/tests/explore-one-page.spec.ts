@@ -1,0 +1,118 @@
+// Explore as one page: four numbers, one chart, four cards with tabs. One report read feeds the numbers, the chart and the
+// first three cards; a tapped row filters all of it, and the chip takes it off; nothing moves when a tab changes.
+import { expect, test, type Page } from './fixtures'
+import { API, HISTORY_DOMAIN } from '../playwright.config'
+import { H, newSite, visit } from './audit-kit'
+import { session } from './session'
+
+test.skip(({ browserName }) => browserName !== 'chromium', 'one engine is enough for the layout')
+
+let cookie = ''
+test.beforeAll(async () => {
+  cookie = await session('explore-one-page')
+})
+
+const URL = `${API}/${HISTORY_DOMAIN}?view=briefing&period=7d&v=`
+
+async function open(page: Page, width: number, query = '&x=overview') {
+  await page.setViewportSize({ width, height: 900 })
+  await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])
+  await page.goto(URL + query)
+  await expect(page.locator('.xop-card')).toHaveCount(4, { timeout: 30_000 })
+  await expect(page.locator('.xop-card .xop-sk')).toHaveCount(0)
+  await expect(page.locator('.xop-chart .chwrap')).toBeVisible()
+}
+
+const card = (page: Page, id: string) => page.locator(`.xop-card[data-xone="${id}"]`)
+const on = (page: Page, id: string) => card(page, id).locator('[role=tab][aria-selected=true]')
+
+test('opens as one page with one report read: the numbers, the chart and four cards', async ({ page }) => {
+  const reads: string[] = []
+  page.on('request', (r) => {
+    if (/\/report\?/.test(r.url()) && r.url().includes('deep=1')) reads.push(r.url())
+  })
+  await open(page, 1280)
+  await expect(page.locator('[data-sum="people"]')).toBeVisible()
+  // No payments and no signup goal here: those numbers are left out, not shown as zero.
+  await expect(page.locator('[data-sum="money"], [data-sum="signups"]')).toHaveCount(0)
+  await expect(page.locator('.xop-chart')).toBeVisible()
+  await expect(on(page, 'sources')).toHaveText('Referrer')
+  await expect(on(page, 'pages')).toHaveText('Pages')
+  await expect(on(page, 'audience')).toHaveText('Country')
+  await expect(on(page, 'goals')).toHaveText('Goals')
+  await page.waitForTimeout(800)
+  expect(reads).toHaveLength(1)
+})
+
+test('a tapped row filters the whole page and the chip takes it off', async ({ page }) => {
+  await open(page, 1280)
+  // The number rolls digit by digit: its text is read as one run of digits.
+  const people = () => page.locator('[data-sum="people"] .sum-v').evaluate((e) => (e.textContent ?? '').replace(/\D/g, ''))
+  const all = await people()
+  const row = card(page, 'pages').locator('.xop-row[data-xv="/pricing"]')
+  await row.click()
+  await expect(page.locator('.xchip2')).toContainText('Page')
+  await expect(page).toHaveURL(/xf=page/)
+  await expect(row).toHaveClass(/sel/)
+  await expect.poll(people).not.toBe(all)
+  await page.locator('.xchip2 button').click()
+  await expect(page.locator('.xchip2')).toHaveCount(0)
+  await expect.poll(people).toBe(all)
+})
+
+test('an address picks the tab, and a chosen tab is remembered for the site', async ({ page }) => {
+  await open(page, 1280, '&x=exits')
+  await expect(on(page, 'pages')).toHaveText('Exit')
+  await card(page, 'audience').getByRole('tab', { name: 'Device' }).click()
+  await open(page, 1280)
+  await expect(on(page, 'audience')).toHaveText('Device')
+  await expect(on(page, 'pages')).toHaveText('Pages')
+})
+
+test('Keyword asks to connect Google where it is not, and a tab change moves nothing', async ({ page }) => {
+  await open(page, 1280)
+  const boxes = () => page.evaluate(() => [...document.querySelectorAll('.xop-top, .xop-card')].map((e) => e.getBoundingClientRect().height))
+  const before = await boxes()
+  await card(page, 'sources').getByRole('tab', { name: 'Keyword' }).click()
+  await expect(card(page, 'sources').locator('.xop-empty')).toContainText('Search Console')
+  await expect(card(page, 'sources').getByRole('button', { name: 'Connect' })).toBeVisible()
+  expect(await boxes()).toEqual(before)
+  for (const t of ['Channel', 'Campaign', 'Referrer']) {
+    await card(page, 'sources').getByRole('tab', { name: t }).click()
+    expect(await boxes()).toEqual(before)
+  }
+})
+
+for (const width of [360, 390, 768, 1024, 1280, 1920]) {
+  test(`at ${width} px nothing scrolls sideways`, async ({ page }) => {
+    await open(page, width)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+    const cols = await page.evaluate(() => new Set([...document.querySelectorAll('.xop-card')].map((e) => Math.round(e.getBoundingClientRect().left))).size)
+    expect(cols).toBe(width < 1024 ? 1 : 2)
+  })
+}
+
+test('a long domain stays inside the page', async ({ page }) => {
+  await open(page, 390)
+  await page.evaluate(() => {
+    const el = document.querySelector('.xop-row .mk-bar > span')
+    if (el) el.textContent = 'a-very-long-subdomain.of-some-extremely-long-site-name.example.com/with/a/path/that/goes/on'
+  })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+})
+
+test('a shared link reads the same page, with only what the report fills', async ({ page, browser }) => {
+  await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])
+  const site = await newSite(page, 'onepageshare')
+  for (let i = 0; i < 4; i++) await visit(page.request, site, i % 2 ? '/pricing' : '/home')
+  const made = await page.request.post(`${API}/api/v1/sites/${site.id}/shares`, { headers: H, data: { name: 'Team' } })
+  const url = ((await made.json()) as { url: string }).url
+  const reader = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+  const tab = await reader.newPage()
+  await tab.goto(url)
+  await expect(tab.locator('.xop-card').first()).toBeVisible({ timeout: 20_000 })
+  // Google's searches are the site's own people's: not offered on a link.
+  await expect(tab.getByRole('tab', { name: 'Keyword' })).toHaveCount(0)
+  await expect(tab.getByRole('button', { name: /^Connect/ })).toHaveCount(0)
+  await reader.close()
+})

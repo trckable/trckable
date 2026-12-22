@@ -35,13 +35,14 @@ const EVERY: Record<Section, Tab[]> = {
 }
 
 /** What a shared link can read: the report alone (the public endpoint answers nothing else), so its tables and the payments the report carries. */
-const SHARED: Tab[] = ['overview', 'pages', 'sources', 'utm', 'countries', 'devices', 'browsers', 'sales', 'earners']
+const SHARED: Tab[] = ['overview', 'pages', 'sources', 'channel', 'utm', 'countries', 'devices', 'browsers', 'sales', 'earners']
 
 /** The parts of a link a person switches on and off (lib/me) were named before the menu had seven: Places and Tech are Audience now, and the tables that moved to Goals & sales still answer for the section they came from. */
 const LINK_KEY: Partial<Record<Tab, string>> = {
   ...Object.fromEntries(['countries', 'regions', 'cities', 'timezones', 'languages', 'people', 'revmap'].map((t) => [t, 'places'])),
   ...Object.fromEntries(['devices', 'browsers', 'networks', 'bversion', 'screens'].map((t) => [t, 'tech'])),
   earners: 'sources',
+  channel: 'sources',
   sells: 'pages',
 }
 
@@ -91,8 +92,11 @@ export const relatedTo = (s: Section): Section[] => RELATED[s].filter((r) => TAB
 
 export const ALL_TABS: Tab[] = SECTIONS.flatMap((s) => EVERY[s])
 
+/** Tables only the one page has: Channel is a tab of its Sources card, with no page of its own. */
+const ON_PAGE: Tab[] = ['channel']
+
 /** Whether an address's word for a table (?x=pages) is one. A link to Networks is followed before the report says whether any visit named a provider; the table then says it has none. */
-export const isTab = (v: string | undefined): v is Tab => !!v && (ALL_TABS as string[]).includes(v) && (v === 'networks' || offered(v as Tab))
+export const isTab = (v: string | undefined): v is Tab => !!v && ([...ALL_TABS, ...ON_PAGE] as string[]).includes(v) && (v === 'networks' || offered(v as Tab))
 
 /** The tables that set two periods side by side; the rest read this period alone. */
 export const compares = (t: Tab) => !HOSTED.includes(t) && !['speed', 'outbound', 'mentions', 'answers', 'sales', 'quality', 'paths', 'networks'].includes(t)
