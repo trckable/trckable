@@ -642,6 +642,16 @@
   background: var(--mk-lime) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.5l2.5 2.5L11 4' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / 12px no-repeat;
 }
 
+/* The one page's top row: the date and the ⋯ are one size. */
+.mk .xp.xpage .xtb.bare :is(.pill, .pill-x, .xmore) {
+  height: 44px;
+  min-height: 44px;
+}
+.mk .xp.xpage .xtb.bare .xmore {
+  width: 44px;
+  padding: 0;
+  justify-content: center;
+}
 /* The one page's top row: the date and the ⋯ on one line, the ⋯ at the right, on a narrow screen too. */
 @media (--sm-down) {
   .mk .xp.xpage .xtb.bare {
