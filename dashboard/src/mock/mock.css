@@ -945,12 +945,12 @@ body:has(#xscrim.on) .mk .xscrim:has(+ .cd){background:color-mix(in srgb,var(--m
 .mk .xm.xmenu{width:330px}
 .mk .xw.r .xm{left:auto;right:0}
 .mk .xgl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mk-muted);padding:var(--mk-s2) var(--mk-s3) 2px}
-.mk .xmi,.mk .xri{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:var(--mk-s3);width:100%;min-height:40px;padding:var(--mk-s1) var(--mk-s3);border-radius:10px;cursor:pointer;color:var(--mk-text);font-size:13.5px}
-.mk .xmi.on .xi,.mk .xri.on .xi{color:var(--mk-lime)}
+.mk .xmi{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:var(--mk-s3);width:100%;min-height:40px;padding:var(--mk-s1) var(--mk-s3);border-radius:10px;cursor:pointer;color:var(--mk-text);font-size:13.5px}
+.mk .xmi.on .xi{color:var(--mk-lime)}
 .mk .xmi[disabled]{opacity:.4;cursor:default}
-.mk .xmi .xi,.mk .xri .xi{width:18px;height:18px;flex:none;color:var(--mk-muted)}
-.mk .xmi .mt2,.mk .xri .mt2{display:block;min-width:0;flex:1}
-.mk .xmi .nm,.mk .xri .nm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk .xmi .xi{width:18px;height:18px;flex:none;color:var(--mk-muted)}
+.mk .xmi .mt2{display:block;min-width:0;flex:1}
+.mk .xmi .nm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mk .xmi .d{display:block;font-size:12px;color:var(--mk-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mk .xmi .xv{margin-left:auto;font-size:13px;color:var(--mk-muted)}
 .mk .xmi.back{color:var(--mk-muted)}
@@ -978,12 +978,6 @@ body:has(#xscrim.on) .mk .xscrim:has(+ .cd){background:color-mix(in srgb,var(--m
 .mk .xsub[data-more=start]{-webkit-mask-image:linear-gradient(270deg,currentColor calc(100% - 28px),transparent);mask-image:linear-gradient(270deg,currentColor calc(100% - 28px),transparent)}
 .mk .xsub[data-more=both]{-webkit-mask-image:linear-gradient(90deg,transparent,currentColor 28px,currentColor calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,currentColor 28px,currentColor calc(100% - 28px),transparent)}
 .mk .xlay{display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--mk-s6);align-items:start}
-.mk .xrail{position:sticky;top:0;padding-top:var(--mk-s4);display:flex;flex-direction:column;gap:1px}
-.mk .xrail .xgl{padding-top:var(--mk-s4)}
-.mk .xrail .xgl:first-child{padding-top:0}
-.mk .xri{min-height:36px;color:var(--mk-muted)}
-.mk .xrail .xri.sub{padding-inline-start:calc(var(--mk-s3) + 18px)}
-.mk .xri.on{color:var(--mk-text)}
 .mk .xp.full .xpw{display:none}
 .mk .xp.full .xlay .xtb{margin-top:var(--mk-s4)}
 @media (--xs){
@@ -1041,8 +1035,6 @@ body:has(#xscrim.on) .mk .xscrim:has(+ .cd){background:color-mix(in srgb,var(--m
 .mk .xmx:hover{background:var(--mk-hov);color:var(--mk-red)}
 .mk .xgrab{display:none}
 .mk .xmi[role=menuitemradio].on::after{content:"\2713";margin-left:auto;color:var(--mk-lime);font-size:13px}
-.mk .xri{position:relative}
-.mk .xri.on::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:2px;border-radius:2px;background:var(--mk-lime)}
 .mk .xsk{display:flex;flex-direction:column;gap:var(--mk-s2);margin-top:var(--mk-s3)}
 .mk .sk{display:block;border-radius:10px;background:linear-gradient(90deg,var(--mk-sk3) 25%,var(--mk-sel) 50%,var(--mk-sk3) 75%);background-size:300% 100%;animation:mk-skm 1.2s linear infinite}
 .mk .sk.sh{height:14px;width:30%;margin-bottom:var(--mk-s2)}
@@ -1345,15 +1337,15 @@ body:has(#xscrim.on) .mk .xscrim:has(+ .cd){background:color-mix(in srgb,var(--m
    a key reached (focus, or the palette's cursor); while the mouse has a row, the key's row is clear. The chosen row (.on) is told by its
    colour and check, not by a fill. */
 .mk{--mk-row-gap:2px;--mk-row-pad:var(--mk-s1) var(--mk-s3);--mk-row-h:40px;--mk-row-act:var(--mk-sel)}
-.mk :is(.mk-menu,.palbox) :is(.mi,.xmi,.xri,.pi){box-sizing:border-box;min-height:var(--mk-row-h);padding:var(--mk-row-pad);margin-top:var(--mk-row-gap);border-radius:var(--mk-rc);outline:0}
-.mk :is(.mk-menu,.palbox) :is(.mi,.xmi,.xri,.pi):first-child,.mk :is(.dom-list,.site-group)>:is(.mi,li){margin-top:0}
-.mk :is(.mk-menu,.palbox) :is(.mi,.xmi,.xri) :is(.nm){line-height:20px}
-.mk :is(.mk-menu,.palbox) :is(.mi,.xmi,.xri) .d{line-height:16px;margin-top:0}
-.mk :is(.mk-menu,.palbox) :is(.mi,.xmi,.xri):has(.d) :is(.xi,.mkwrap){align-self:flex-start}
+.mk :is(.mk-menu,.palbox) :is(.mi,.xmi,.pi){box-sizing:border-box;min-height:var(--mk-row-h);padding:var(--mk-row-pad);margin-top:var(--mk-row-gap);border-radius:var(--mk-rc);outline:0}
+.mk :is(.mk-menu,.palbox) :is(.mi,.xmi,.pi):first-child,.mk :is(.dom-list,.site-group)>:is(.mi,li){margin-top:0}
+.mk :is(.mk-menu,.palbox) :is(.mi,.xmi) :is(.nm){line-height:20px}
+.mk :is(.mk-menu,.palbox) :is(.mi,.xmi) .d{line-height:16px;margin-top:0}
+.mk :is(.mk-menu,.palbox) :is(.mi,.xmi):has(.d) :is(.xi,.mkwrap){align-self:flex-start}
 .mk :is(.mk-menu,.palbox) .xmi:has(.d) .xi{margin-top:1px}
-.mk .xmi.on .nm,.mk .xri.on .nm{color:var(--mk-lime)}
-.mk :is(.mi,.xmi,.xri,.nf)[data-act],.mk :is(.mi,.xmi,.xri,.nf):focus-visible{background:var(--mk-row-act)}
-.mk :is(.mk-menu,.palbox):has([data-act]) :is(.mi,.xmi,.xri,.nf):focus-visible:not([data-act]){background:none}
+.mk .xmi.on .nm{color:var(--mk-lime)}
+.mk :is(.mi,.xmi,.nf)[data-act],.mk :is(.mi,.xmi,.nf):focus-visible{background:var(--mk-row-act)}
+.mk :is(.mk-menu,.palbox):has([data-act]) :is(.mi,.xmi,.nf):focus-visible:not([data-act]){background:none}
 .mk :is(.mk-menu,.palbox) .pgh:first-child,.mk :is(.mk-menu,.palbox) .xgl:first-child{padding-top:var(--mk-s1)}
 .mk :is(.mk-menu,.palbox) .xgl{padding-top:var(--mk-s3);padding-bottom:var(--mk-s1)}
 .mk .palbox .pgh{padding-top:var(--mk-s3);padding-bottom:var(--mk-s1)}

@@ -5,7 +5,7 @@ import { useEffect } from 'react'
 
 // A site row or a heading in the site menu is one row with its buttons (↗, ⋯), so the mark sits on the whole of it.
 const WHOLE = '.mk .sitelist .site-row, .mk .sitelist .site-head'
-const ROWS = '.mk .mi, .mk .xmi, .mk .xri, .mk .nf, .pop.more-menu button[role="menuitem"]'
+const ROWS = '.mk .mi, .mk .xmi, .mk .nf, .pop.more-menu button[role="menuitem"]'
 
 export function useActiveRow() {
   useEffect(() => {

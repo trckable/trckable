@@ -109,3 +109,30 @@ func testConverts(t *testing.T, q Q) {
 	}
 	eq(t, "converts not asked", len(r.Converts), 0)
 }
+
+func TestSignupsPerBucketOfTheChart(t *testing.T) { both(t, testSignupSeries) }
+
+func testSignupSeries(t *testing.T, q Q) {
+	p := sep10
+	p.SignupGoal = "signup"
+	p.Bucket = "hour"
+	r, err := q.Report(context.Background(), p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var sum int64
+	for _, pt := range r.Series {
+		sum += pt.Signups
+	}
+	// One person signed up, in one bucket: the total rule is the number shown.
+	eq(t, "signups in the buckets", sum, r.Signup.Visitors)
+	// Goals off (no signup goal): no figure on any bucket.
+	p.SignupGoal = ""
+	r, err = q.Report(context.Background(), p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, pt := range r.Series {
+		eq(t, "bucket without a signup goal", pt.Signups, int64(0))
+	}
+}

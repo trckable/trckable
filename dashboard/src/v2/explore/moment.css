@@ -1,0 +1,120 @@
+/* The chart's hover card and the lists of a picked moment. */
+.mk .xmo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 132px;
+}
+.mk .xmo-when,
+.mk .xmo-vs,
+.mk .xmo-more {
+  color: var(--mk-muted);
+  font-size: 12px;
+}
+.mk .xmo-lead {
+  color: var(--mk-text);
+  font-size: 15px;
+  font-weight: 600;
+}
+.mk .xmo-see {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 4px;
+  color: var(--mk-axis);
+  font-size: 11.5px;
+}
+.mk svg#chart[data-open] {
+  cursor: pointer;
+}
+/* The tip lets the pointer through; its one row takes it back. Quiet: a soft fill, the word and an arrow, 44 px tall. */
+.mk .xmo-btn {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--mk-band);
+  color: var(--mk-text);
+  font-size: 13px;
+  font-weight: 500;
+}
+.mk .xmo-lists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--mk-s2, 12px);
+}
+.mk .xmo-list h4 {
+  margin: 0 0 6px;
+  color: var(--mk-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.mk .xmo-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mk .xmo-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+}
+.mk .xmo-row .mk-n {
+  min-width: 36px;
+  text-align: right;
+}
+.mk .xmo-none {
+  color: var(--mk-muted);
+  font-size: 12.5px;
+}
+.mk .xmo-sk {
+  min-height: 150px;
+}
+[data-xmo='devices'] .mk-bar > span {
+  text-transform: capitalize;
+}
+.mk .xmo-sk .sk {
+  height: 28px;
+}
+@media (max-width: 520px) {
+  .mk .xmo-lists {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* A row of a list: the name over a bar as long as its share, the count on the right (as the page's cards draw it). */
+.mk .xmo-row .mk-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--mk-band);
+  overflow: hidden;
+}
+.mk .xmo-row .mk-bar > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  height: 100%;
+  min-width: 4px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--mk-soft) 58%, transparent), color-mix(in srgb, var(--mk-soft) 26%, transparent));
+}
+.mk .xmo-row .mk-bar > span {
+  position: relative;
+  z-index: 1;
+  padding: 0 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mk-text);
+}

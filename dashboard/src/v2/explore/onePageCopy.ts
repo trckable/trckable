@@ -4,7 +4,6 @@ import { defineCopy } from '../../i18n'
 export const copy = defineCopy('v2onepage', {
   numbers: 'Numbers',
   signups: 'Signed up',
-  noLine: 'This number has no line per day.',
   cards: { sources: 'Sources', pages: 'Pages', audience: 'Audience', goals: 'Goals' },
   tabs: { channel: 'Channel', sources: 'Referrer', utm: 'Campaign', keyword: 'Keyword', pages: 'Pages', entries: 'Entry', exits: 'Exit', countries: 'Country', cities: 'City', devices: 'Device', browsers: 'Browser', goals: 'Goals', funnels: 'Funnel', earners: 'Money' },
   none: { utm: 'Tag a link with utm_campaign and it shows here.', goals: 'No goals yet.', funnels: 'Not enough steps for a funnel yet.', earners: 'No payments in this period.', rows: 'Nothing here in this period.' },

@@ -63,6 +63,8 @@ export interface Point {
   visitors: number
   pageviews: number
   revenue?: number
+  /** People of the bucket who reached the signup goal; present only with one (the days can add up to more than the period's signups). */
+  signups?: number
   /** The bucket's bounce rate (0 to 1) and mean session length in seconds; absent when it had no sessions. */
   bounce_rate?: number
   avg_session_s?: number

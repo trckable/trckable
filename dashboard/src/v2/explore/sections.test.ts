@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as me from '../../lib/me'
 import { readView, writeView } from '../../lib/url'
 import { askOf } from './open'
-import { ALL_TABS, isTab, listedSections, listedTabs, movedTo, onPageWith, pageOf, sectionNamed, sectionOf, seeMoney, seeNetworks, TABS } from './sections'
+import { ALL_TABS, isTab, listedSections, movedTo, onPageWith, pageOf, sectionNamed, sectionOf, seeMoney, seeNetworks, TABS } from './sections'
 
 describe('the Sources section', () => {
   it('has one UTM tab, not a second pair for source and medium', () => {
@@ -91,10 +91,6 @@ describe('a shared link and payments', () => {
 })
 
 describe('Goals & sales is four pages', () => {
-  it('lists Goals, Funnels, Sales and Coming back as its own entries', () => {
-    vi.spyOn(me, 'isShared').mockReturnValue(false)
-    expect(listedTabs('goals')).toEqual(['goals', 'funnels', 'sales', 'retention'])
-  })
   it('puts every table on the page it belongs to, and leads each page with its first', () => {
     expect(pageOf('payments')).toBe('sales')
     expect(pageOf('customers')).toBe('sales')

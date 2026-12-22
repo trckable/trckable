@@ -35,6 +35,9 @@ func signups(ctx context.Context, conn *sql.Conn, p Params, cte string, args []a
 	if sg.Visitors == 0 {
 		return nil
 	}
+	if err := signupSeries(ctx, conn, p, cte, args, distinct, res); err != nil {
+		return err
+	}
 	if p.Converts > 0 {
 		if res.Converts, err = converts(ctx, conn, cte, args, p.Converts); err != nil {
 			return err
@@ -47,6 +50,33 @@ func signups(ctx context.Context, conn *sql.Conn, p Params, cte string, args []a
 		}
 	}
 	return nil
+}
+
+// signupSeries fills each chart bucket's Signups: the people of the bucket who
+// reached the goal, over the visits signups already picked (no second scan of
+// the sessions).
+func signupSeries(ctx context.Context, conn *sql.Conn, p Params, cte string, args []any, distinct string, res *Result) error {
+	rows, err := conn.QueryContext(ctx, cte+` SELECT `+bucketOf(p, "lstart")+` AS b, `+distinct+` FROM ss GROUP BY b`, args...)
+	if err != nil {
+		return fmt.Errorf("signup series: %w", err)
+	}
+	defer rows.Close()
+	got := map[string]int64{}
+	for rows.Next() {
+		var b time.Time
+		var n int64
+		if err := rows.Scan(&b, &n); err != nil {
+			return err
+		}
+		got[b.Format(localLayout)] = n
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	for i := range res.Series {
+		res.Series[i].Signups = got[res.Series[i].T]
+	}
+	return rows.Err()
 }
 
 // Convert is one person who reached the signup goal: the visit that did, by
