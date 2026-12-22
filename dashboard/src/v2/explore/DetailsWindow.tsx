@@ -12,17 +12,18 @@ import { setView } from '../../lib/url'
 import { XError } from '../ui/XBits'
 import { copy } from './copy'
 import type { XCtx } from './ctx'
-import { columnsOf, detailRows } from './data/detailRows'
+import { columnsOf, detailRows, howOf } from './data/detailRows'
 import { usePageReport, type DataCtx, useTab } from './data/useExplore'
 import { copy as words } from './detailsCopy'
 import { closeDetails, detailsAddress, narrowFrom } from './detailsOpen'
-import { nameOf, toggled, toggledAny } from './filters'
+import { nameOf, toggled, toggledAny, valueOf } from './filters'
 import { HOSTED } from './sections'
 import { copy as one } from './onePageCopy'
 import { Rows } from './OneBits'
 import { PLAIN_TABS } from './onePageCards'
 import { Card } from './SectionPage'
 import type { Table, Tab } from './types'
+import { HowBar } from './views/HowBar'
 import { isPlaceTab, PlacesCard } from './views/Places'
 import { TopTiles } from './views/TopTiles'
 import { XKcsPlain } from '../ui/XKcs'
@@ -60,9 +61,12 @@ function Plain({ tab, x, c, q }: { tab: Tab; x: XCtx; c: DataCtx; q: string }) {
   const w = q.trim().toLowerCase()
   const rows = w ? all.filter((row) => row.name.toLowerCase().includes(w)) : all
   const cols = columnsOf(tab)
+  const how = howOf(tab, r.data)
   const extra = all.some((row) => row.cols.some((v) => v !== '–')) ? cols : []
   if (rows.length === 0) return <p className="mk-quiet xdw-none">{w ? words.nothing : words.empty}</p>
   return (
+    <>
+    {how.length > 0 && <HowBar parts={how} of={r.data.current.kpis.visitors} selected={valueOf(x.filters, 'device_app')} onPick={x.pick} />}
     <div className="xop-rows xdw-rows" data-xcols={extra.length} data-otab-body={tab}>
       <div className="xdw-heads" aria-hidden="true">
         <span />
@@ -85,6 +89,7 @@ function Plain({ tab, x, c, q }: { tab: Tab; x: XCtx; c: DataCtx; q: string }) {
         }}
       />
     </div>
+    </>
   )
 }
 

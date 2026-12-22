@@ -4,9 +4,10 @@ import type { Report } from '../../../lib/api'
 import { fmtInt, fmtPct } from '../../../lib/format'
 import { copy } from '../copy'
 import { copy as words } from '../detailsCopy'
-import type { Row, Tab, Tone } from '../types'
+import type { How, Row, Tab, Tone } from '../types'
 import { changeOf } from './stats'
 import { reportRows, type OneRow } from './onePage'
+import { howParts } from './mapReport'
 
 export interface DetailRow extends OneRow {
   /** The change against the period before ("+12%"), empty where there is nothing to say. */
@@ -34,4 +35,9 @@ export function detailRows(tab: Tab, report: Report, money: (minor: number) => s
     const change = row && row.c > 0 ? changeOf(row.v, row.c, words.same) : { tag: '', tone: '' as Tone }
     return { ...r, change, cols: row ? colsOf(tab, row) : [] }
   })
+}
+
+/** The ways people opened the site, above the Devices list, once an app brought anyone: read from the page's own report, no request of its own. */
+export function howOf(tab: Tab, r: Report): How[] {
+  return tab === 'devices' ? howParts(r.current.dims.device_app) : []
 }

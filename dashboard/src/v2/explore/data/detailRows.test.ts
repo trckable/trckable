@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Report, Result } from '../../../lib/api'
-import { columnsOf, detailRows } from './detailRows'
+import { columnsOf, detailRows, howOf } from './detailRows'
 
 const kpis = { visitors: 1000, sessions: 1200, pageviews: 3000, bounce_rate: 0.4, avg_session_s: 60, views_per_session: 2.5, new_visitor_share: 0.5 }
 const rows = (n: number, visitors = 100) => Array.from({ length: n }, (_, i) => ({ value: `/p${i}`, visitors: visitors - i, sessions: visitors - i }))
@@ -27,5 +27,21 @@ describe('detailRows', () => {
   it('has at most two extra columns, none for the plain tables', () => {
     for (const t of ['pages', 'countries', 'devices', 'browsers', 'cities'] as const) expect(columnsOf(t)).toEqual([])
     for (const t of ['sources', 'utm', 'entries', 'exits'] as const) expect(columnsOf(t).length).toBeLessThanOrEqual(2)
+  })
+})
+
+describe('howOf', () => {
+  const app = (value: string, visitors: number) => ({ value, visitors, sessions: visitors })
+  const report = (apps: ReturnType<typeof app>[]) => ({ current: { ...result([]), dims: { device_app: apps } } }) as unknown as Report
+
+  it('lists the ways, busiest first, only for Devices and once an app brought someone', () => {
+    const r = report([app('Desktop', 50), app('iOS|app', 80), app('iOS|browser', 10)])
+    expect(howOf('devices', r).map((p) => p.key)).toEqual(['iOS|app', 'Desktop', 'iOS|browser'])
+    expect(howOf('browsers', r)).toEqual([])
+  })
+
+  it('says nothing when only browsers and desktops came', () => {
+    expect(howOf('devices', report([app('Desktop', 50), app('iOS|browser', 10)]))).toEqual([])
+    expect(howOf('devices', { current: result([]) } as Report)).toEqual([])
   })
 })
