@@ -67,7 +67,7 @@ export function MomentWindow({ x, bucket, series, at, against, before, after, on
   const range = { from: x.query.from, to: x.query.to }
   const span = spanOf(bucket, p.t, range)
   const q = momentQuery(x.query, bucket, p.t, range, x.filters)
-  const key = ['moment', x.site.id, bucket, p.t, keyOf(x.filters), q.testPayments, q.attr].join('|')
+  const key = ['moment', x.site.id, q.from, q.to, q.hour ?? '', keyOf(x.filters), q.testPayments, q.attr].join('|')
   const got = useLoad<Report>(key, (signal) => cachedReport(x.site.id, q, undefined, signal), true)
   const state = stateOf(got)
 
@@ -83,6 +83,7 @@ export function MomentWindow({ x, bucket, series, at, against, before, after, on
     return () => document.removeEventListener('keydown', key)
   }, [before, after, onStep])
 
+  // The numbers are the chart's own point, so the window never says another number than the chart (a very busy site's points are estimates).
   // Each number over its own line of the whole period, with this moment marked on it.
   const line = (of: (p: Point) => number) => <Around vals={series.map(of)} at={at} />
   const change = against?.delta ?? null
@@ -91,7 +92,7 @@ export function MomentWindow({ x, bucket, series, at, against, before, after, on
     key: 'people',
     data: 'people',
     label: copy.nums.people,
-    val: got.state === 'ok' ? fmtInt(got.data.current.kpis.visitors) : '–',
+    val: fmtInt(p.visitors),
     ...(change === null ? {} : { tag: signed(change).replace('-', '−'), tone: toneOf(change), subTitle: was }),
     chart: line((s) => s.visitors),
   }]

@@ -94,7 +94,7 @@ export default function OneChart({ x, report, metric, notes }: { x: XCtx; report
   const offer = !isShared()
   const openPoint = (i: number) => openMoment(b.bucket, b.series[i].t)
   const now = siteNow(site.timezone || 'UTC')
-  const moment = offer ? indexOfMoment(b.series, b.bucket, view.xm) : -1
+  const moment = offer ? indexOfMoment(b.series, b.bucket, view.xm, now) : -1
   const go = (i: number) => stepMoment(b.bucket, b.series[i].t)
   const card = (i: number, how: { touch: boolean }) => (
     <MomentCard facts={facts(i)} money={money} open={offer && can(i) && (how.touch || clicks()) ? { touch: how.touch, run: () => openPoint(i) } : null} />

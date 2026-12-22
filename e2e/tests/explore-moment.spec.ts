@@ -34,6 +34,9 @@ const reads = (page: Page) => {
 }
 const peopleOf = (text: string | null) => Number((text ?? '').match(/([\d,]+) people/)?.[1].replace(/,/g, ''))
 
+/** The people of the window's own report: everybody came from one place, so the sources add up to the point's people. */
+const sourcesOf = async (page: Page) => (await win(page).locator('[data-xmo="sources"] .mk-n').allTextContents()).reduce((sum, n) => sum + Number(n.replace(/,/g, '')), 0)
+
 /** Moves the mouse along the plot until the hover card reads a point with people in it; returns where, and what it said. */
 async function hoverBusy(page: Page) {
   const box = (await page.locator('svg#chart').boundingBox())!
@@ -59,6 +62,7 @@ test('a click on a day opens its window with the same people, four lists, one re
   expect(list).toHaveLength(1)
   // The window's people is the point's.
   await expect(win(page).locator('[data-sum="people"]')).toContainText(peopleOf(at.text).toLocaleString('en-US'))
+  await expect.poll(() => sourcesOf(page)).toBe(peopleOf(at.text))
   await expect(win(page).locator('.modal-title')).toHaveText(/^\d{1,2} [A-Z][a-z]{2}$/)
   await expect(win(page).getByRole('button', { name: /Show only this day/ })).toBeVisible()
   await page.keyboard.press('Escape')
@@ -115,6 +119,7 @@ test('a step while one read is loading ignores its late answer', async ({ page }
   await expect(win(page).locator('.xmo-sk')).toHaveCount(0, { timeout: 10_000 })
   await page.waitForTimeout(1200)
   await expect(win(page).locator('[data-sum="people"]')).toContainText(peopleOf(at.text).toLocaleString('en-US'))
+  await expect.poll(() => sourcesOf(page)).toBe(peopleOf(at.text))
 })
 
 test('the address reopens it after a reload, and a wrong or old value opens nothing', async ({ page }) => {
@@ -156,6 +161,7 @@ test('an hour: its window reads that hour, its total is the point, and it has no
   await expect(win(page).locator('.xmo-sk')).toHaveCount(0)
   await expect(win(page).locator('.modal-title')).toHaveText(/^\d{1,2} [A-Z][a-z]{2}, \d{2}:00$/)
   await expect(win(page).locator('[data-sum="people"]')).toContainText(peopleOf(at.text).toLocaleString('en-US'))
+  await expect.poll(() => sourcesOf(page)).toBe(peopleOf(at.text))
   expect(list.filter((u) => u.includes('hour='))).toHaveLength(1)
   await expect(win(page).getByRole('button', { name: /Show only/ })).toHaveCount(0)
 })

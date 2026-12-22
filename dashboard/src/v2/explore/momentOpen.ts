@@ -10,10 +10,13 @@ import { labelOf } from './momentPoint'
 /** What the address says of a point: "2026-09-30" for a day, week or month, "2026-09-30T14:00" for an hour. */
 export const addressOf = (bucket: Bucket, start: string): string => (bucket === 'hour' ? start.slice(0, 16) : start.slice(0, 10))
 
-/** The point of the chart an address names, or -1: a value that fits no point of what is drawn opens nothing. */
-export function indexOfMoment(series: Point[], bucket: Bucket, xm: string | undefined): number {
+/** Whether there is anything to open: a point with people in it, and not a time still to come (the site's clock "now"). */
+const opens = (p: Point, now: string): boolean => p.visitors > 0 && p.t.slice(0, 16) <= now
+
+/** The point of the chart an address names, or -1: a value that fits no point of what is drawn, or one with nobody in it, opens nothing. */
+export function indexOfMoment(series: Point[], bucket: Bucket, xm: string | undefined, now: string): number {
   if (!xm || xm.includes('T') !== (bucket === 'hour')) return -1
-  return series.findIndex((p) => addressOf(bucket, p.t) === xm)
+  return series.findIndex((p) => addressOf(bucket, p.t) === xm && opens(p, now))
 }
 
 function lastDay(bucket: Bucket, day: string): string {
@@ -41,11 +44,11 @@ export function titleOfMoment(bucket: Bucket, start: string): string {
   return bucket === 'month' ? labelOf('month', start, 0) : dayMonth(start)
 }
 
-/** The point before or after, or -1 at the chart's end. The next may not be a time still to come (the site's clock "now"). */
+/** The nearest point before or after with people in it (an empty hour is passed over), or -1 when there is none. */
 export function neighbour(series: Point[], at: number, dir: -1 | 1, now: string): number {
-  const to = at + dir
-  if (to < 0 || to >= series.length) return -1
-  return series[to].t.slice(0, 16) > now ? -1 : to
+  let to = at + dir
+  while (to >= 0 && to < series.length && !opens(series[to], now)) to += dir
+  return to >= 0 && to < series.length ? to : -1
 }
 
 // The address the window was opened at, while it is the one we pushed: closing then goes Back, so Back and ✕ are the same step.
@@ -69,8 +72,8 @@ export function closeMoment() {
   } else setView({ xm: undefined }, { replace: true })
 }
 
-/** "Show only this day": the page's period becomes the span and the window goes (it replaces the window's entry). */
+/** "Show only this day": the page's period becomes the span and the window goes; what the page compares with stays. Back returns to the window. */
 export function narrowToMoment(span: Range) {
   pushed = false
-  setView({ period: 'custom', from: span.from, to: span.to, compare: 'none', bucket: undefined, day: undefined, xm: undefined })
+  setView({ period: 'custom', from: span.from, to: span.to, bucket: undefined, day: undefined, xm: undefined })
 }
