@@ -14,7 +14,7 @@ import { indexOfMoment, neighbour, openMoment, stepMoment } from '../momentOpen'
 import { clicks } from '../pointer'
 import { XMenu, XMi } from '../../ui/XMenu'
 import type { XCtx } from '../ctx'
-import type { NumberKey } from '../data/onePage'
+import { axisOf, type NumberKey } from '../data/onePage'
 import { LAYERS, offeredLayers, recallLayers, rememberLayers, type Layers } from '../chartLayers'
 import { copy as words } from '../onePageCopy'
 
@@ -132,7 +132,7 @@ export default function OneChart({ x, report, metric, notes }: { x: XCtx; report
         money={x.money}
         record={null}
         down={b.down}
-        clean={{ ...on, moment: !!view.surge, dates: b.series.map((p) => p.t), card, pick: offer ? { can, open: openPoint } : undefined }}
+        clean={{ ...on, axis: axisOf(metric, report.current.money), moment: !!view.surge, dates: b.series.map((p) => p.t), card, pick: offer ? { can, open: openPoint } : undefined }}
       />
       </div>
       {moment >= 0 && (

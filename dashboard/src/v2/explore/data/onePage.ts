@@ -1,7 +1,7 @@
 // The one page's numbers: People, Signed up, Money and One page only, each with its line per day and its change against
 // the period before. A number the site has no data for is left out, never a zero. Pure: onePage.test.ts.
 import type { Report } from '../../../lib/api'
-import { fmtInt, fmtPct } from '../../../lib/format'
+import { fmtInt, fmtMoneyAxis, fmtPct } from '../../../lib/format'
 import { baseEnough, tooFew } from '../../../lib/thin'
 import type { Customer } from '../../../features/extras/extrasApi'
 import { copy } from '../copy'
@@ -107,4 +107,11 @@ export function searchRows(s: Search): OneRow[] {
 /** The customers who paid most: each by the name `nameOf` gives, their total on the right. A tap opens the customer, so no filter. */
 export function customerRows(list: Customer[], money: (minor: number) => string, nameOf: (c: Customer) => string, limit = CARD_ROWS): OneRow[] {
   return bars([...list].filter((c) => c.spent > 0).sort((a, b) => b.spent - a.spent).map((c) => ({ key: c.id, name: nameOf(c), v: c.spent, shown: money(c.spent) })), limit)
+}
+
+/** How the axis writes the chosen number: people and signups are counts, the rest say what they are. */
+export function axisOf(metric: NumberKey, m: Report['current']['money']) {
+  if (metric === 'money' && m) return (n: number) => fmtMoneyAxis(n, m.currency, m.exponent)
+  if (metric === 'leave') return (n: number) => fmtPct(n / 100)
+  return undefined
 }

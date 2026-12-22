@@ -44,7 +44,10 @@ export function HeroChart({ c, at, onAt, layer, clean }: { c: ChartIn; at: numbe
   const bars = clean && !clean.revenue ? undefined : c.bars
   const faces = clean && !clean.payments ? undefined : c.faces
   const useBand = (!clean || clean.usual) && c.band
-  const L = clean || !ph ? 36 : 8
+  const write = clean?.axis ?? ((g: number) => (g >= 1000 ? `${g / 1000}k` : String(g)))
+  // Room for the widest label of the axis: "$2.5K", or "CHF 2.5K".
+  const widest = clean?.axis ? write(Math.max(1, ...c.points.map((p) => p.raw))).length * 7 + 6 : 0
+  const L = clean || !ph ? Math.max(36, widest) : 8
   // The bars have an axis of their own at the right, except on a phone, which draws them without one.
   let Rr = 10 + (bars ? 38 : 0)
   if (ph) Rr = clean ? 10 : 8
@@ -79,7 +82,6 @@ export function HeroChart({ c, at, onAt, layer, clean }: { c: ChartIn; at: numbe
   const last = pts[pts.length - 1]
   const nowEdge = c.live ? edge(Math.min(c.elapsed, span)) : edge(span)
   const every = Math.max(1, Math.ceil(span / (ph ? 3 : 7)))
-  const kfmt = (g: number) => (g >= 1000 ? `${g / 1000}k` : String(g))
   const run = !clean && c.started && c.started.i >= f0 && pts[c.started.i] ? { p: pts[c.started.i], text: ph ? c.started.when : (c.started.down ? copy.downSince : copy.started)(c.started.when), dir: c.started.dir } : null
   const pillW = run ? Math.round(run.text.length * 6.8 + 18) : 0
   const pill = { w: pillW, h: 18, y: 4, x: run ? Math.max(L, Math.min(X(run.p.i) - pillW / 2, W - Rr - pillW)) : 0 }
@@ -152,7 +154,7 @@ export function HeroChart({ c, at, onAt, layer, clean }: { c: ChartIn; at: numbe
           <line x1={L} x2={W - Rr} y1={Y(g)} y2={Y(g)} stroke="var(--mk-grid)" strokeDasharray={g ? '2 5' : undefined} />
           {(clean || !ph) && (
             <text x={0} y={Y(g) + 4} fill="var(--mk-axis)" fontSize="12">
-              {kfmt(g)}
+              {write(g)}
             </text>
           )}
         </g>

@@ -1,9 +1,9 @@
 ---
 title: "Screenshots"
-description: "More of the dashboard: the Overview, filtering from Search, cookie consent and widgets."
+description: "More of the dashboard: Explore, filtering from Search, cookie consent and widgets."
 ---
 
-![Explore, Overview in the dark theme: the key numbers, and the chart against the period before as a dashed line](../.github/images/gallery/core.png)
+![Explore in the dark theme: the four numbers, the chart and the cards](../.github/images/gallery/core.png)
 
 ![Search (Ctrl+K or Cmd+K) listing filters by country: choosing one narrows every number on the screen](../.github/images/gallery/filter-menu.png)
 

@@ -22,9 +22,9 @@ Self-host it free with every feature, or let [trckable Cloud](https://cloud.trck
 
 <br>
 
-<img src=".github/images/gallery/tour.webp" alt="A tour of the trckable dashboard on a demo site: the Overview with its key numbers and chart, Live with the people on the site right now, the globe with each visitor's country, then Explore with Sources and Goals &amp; funnels" width="960">
+<img src=".github/images/gallery/tour.webp" alt="A tour of the trckable dashboard on a demo site: Explore with its numbers and chart, a click that opens one day, a country that filters the whole page, then Live with the people on the site right now and the globe with each visitor's country" width="960">
 
-<sub>The demo site, recorded from the real dashboard: the comparison, the day under the pointer, Share, the money trail from Search, Full (<kbd>F</kbd>) and Replay.</sub>
+<sub>The demo site, recorded from the real dashboard: Explore, one day opened from the chart, a country as a filter, Live and the globe.</sub>
 
 <br><br>
 
@@ -100,18 +100,18 @@ Nothing is paid, limited or held back. The complete list: [features](https://doc
 ## Gallery
 
 <p align="center">
-  <img src=".github/images/gallery/full.png" width="880" alt="Explore, Overview: the key numbers, the shape of the period against the one before, and the top pages and top sources beside each other">
+  <img src=".github/images/gallery/full.png" width="880" alt="Explore, one page for a period: four numbers, the chart, and the cards for sources, pages, audience and goals">
 </p>
 <p align="center">
-  <img src=".github/images/gallery/money-trail.png" width="410" alt="Explore, Goals &amp; sales: revenue, orders and customers, and the countries buyers came from">
+  <img src=".github/images/gallery/money-trail.png" width="410" alt="Explore with Money chosen: the chart shows revenue">
   <img src=".github/images/gallery/script-records.png" width="410" alt="Settings, General: What the script records, each module with what it adds to the script in bytes">
 </p>
 <p align="center">
   <img src=".github/images/gallery/share-card.png" width="410" alt="Settings, Sharing: the links to this dashboard, one of them named Investors, with what each one shows">
-  <img src=".github/images/gallery/core-light.png" width="410" alt="Explore, Overview in the light theme: the key numbers and the chart against the period before as a dashed line">
+  <img src=".github/images/gallery/core-light.png" width="410" alt="Explore in the light theme: the four numbers, the chart and the cards">
 </p>
 <p align="center">
-  <sub>The overview, sources with their revenue, what the script records, the sharing links and the light theme. <a href="docs/screenshots.md">More screenshots</a></sub>
+  <sub>Explore, the same page by money, what the script records, the sharing links and the light theme. <a href="docs/screenshots.md">More screenshots</a></sub>
 </p>
 
 ## How it's built
