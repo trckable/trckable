@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Report, Result } from '../../../lib/api'
 import type { Customer } from '../../../features/extras/extrasApi'
-import { customerRows, funnelRows, mapNumbers, reportRows } from './onePage'
+import { axisOf, customerRows, funnelRows, mapNumbers, reportRows } from './onePage'
 import { mapTable } from './mapReport'
 
 const kpis = { visitors: 100, sessions: 120, pageviews: 300, bounce_rate: 0.4, avg_session_s: 60, views_per_session: 2.5, new_visitor_share: 0.5 }
@@ -113,5 +113,18 @@ describe('the Customers tab', () => {
   it('gives Money rows the mark of their source, as Referrer rows have', () => {
     const revenue_dims = { referrer: [{ value: 'news.ycombinator.com', visitors: 0, revenue: 900 }] }
     expect(reportRows('earners', report({ revenue_dims }), money)[0].row?.val).toBe('news.ycombinator.com')
+  })
+})
+
+describe('the scale of the chart', () => {
+  const usd = { revenue: 7494100, currency: 'USD', exponent: 2 } as unknown as Result['money']
+  it('writes money in the currency, never in cents', () => {
+    expect(axisOf('money', usd)?.(250000)).toBe('$2.5K')
+    expect(axisOf('money', { ...usd, currency: 'JPY', exponent: 0 } as Result['money'])?.(2500)).toContain('2.5K')
+  })
+  it('writes a share as one, and leaves counts alone', () => {
+    expect(axisOf('leave', usd)?.(50)).toBe('50%')
+    expect(axisOf('people', usd)).toBeUndefined()
+    expect(axisOf('signups', usd)).toBeUndefined()
   })
 })

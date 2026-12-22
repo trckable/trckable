@@ -11,8 +11,7 @@ Press `?` in the dashboard for the list; every key can be changed there and foll
 | `⌘K` / `Ctrl K` | The palette: Peek first, then every table, site, period and filter |
 | `/` | The same palette |
 | `L` | Live |
-| `B` | Explore |
-| `E` | Explore, on What changed |
+| `B` or `E` | Explore |
 | `A` | Create a goal, funnel or note (opens the palette on Create) |
 | `S` | Switch site |
 | `U` | Your menu |

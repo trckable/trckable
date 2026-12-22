@@ -1,12 +1,10 @@
 ---
 title: "AI & Search"
-description: "How Google and AI assistants find your site: one tab, three columns, and robot data from Cloudflare, Vercel, Nginx or Caddy without a server proxy."
+description: "How Google and AI assistants find your site: three columns, and robot data from Cloudflare, Vercel, Nginx or Caddy without a server proxy."
 ---
 
-One tab in **Who came**, called **AI & Search**, answers one question: how do
-Google and the AI assistants find me? It replaces the separate AI and Search
-tabs that Sources used to have. It is in Full, and in Compact once Search
-Console is on. A share link never shows it.
+In Explore, **More** on the Sources card opens **AI assistants**. It answers one
+question: how do Google and the AI assistants find me? A share link never shows it.
 
 ## The headline
 
@@ -245,10 +243,6 @@ your server or CDN turned away (status 401, 403 or 429) plus the visits that hit
 broken page (404, 5xx and the rest), in red when there are any. Hover the number for
 the split. This needs the robot reports to carry the status (`st`); the Vercel
 middleware and the nginx mirror cannot send it, so they show a dash.
-
-What changed tells you when an answer or index robot, such as ChatGPT or Google, was
-turned away or found broken pages on half or more of at least 20 visits in the
-period. Training robots are never warned about: blocking them is often on purpose.
 
 ### Letting robots in
 
