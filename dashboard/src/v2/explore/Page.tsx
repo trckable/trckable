@@ -29,7 +29,7 @@ export function ExplorePage(p: Omit<ContentProps, 'ask' | 'full'>) {
   }, [])
   const { xp, xf, xs, filters } = p.view
   const details = pageDetails.use()
-  const ask = askOf({ xp: xp ?? 'changed', xf, xs, filters }) ?? { tab: 'changed' as const, filters: [] }
+  const ask = askOf({ xp: xp ?? 'overview', xf, xs, filters }) ?? { tab: 'overview' as const, filters: [] }
   return (
     <>
     <section className={`xp xpage on${wide ? ' full' : ''}`} id="xp" aria-label={copy.title}>

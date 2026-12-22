@@ -37,7 +37,7 @@ async function open(page: Page, width: number, scheme: 'dark' | 'light', query: 
 
 test('the period chip switches the period and the comparison, and the chart and the address follow', async ({ page }) => {
   await withBefore(page)
-  await open(page, 1280, 'dark', '?view=briefing&period=30d&v=')
+  await open(page, 1280, 'dark', '?view=briefing&x=changed&period=30d&v=')
   // The row of segments over the chart is left out of the Explore page: the chip is the one place.
   const chip = page.locator('#xp .xperiod #xperBtn')
   await chip.click()
@@ -73,7 +73,7 @@ test('the period chip switches the period and the comparison, and the chart and 
 for (const [scheme, width] of [['light', 1280], ['dark', 390]] as const) {
   test(`the chart on What changed does not overflow the page, ${scheme} ${width}px`, async ({ page }) => {
     await withBefore(page)
-    await open(page, width, scheme, '?view=briefing&period=30d&v=')
+    await open(page, width, scheme, '?view=briefing&x=changed&period=30d&v=')
     await page.waitForTimeout(1000)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   })

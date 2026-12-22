@@ -643,10 +643,10 @@
 }
 
 /* The page keeps its top margin to itself: joined with the header's, it would shrink when the header sticks and the page would jump. */
-.mk .xp.xpage.full #xpBody {
+.mk .xp.xpage #xpBody {
   display: flow-root;
 }
-.mk .xp.xpage.full .xtb.bare {
+.mk .xp.xpage .xtb.bare {
   margin-top: 8px;
 }
 /* The one page's top row: the date and the ⋯ are one size. */

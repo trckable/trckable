@@ -54,7 +54,7 @@ for (const [width, height, theme] of [
     await page.emulateMedia({ colorScheme: theme })
     await page.setViewportSize({ width, height })
     await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])
-    await page.goto(`${API}/${HISTORY_DOMAIN}?view=briefing&period=7d&v=`)
+    await page.goto(`${API}/${HISTORY_DOMAIN}?view=briefing&x=changed&period=7d&v=`)
     await expect(page.locator('#xp.on')).toBeVisible()
     const cards = page.locator('#xp [data-briefing]')
     await expect(cards).toHaveCount(4)
@@ -80,7 +80,7 @@ for (const [width, height, theme] of [
 test('All pages in Explore opens the pages table', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])
-  await page.goto(`${API}/${HISTORY_DOMAIN}?view=briefing&period=7d&v=`)
+  await page.goto(`${API}/${HISTORY_DOMAIN}?view=briefing&x=changed&period=7d&v=`)
   await page.locator('#xp [data-briefing=pages] .mk-more').click()
   await expect(page).toHaveURL(/x=pages/)
 })
@@ -88,7 +88,7 @@ test('All pages in Explore opens the pages table', async ({ page }) => {
 test('Notes and the daily email are in the ⋯ menu, not on the page', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])
-  await page.goto(`${API}/${HISTORY_DOMAIN}?view=briefing&period=7d&v=`)
+  await page.goto(`${API}/${HISTORY_DOMAIN}?view=briefing&x=changed&period=7d&v=`)
   await expect(page.locator('#xp [data-briefing=today]')).toBeVisible()
   await expect(page.locator('#xp [data-briefing]').getByRole('button', { name: /^(Notes|Daily email)/ })).toHaveCount(0)
   await page.locator('#xp [data-xm=more]').click()

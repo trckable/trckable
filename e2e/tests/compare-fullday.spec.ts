@@ -41,7 +41,7 @@ test('with the comparison on, the usual band runs past now and the solid line st
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])
-  await page.goto(`${API}/${STEADY_DOMAIN}?view=briefing&period=today&compare=previous&v=`)
+  await page.goto(`${API}/${STEADY_DOMAIN}?view=briefing&x=changed&period=today&compare=previous&v=`)
   // The usual is a band over the whole day, the hours still to come too.
   const band = page.locator('svg#chart .chusual')
   await expect(band).toHaveCount(1)
