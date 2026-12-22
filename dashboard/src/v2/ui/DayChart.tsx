@@ -132,7 +132,10 @@ export function HeroChart({ c, at, onAt, layer, clean }: { c: ChartIn; at: numbe
   const indexAt = (e: { clientX: number; currentTarget: Element }) => {
     const r = e.currentTarget.getBoundingClientRect()
     const x = ((e.clientX - r.left) / r.width) * W
-    const i = Math.floor(((x - L) / (W - L - Rr)) * span)
+    const raw = Math.floor(((x - L) / (W - L - Rr)) * span)
+    // A finger just past either end still means the first or the last point.
+    const near = clean && x > L - W * 0.05 && x < W - Rr + W * 0.05
+    const i = near ? Math.max(0, Math.min(span - 1, raw)) : raw
     return i >= 0 && i < pts.length ? i : null
   }
   const geo: Pt[] = drawn.map((p) => [X(p.i), Y(p.v)])

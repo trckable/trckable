@@ -85,17 +85,19 @@ describe('a finger on the clean chart', () => {
     act(() => root.render(<HeroChart c={chart([null, null, null, null, null])} at={null} onAt={(i) => seen.push(i)} clean={clean} />))
     const svg = host.querySelector('svg') as SVGSVGElement
     svg.getBoundingClientRect = () => ({ left: 0, top: 0, width: 900, height: 260, right: 900, bottom: 260, x: 0, y: 0, toJSON: () => '' })
-    const fire = (type: string) => {
-      const e = new MouseEvent(type, { bubbles: true, clientX: 450, clientY: 100 })
+    const fire = (type: string, clientX = 450) => {
+      const e = new MouseEvent(type, { bubbles: true, clientX, clientY: 100 })
       Object.defineProperty(e, 'pointerType', { value: 'touch' })
       act(() => { svg.dispatchEvent(e) })
     }
     fire('pointerdown')
     fire('pointerleave')
+    fire('pointerdown', 899)
     act(() => root.unmount())
     host.remove()
     vi.unstubAllGlobals()
-    expect(seen).toHaveLength(1)
+    expect(seen).toHaveLength(2)
     expect(seen[0]).not.toBeNull()
+    expect(seen[1]).toBe(4) // just past the end of the line: still the last point
   })
 })

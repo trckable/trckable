@@ -274,6 +274,10 @@
   .mk .xkw .sumrow.plain {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .mk .sumrow.plain .sum {
+    column-gap: 6px;
+    padding-inline: 10px;
+  }
   .mk .sumrow.plain .sum:nth-child(odd)::before {
     display: none;
   }
