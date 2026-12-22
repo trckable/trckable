@@ -1,20 +1,24 @@
 // The chart of the one page: the Briefing's own chart, drawn clean (one line, a grid, dates), for the number chosen. What
 // else it can show (revenue, payments, the usual range, notes and mentions) is ticked from one small menu, off until then.
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Layers as LayersIcon } from 'lucide-react'
 import type { Point, Report } from '../../../lib/api'
 import { isShared } from '../../../lib/me'
 import { ChartBlock } from '../../briefing/ChartBlock'
 import { useBriefingChart } from '../../briefing/useBriefingChart'
 import type { ChartIn } from '../../ui/DayChart'
+import { siteNow } from '../../briefing/chart'
 import { MomentCard } from '../MomentCard'
-import { labelOf, pointOf, type Facts, type MomentPoint } from '../momentPoint'
+import { labelOf, type Facts } from '../momentPoint'
+import { indexOfMoment, neighbour, openMoment, stepMoment } from '../momentOpen'
 import { clicks } from '../pointer'
 import { XMenu, XMi } from '../../ui/XMenu'
 import type { XCtx } from '../ctx'
 import type { NumberKey } from '../data/onePage'
 import { LAYERS, offeredLayers, recallLayers, rememberLayers, type Layers } from '../chartLayers'
 import { copy as words } from '../onePageCopy'
+
+const MomentWindow = lazy(() => import('../MomentWindow').then((m) => ({ default: m.MomentWindow })))
 
 /** The line of another number than people: the same points, each at that number's value. */
 function lineOf(c: ChartIn, vals: number[]): ChartIn {
@@ -37,8 +41,8 @@ function valueOf(metric: NumberKey, p: Point): number {
   return (p.bounce_rate ?? 0) * 100
 }
 
-/** Picking a point (a click, a tap then its button, Enter) hands over `onOpen`; without it the hover only reads. */
-export default function OneChart({ x, report, metric, notes, onOpen }: { x: XCtx; report: Report; metric: NumberKey; notes: { day: string; text: string }[]; onOpen?: (p: MomentPoint) => void }) {
+/** Picking a point (a click, a tap then its button, Enter) opens its window; a shared link's server cannot answer for one point, so there the hover only reads. */
+export default function OneChart({ x, report, metric, notes }: { x: XCtx; report: Report; metric: NumberKey; notes: { day: string; text: string }[] }) {
   const [layers, setLayers] = useState<Layers>(recallLayers)
   const [open, setOpen] = useState(false)
   const [at, setAt] = useState<number | null>(null)
@@ -87,9 +91,13 @@ export default function OneChart({ x, report, metric, notes, onOpen }: { x: XCtx
     }
   }
   const can = (i: number) => !!b.series[i] && (b.chart.points[i]?.raw ?? 0) > 0
-  const openPoint = (i: number) => onOpen?.(pointOf(b.bucket, b.series[i], labelOf(b.bucket, b.series[i].t, b.series.length)))
+  const offer = !isShared()
+  const openPoint = (i: number) => openMoment(b.bucket, b.series[i].t)
+  const now = siteNow(site.timezone || 'UTC')
+  const moment = offer ? indexOfMoment(b.series, b.bucket, view.xm) : -1
+  const go = (i: number) => stepMoment(b.bucket, b.series[i].t)
   const card = (i: number, how: { touch: boolean }) => (
-    <MomentCard facts={facts(i)} money={money} open={onOpen && can(i) && (how.touch || clicks()) ? { touch: how.touch, run: () => openPoint(i) } : null} />
+    <MomentCard facts={facts(i)} money={money} open={offer && can(i) && (how.touch || clicks()) ? { touch: how.touch, run: () => openPoint(i) } : null} />
   )
   return (
     <div className="xop-plot" data-layers={LAYERS.filter((l) => on[l]).join(' ')}>
@@ -124,9 +132,14 @@ export default function OneChart({ x, report, metric, notes, onOpen }: { x: XCtx
         money={x.money}
         record={null}
         down={b.down}
-        clean={{ ...on, dates: b.series.map((p) => p.t), card, pick: onOpen ? { can, open: openPoint } : undefined }}
+        clean={{ ...on, dates: b.series.map((p) => p.t), card, pick: offer ? { can, open: openPoint } : undefined }}
       />
       </div>
+      {moment >= 0 && (
+        <Suspense fallback={null}>
+          <MomentWindow x={x} bucket={b.bucket} series={b.series} at={moment} before={neighbour(b.series, moment, -1, now)} after={neighbour(b.series, moment, 1, now)} onStep={go} />
+        </Suspense>
+      )}
     </div>
   )
 }

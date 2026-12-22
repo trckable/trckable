@@ -84,7 +84,7 @@
 .mk .xmo-sk .sk {
   height: 28px;
 }
-@media (max-width: 520px) {
+@media (--xs) {
   .mk .xmo-lists {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -117,4 +117,51 @@
   font-size: 13px;
   font-weight: 500;
   color: var(--mk-text);
+}
+/* The window's head: two small arrows to the point before and after. */
+.mk .xmo-steps,
+.xmo-steps {
+  display: inline-flex;
+  gap: 2px;
+}
+.xmo-steps .xmo-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--mk-muted, inherit);
+  cursor: pointer;
+}
+.xmo-steps .xmo-step:hover:not(:disabled) {
+  background: var(--mk-band);
+  color: var(--mk-text);
+}
+.xmo-steps .xmo-step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.mk .xmo-only {
+  display: block;
+  margin: var(--mk-s3, 16px) 0 0;
+  padding: 0;
+  min-height: 36px;
+  border: 0;
+  background: none;
+  color: var(--mk-muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mk .xmo-only:hover {
+  color: var(--mk-text);
+}
+/* In this window the line under the title may take a second line (a phone has little room beside the arrows). */
+.xdw:has([data-xwtab='moment']) .modal-head-text .faint {
+  white-space: normal;
 }

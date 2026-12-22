@@ -36,7 +36,7 @@ export const searchable = (tab: Tab) => SEARCHABLE.includes(tab) && !HOSTED.incl
 type Search = { value: string; onChange: (v: string) => void; label: string }
 
 /** The window itself: the one dialog frame (fixed size, the body scrolls, a full sheet on a phone) with the search in its pinned header. */
-export function DetailsShell({ title, sub, onClose, search, list, tab, children }: { title: string; tab?: string; sub?: string; onClose: () => void; search?: Search | null; list?: boolean; children: ReactNode }) {
+export function DetailsShell({ title, sub, onClose, search, list, tab, tools: own, children }: { title: string; tab?: string; sub?: string; onClose: () => void; search?: Search | null; tools?: ReactNode; list?: boolean; children: ReactNode }) {
   const tools = search && (
     <label className="xdw-q">
       <Search size={14} aria-hidden="true" />
@@ -44,7 +44,7 @@ export function DetailsShell({ title, sub, onClose, search, list, tab, children 
     </label>
   )
   return (
-    <Modal label={title} className={`xdw${list ? ' xdw-list' : ''}`} frame={{ title, subtitle: sub, size: 'lg', cancel: false, tools }} focus="box" onClose={onClose}>
+    <Modal label={title} className={`xdw${list ? ' xdw-list' : ''}`} frame={{ title, subtitle: sub, size: 'lg', cancel: false, tools: own ?? tools }} focus="box" onClose={onClose}>
       <div className="mk xdw-mk" data-xwtab={tab}>{children}</div>
     </Modal>
   )

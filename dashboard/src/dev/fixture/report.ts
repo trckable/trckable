@@ -31,6 +31,8 @@ export interface Query {
   to: string
   bucket?: string
   compare?: string
+  /** One hour (0-23) of the single day from..to, as the server's report narrows it. */
+  hour?: number
   filters: Flt[]
 }
 
@@ -329,7 +331,9 @@ export function parseQuery(sp: URLSearchParams): Query {
     const not = head.endsWith('!')
     return [{ dim: not ? head.slice(0, -1) : head, not, value: raw.slice(i + 1) }]
   })
-  return { from: sp.get('from') ?? '', to: sp.get('to') ?? '', bucket: sp.get('bucket') ?? undefined, compare: sp.get('compare') ?? undefined, filters }
+  const h = sp.get('hour')
+  const hour = h !== null && /^\d{1,2}$/.test(h) && Number(h) < 24 ? Number(h) : undefined
+  return { from: sp.get('from') ?? '', to: sp.get('to') ?? '', bucket: sp.get('bucket') ?? undefined, compare: sp.get('compare') ?? undefined, hour, filters }
 }
 
 function bucketFor(days: number, asked?: string): Bucket {
@@ -343,12 +347,15 @@ export function reportOf(c: Ctx, siteId: string, q: Query): Report {
   const d1 = dayIndex(c, q.from)
   const d2 = dayIndex(c, q.to)
   const days = d2 - d1 + 1
-  const bucket = bucketFor(days, q.bucket)
-  const cur = resultOf(c, v, d1 * 1440, (d2 + 1) * 1440, bucket, q.filters)
+  // An hour is one hour of one day, counted in hourly buckets; a comparison reads the same hour of the day before.
+  const hour = q.hour !== undefined && d1 === d2 ? q.hour : undefined
+  const bucket = hour !== undefined ? 'hour' : bucketFor(days, q.bucket)
+  const [a, b] = hour !== undefined ? [d1 * 1440 + hour * 60, d1 * 1440 + hour * 60 + 60] : [d1 * 1440, (d2 + 1) * 1440]
+  const cur = resultOf(c, v, a, b, bucket, q.filters)
   const rep: Report = { site: siteId, timezone: 'UTC', bucket, from: q.from, to: q.to, current: cur, online: online(c, site), bots: { total: 0, kinds: {} } }
   if (q.compare === 'previous') {
     const p1 = d1 - days
-    rep.previous = resultOf(c, v, p1 * 1440, d1 * 1440, bucket, q.filters)
+    rep.previous = hour !== undefined ? resultOf(c, v, a - 1440, b - 1440, bucket, q.filters) : resultOf(c, v, p1 * 1440, d1 * 1440, bucket, q.filters)
     rep.previous_from = dateOf(c, p1)
     rep.previous_to = dateOf(c, d1 - 1)
   }

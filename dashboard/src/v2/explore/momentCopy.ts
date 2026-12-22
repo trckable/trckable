@@ -1,4 +1,4 @@
-// What the chart's hover card and the lists of a picked moment say.
+// What the chart's hover card and the window of a picked moment say.
 import { defineCopy } from '../../i18n'
 
 export const copy = defineCopy('v2moment', {
@@ -10,10 +10,12 @@ export const copy = defineCopy('v2moment', {
   before: (name: string, was: string, pct: string) => `${name} ${was}${pct ? ` · ${pct}` : ''}`,
   usual: (lo: string, hi: string) => `usually ${lo} to ${hi}`,
   more: 'More',
-  moment: (when: string, people: string) => `${when} · ${people}`,
   lists: { sources: 'Came from', countries: 'Countries', pages: 'Pages', devices: 'Devices' },
   none: 'Nobody in this list.',
   loading: 'Loading',
   failed: 'We could not load this moment',
-  retry: 'Try again',
+  prev: 'Earlier',
+  next: 'Later',
+  only: (span: string) => `Show only this ${span} in Explore`,
+  spans: { day: 'day', week: 'week', month: 'month', hour: 'hour' },
 })

@@ -1,17 +1,10 @@
-// A point of the chart that a person picked, and what its hover card reads. Pure: momentPoint.test.ts.
-import type { Bucket, Point } from '../../lib/api'
+// What the chart's hover card reads of a point. Pure: momentPoint.test.ts.
+import type { Bucket } from '../../lib/api'
 import { dateFmt, fmtInt } from '../../lib/format'
 import { tag } from '../../i18n'
 import { signed } from '../briefing/compare'
 import { dayMonth } from '../ui/DayChart'
 import { copy } from './momentCopy'
-
-/** The point picked: the chart's bucket, where it starts ("2026-09-30T15:00", the site's clock) and its name as the axis writes it. */
-export interface MomentPoint {
-  bucket: Bucket
-  start: string
-  label: string
-}
 
 /** What the card says of one point, all read from the report already loaded. */
 export interface Facts {
@@ -54,6 +47,3 @@ export function againstOf(f: Facts): string | null {
   if (f.usual) return copy.usual(fmtInt(f.usual.lo), fmtInt(f.usual.hi))
   return null
 }
-
-/** The point of a series bucket: what the lists of that moment are asked for. */
-export const pointOf = (bucket: Bucket, p: Point, label: string): MomentPoint => ({ bucket, start: p.t, label })

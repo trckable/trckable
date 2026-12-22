@@ -1,5 +1,5 @@
 // The four short lists of a picked moment: where people came from, their pages, countries and devices, five rows each
-// with a bar. The report is given; the window around it (part 2) reads it. Loading, failed and empty each have a shape.
+// with a bar. The report is given; the window around it (MomentWindow) reads it. Loading, failed and empty each have a shape.
 import type { Report } from '../../lib/api'
 import { Flag } from '../ui/Flag'
 import { XError } from '../ui/XBits'
