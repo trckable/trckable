@@ -4,8 +4,8 @@ description: "Payments, customers and where buyers are from: what each part of S
 ---
 
 Sales is in Explore, once a payment provider is connected (Settings → Revenue).
-Payments and Customers are their own entries under Sales in the section list
-and on the phone menu.
+The last card has a tab for Money and one for Customers: the five who paid most.
+A click opens that customer, and Details lists everyone.
 
 ## At a glance
 

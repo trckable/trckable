@@ -5,6 +5,7 @@ import { X } from 'lucide-react'
 import { Loading } from '../../../../components/loading/Loading'
 import { Modal } from '../../../../kit/Modal'
 import { countryName } from '../../../../lib/format'
+import { nameOf } from '../../../../lib/visitor'
 import { extrasApi, type Customer, type CustomerDetail } from '../../../../features/extras/extrasApi'
 import { fmtDate } from '../../../../features/journey/when'
 import { Flag } from '../../../ui/Flag'
@@ -100,6 +101,8 @@ export default function CustomerSheet({ x, query, c, onJourney, onClose }: { x: 
   const detail = got.state === 'ok' ? got.data : null
   const visitor = c.visitor
   const name = customerName(detail?.name || c.name, copy.pay.customer)
+  // The list calls a linked buyer by their visitor name: it stands here too, so it is plainly the same person.
+  const under = [visitor && nameOf(visitor), detail?.email].filter((s) => s && s !== name).join(' · ')
   return (
     <Modal label={copy.pay.customer} className="cust-dialog" over onClose={onClose}>
       <div className="mk">
@@ -108,7 +111,7 @@ export default function CustomerSheet({ x, query, c, onJourney, onClose }: { x: 
         </button>
         <header className="cs-head">
           <h2>{name}</h2>
-          {detail?.email && detail.email !== name && <div className="mk-quiet">{detail.email}</div>}
+          {under && <div className="mk-quiet cs-under" title={under}>{under}</div>}
           {c.country && (
             <div className="mk-quiet">
               <Flag code={c.country} /> {countryName(c.country)}

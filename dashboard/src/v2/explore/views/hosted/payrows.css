@@ -93,3 +93,9 @@
     height: 32px !important;
   }
 }
+/* A phone has no room for both dates: the last order says more. */
+@media (--xs) {
+  .mk .xp-first {
+    display: none;
+  }
+}

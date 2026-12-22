@@ -141,7 +141,8 @@ export function money(sales: Sale[], visitors: number): Money {
     revenue: rev,
     refunds: sales.filter((x) => x.amt < 0).reduce((p, x) => p - x.amt, 0) * 100,
     payments: pos.length,
-    customers: news.length,
+    // A period with only renewals or refunds still has the person they belong to.
+    customers: news.length || Math.min(1, sales.length),
     paying_visitors: pos.length,
     conversion: visitors ? pos.length / visitors : 0,
     revenue_per_visitor: visitors ? rev / visitors : 0,

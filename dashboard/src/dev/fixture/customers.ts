@@ -29,19 +29,20 @@ export function customersOf(c: Ctx, site: SiteDef, a: number, b: number, filters
   const person = (x: (typeof sales)[number]): Person => {
     const i = people.length
     const name = `${FIRST[i % FIRST.length]} ${LAST[(i * 5 + Math.floor(i / FIRST.length)) % LAST.length]}`
-    const p: Person = { id: `cu_${x.min}`, name, email: `${name.toLowerCase().replace(/[^a-z]+/g, '.')}@example.com`, spent: 0, orders: 0, refunded: 0, first: x.min, last: x.min, s: x.s, cty: x.cty, payments: [] }
+    const p: Person = { id: `cu_${x.min}_${i}`, name, email: `${name.toLowerCase().replace(/[^a-z]+/g, '.')}@example.com`, spent: 0, orders: 0, refunded: 0, first: x.min, last: x.min, s: x.s, cty: x.cty, payments: [] }
     people.push(p)
     return p
   }
-  const starts = sales.filter((x) => x.kind === 'new').map(person)
-  const owner = new Map(starts.map((p) => [p.first, p]))
+  const owner = new Map(sales.filter((x) => x.kind === 'new').map((x) => [x, person(x)]))
+  const starts = [...people]
   for (const x of sales) {
-    const p = owner.get(x.min) ?? (starts.length ? starts[x.min % starts.length] : (people[0] ?? person(x)))
+    const p = owner.get(x) ?? (starts.length ? starts[x.min % starts.length] : (people[0] ?? person(x)))
     p.spent += x.amt * 100
     if (x.amt > 0) p.orders++
     else p.refunded -= x.amt * 100
+    p.first = Math.min(p.first, x.min)
     p.last = Math.max(p.last, x.min)
-    p.payments.push({ id: `pay_${x.min}`, min: x.min, amt: x.amt * 100, kind: x.kind })
+    p.payments.push({ id: `pay_${x.min}_${p.payments.length}`, min: x.min, amt: x.amt * 100, kind: x.kind })
   }
   return people.sort((p, q) => q.spent - p.spent)
 }

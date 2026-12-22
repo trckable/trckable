@@ -106,3 +106,8 @@
   color: inherit;
   font: inherit;
 }
+.cs-under {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

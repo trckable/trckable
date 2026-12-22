@@ -19,6 +19,22 @@ describe('the fixture customers', () => {
     expect(all.total).toBe(money?.customers)
     expect(all.customers.reduce((n, x) => n + x.spent, 0)).toBe(money?.revenue)
   })
+  it('agree with Money on every site and every single day, each customer once, dated by their payments', () => {
+    for (const s of SITES.filter((v) => v.money)) {
+      for (let d = END - 20; d <= END; d++) {
+        const day = { from: dateOf(c, d), to: dateOf(c, d), filters: [] }
+        const span = [dayIndex(c, day.from) * 1440, (dayIndex(c, day.to) + 1) * 1440] as const
+        const list = customerList(c, s, ...span, [], 1000, 0)
+        const m = reportOf(c, s.id, day).current.money
+        expect([s.id, day.from, list.total]).toEqual([s.id, day.from, m?.customers ?? 0])
+        expect(new Set(list.customers.map((x) => x.id)).size).toBe(list.total)
+        for (const x of list.customers) {
+          const at = customerDetail(c, s, ...span, [], x.id)?.payments.map((p) => p.at).sort() ?? []
+          expect([x.first_seen, x.last_order]).toEqual([at[0], at[at.length - 1]])
+        }
+      }
+    }
+  })
   it('come biggest spender first, in pages', () => {
     const spent = all.customers.map((x) => x.spent)
     expect(spent).toEqual([...spent].sort((p, r) => r - p))

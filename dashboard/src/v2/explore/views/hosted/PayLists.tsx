@@ -195,7 +195,8 @@ export function Customers({ x, query, onPick }: { x: XCtx; query: ReportQuery; o
                 {!c.visitor && <UnlinkedMark />}
               </div>
               <div className="mk-quiet xpmeta">
-                {copy.pay.firstSeen(fmtDate(Date.parse(c.first_seen), x.site.timezone))} · {copy.pay.lastOrder(fmtDate(Date.parse(c.last_order), x.site.timezone))}
+                <span className="xp-first">{copy.pay.firstSeen(fmtDate(Date.parse(c.first_seen), x.site.timezone))} · </span>
+                {copy.pay.lastOrder(fmtDate(Date.parse(c.last_order), x.site.timezone))}
               </div>
             </span>
             <Amount cls="amt" text={x.money(c.spent)} note={ago(now - Date.parse(c.last_order))} />
