@@ -24,6 +24,7 @@ export function XKcs({ items, onChip, chipOn }: { items: Kc[]; onChip?: (dim: st
         unit: k.unit,
         tag: k.note.t,
         tone: k.note.c as Tone,
+        dir: k.icon === 'leave' && k.note.c === 'dn' ? 'up' : undefined,
         color: k.st === 'dn' ? 'var(--mk-red)' : (k.col ?? 'var(--mk-lime)'),
         chart:
           k.share !== undefined ? (

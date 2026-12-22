@@ -3,3 +3,4 @@ import { lazyLoad } from '../../../lib/lazyLoad'
 
 export const ChangedChart = lazyLoad(() => import('./ChangedChart'))
 export const OverviewChart = lazyLoad(() => import('./OverviewChart'))
+export const OneChart = lazyLoad(() => import('./OneChart'))

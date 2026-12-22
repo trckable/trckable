@@ -13,7 +13,7 @@ import { openShare } from '../../features/share/ShareButton'
 import { periodOf, topicOfSection } from '../../features/share/card'
 import { can } from '../../lib/permissions'
 import { openSettings } from '../../lib/settings'
-import { setView, type ViewState } from '../../lib/url'
+import { navigate, setView, type ViewState } from '../../lib/url'
 import { say } from '../ui/toast'
 import { MailPreview } from './MailPreview'
 import { NOTES_EVENT } from './views/NotesHost'
@@ -162,13 +162,17 @@ export default function PanelContent(p: ContentProps) {
             a.copyLink()
           }}
           onShare={handheld ? share : undefined}
-          onNotes={tab === 'changed' && !isShared() ? () => {
+          onNotes={!isShared() ? () => {
             act.shut()
             window.dispatchEvent(new Event(NOTES_EVENT))
           } : undefined}
-          onDaily={tab === 'changed' && can('note.write') && !isShared() ? () => {
+          onDaily={can('note.write') && !isShared() ? () => {
             act.shut()
             openSettings(p.site, 'alerts')
+          } : undefined}
+          onMentions={p.site.mentions && !isShared() ? () => {
+            act.shut()
+            navigate(`/${encodeURIComponent(p.site.domain)}/mentions`)
           } : undefined}
           onMail={can('note.write') ? () => {
             act.shut()

@@ -55,6 +55,8 @@ interface ToolbarProps {
   onNotes?: () => void
   /** Opens the daily email's settings; only on the Briefing, for someone who may set it. */
   onDaily?: () => void
+  /** Opens the Mentions page; absent where the site has none. */
+  onMentions?: () => void
 }
 
 function Caret() {
@@ -92,7 +94,7 @@ export function Toolbar(p: ToolbarProps) {
   const tabs = TABS[p.section]
   return (
     <>
-      <div className="xtb">
+      <div className={`xtb${p.bare ? ' bare' : ''}`}>
         {!p.bare && p.onDrawer && (
           <button type="button" className="xb xdrawer-open" aria-label={copy.sections} onClick={p.onDrawer}>
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
@@ -137,7 +139,7 @@ export function Toolbar(p: ToolbarProps) {
               </button>
             }
           >
-            <MoreMenu views={p.views} details={p.details} onDetails={p.onDetails} onCsv={p.onCsv} onCopy={p.onCopy} onMail={p.onMail} onShare={p.onShare} onNotes={p.onNotes} onDaily={p.onDaily} />
+            <MoreMenu views={p.views} details={p.details} onDetails={p.onDetails} onCsv={p.onCsv} onCopy={p.onCopy} onMail={p.onMail} onShare={p.onShare} onNotes={p.onNotes} onDaily={p.onDaily} onMentions={p.onMentions} />
           </XMenu>
         )}
       </div>

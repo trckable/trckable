@@ -5,6 +5,8 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { copy } from '../briefing/copy'
+import { tag } from '../../i18n'
+import { dateFmt } from '../../lib/format'
 import { capital, readOf } from '../briefing/compare'
 import { Tip } from '../../charts/Tip'
 import { beforeName } from './beforeName'
@@ -36,7 +38,26 @@ const LANE = 26
 const DOT = { up: 'var(--mk-lime)', dn: 'var(--mk-red)', none: 'var(--mk-text)' }
 
 /** `layer` draws over the plot, in pixels of the chart's own box: the moments' markers, the sources' pills, the busy band. */
-export function HeroChart({ c, at, onAt, layer }: { c: ChartIn; at: number | null; onAt: (i: number | null) => void; layer?: (g: ChartGeo) => ReactNode }) {
+/** The clean chart (the Explore page's): one line, a grid, dates along the bottom, and only the layers a person ticked. */
+export interface Clean {
+  revenue: boolean
+  payments: boolean
+  usual: boolean
+  notes: boolean
+  /** The date of each bucket ("2026-09-17T09:00"), for the axis. */
+  dates: string[]
+  /** Writes a value for the readout when it is not a number of people. */
+  read?: (v: number) => string
+}
+
+/** "17 Sep": the day first, as the page says its dates. */
+function dayMonth(date: string): string {
+  const d = new Date(`${date.slice(0, 10)}T12:00:00Z`)
+  const parts = dateFmt(tag ?? 'en-US', { day: 'numeric', month: 'short', timeZone: 'UTC' }).formatToParts(d)
+  return `${parts.find((x) => x.type === 'day')?.value ?? ''} ${parts.find((x) => x.type === 'month')?.value ?? ''}`.trim()
+}
+
+export function HeroChart({ c, at, onAt, layer, clean }: { c: ChartIn; at: number | null; onAt: (i: number | null) => void; layer?: (g: ChartGeo) => ReactNode; clean?: Clean }) {
   const box = useRef<SVGSVGElement>(null)
   const [size, setSize] = useState({ W: 900, H: 180 })
   useEffect(() => {
@@ -50,13 +71,19 @@ export function HeroChart({ c, at, onAt, layer }: { c: ChartIn; at: number | nul
   }, [])
   const { W, H } = size
   const ph = W < 500
-  const L = ph ? 8 : 36
+  const bars = clean && !clean.revenue ? undefined : c.bars
+  const faces = clean && !clean.payments ? undefined : c.faces
+  const useBand = (!clean || clean.usual) && c.band
+  const L = clean || !ph ? 36 : 8
   // The bars have an axis of their own at the right, except on a phone, which draws them without one.
-  const Rr = ph ? 8 : 10 + (c.bars ? 38 : 0)
+  let Rr = 10 + (bars ? 38 : 0)
+  if (ph) Rr = clean ? 10 : 8
   // The plot starts under the pill that says where the run outside the usual began, and ends over the lane of markers.
-  const T = ph ? 28 : 34
-  const B = H - 22 - LANE
-  const lane = B + LANE / 2
+  let T = ph ? 28 : 34
+  if (clean) T = 12
+  const lanePx = clean && !clean.notes ? 0 : LANE
+  const B = H - 22 - lanePx
+  const lane = B + lanePx / 2
   const span = Math.max(1, ph ? c.full : c.span)
   const X = (i: number) => L + ((W - L - Rr) * (i + 0.5)) / span
   const edge = (i: number) => L + ((W - L - Rr) * i) / span
@@ -65,13 +92,13 @@ export function HeroChart({ c, at, onAt, layer }: { c: ChartIn; at: number | nul
   const gp = useGlide('chart:was', (c.compare?.vals ?? []).slice(0, span))
   const pts = c.points.map((p, i) => ({ ...p, v: gv[i] ?? p.v }))
   // A bucket is only called up or down where the site has a usual for it: while that is still being learned the line stays plain.
-  const judged = (p: ChartPoint) => (c.band && (c.usual[p.i]?.hi ?? 0) >= 1 ? p.st : '')
+  const judged = (p: ChartPoint) => (!clean && c.band && (c.usual[p.i]?.hi ?? 0) >= 1 ? p.st : '')
   const f0 = /* before the first visit: shade only, no line, no comparison */ firstData(c.bucket, pts.map((p) => p.v))
   const drawn = pts.slice(f0)
   // The usual of each bucket of the period (the hours still to come too) as a band; a bucket with no usual to speak of has none, and only a chart with no band at all draws the period before as a line.
-  const usual = c.usual.flatMap((u, i) => (u && c.band && i >= f0 && i < span && u.hi >= 1 ? [{ i, lo: u.lo, hi: u.hi }] : []))
+  const usual = c.usual.flatMap((u, i) => (u && useBand && i >= f0 && i < span && u.hi >= 1 ? [{ i, lo: u.lo, hi: u.hi }] : []))
   const banded = usual.length > 1
-  const before = c.compare && !banded ? gp.map((v, i) => ({ i, v })).slice(f0) : []
+  const before = !clean && c.compare && !banded ? gp.map((v, i) => ({ i, v })).slice(f0) : []
   const top = Math.max(1, ...drawn.map((p) => p.v), ...before.map((p) => p.v))
   const mx = Math.max(top, Math.min(2 * top, ...(banded ? [Math.max(...usual.map((p) => p.hi))] : [0]))) * 1.15
   const Y = (v: number) => B - ((B - T) * v) / mx
@@ -83,13 +110,20 @@ export function HeroChart({ c, at, onAt, layer }: { c: ChartIn; at: number | nul
   const nowEdge = c.live ? edge(Math.min(c.elapsed, span)) : edge(span)
   const every = Math.max(1, Math.ceil(span / (ph ? 3 : 7)))
   const kfmt = (g: number) => (g >= 1000 ? `${g / 1000}k` : String(g))
-  const run = c.started && c.started.i >= f0 && pts[c.started.i] ? { p: pts[c.started.i], text: ph ? c.started.when : (c.started.down ? copy.downSince : copy.started)(c.started.when), dir: c.started.dir } : null
+  const run = !clean && c.started && c.started.i >= f0 && pts[c.started.i] ? { p: pts[c.started.i], text: ph ? c.started.when : (c.started.down ? copy.downSince : copy.started)(c.started.when), dir: c.started.dir } : null
   const pillW = run ? Math.round(run.text.length * 6.8 + 18) : 0
   const pill = { w: pillW, h: 18, y: 4, x: run ? Math.max(L, Math.min(X(run.p.i) - pillW / 2, W - Rr - pillW)) : 0 }
-  const ticks = c.axis.filter((p) => p.i < span && p.tick && p.i % every === 0)
+  const each = Math.max(1, Math.ceil(c.points.length / (ph ? 4 : 6)))
+  const ticks = clean
+    ? c.points.filter((p) => p.i % each === 0 && clean.dates[p.i]).map((p) => ({ i: p.i, tick: c.bucket === 'hour' && c.points.length <= 24 ? p.name : dayMonth(clean.dates[p.i]) }))
+    : c.axis.filter((p) => p.i < span && p.tick && p.i % every === 0)
   const geo: Pt[] = drawn.map((p) => [X(p.i), Y(p.v)])
   const segs = segments(geo)
   const line = geo.length ? stretch(geo, segs, 0, geo.length - 1) : ''
+  // The bucket still going ends the line dashed.
+  const dashed = clean && c.live && geo.length > 2
+  const solid = dashed ? stretch(geo, segs, 0, geo.length - 2) : line
+  const tail = dashed ? stretch(geo, segs, geo.length - 2, geo.length - 1) : ''
   const was: Pt[] = before.map((p) => [X(p.i), Y(p.v)])
   const nameAt = beforeName(c.compare ? capital(c.compare.name).length : 0, was, geo, W - Rr - 2)
   const hiLine: Pt[] = usual.map((p) => [X(p.i), Y(Math.min(p.hi, mx))])
@@ -115,14 +149,14 @@ export function HeroChart({ c, at, onAt, layer }: { c: ChartIn; at: number | nul
       {grid.map((g) => (
         <g key={g}>
           <line x1={L} x2={W - Rr} y1={Y(g)} y2={Y(g)} stroke="var(--mk-grid)" strokeDasharray={g ? '2 5' : undefined} />
-          {!ph && (
+          {(clean || !ph) && (
             <text x={0} y={Y(g) + 4} fill="var(--mk-axis)" fontSize="12">
               {kfmt(g)}
             </text>
           )}
         </g>
       ))}
-      {c.bars && <OutcomeBars bars={c.bars} g={{ X, T, B, L, W, Rr, span, axis: !ph }} />}
+      {bars && <OutcomeBars bars={bars} g={{ X, T, B, L, W, Rr, span, axis: !ph }} />}
       {banded && (
         <>
           <path className="chusual" d={bandPath} fill="var(--mk-text)" fillOpacity=".08" />
@@ -136,12 +170,13 @@ export function HeroChart({ c, at, onAt, layer }: { c: ChartIn; at: number | nul
         </>
       )}
       {c.downs.map((d, k) => {
+        const mark = clean ? B + 1 : B + 2
         const x1 = edge(d.a)
         const w = Math.max(3, edge(d.b) - x1)
         return (
           <g key={d.a} data-rv={x1}>
-            <rect x={x1} y={B + 2} width={w} height="4" rx="2" fill="var(--mk-red)" />
-            {k === c.downs.length - 1 && (
+            <rect x={x1} y={mark} width={w} height="4" rx="2" fill="var(--mk-red)" />
+            {!clean && k === c.downs.length - 1 && (
               <text x={Math.max(L, Math.min(x1 + w / 2, W - Rr - 40))} y={B + LANE - 3} textAnchor="middle" fill="var(--mk-red)" fontSize="11" fontWeight="600">
                 {downLabel(c.downs, ph)}
               </text>
@@ -149,13 +184,13 @@ export function HeroChart({ c, at, onAt, layer }: { c: ChartIn; at: number | nul
           </g>
         )
       })}
-      {f0 > 0 && (
+      {f0 > 0 && !clean && (
         <>
           <rect x={edge(0)} y={T} width={edge(f0) - edge(0)} height={B - T} fill="var(--mk-nowshade)" />
           {!ph && <text className="lbl" data-lbl="6" x={edge(0) + 6} y={T + 14} fill="var(--mk-axis)" fontSize="12">{copy.beforeFirst}</text>}
         </>
       )}
-      {c.live && <FutureHatch x={nowEdge} y={T} width={Math.max(0, W - Rr - nowEdge)} height={B - T} />}
+      {c.live && !clean && <FutureHatch x={nowEdge} y={T} width={Math.max(0, W - Rr - nowEdge)} height={B - T} />}
       {drawn.length > 0 && (
         <g>
           <defs>
@@ -165,7 +200,8 @@ export function HeroChart({ c, at, onAt, layer }: { c: ChartIn; at: number | nul
             </linearGradient>
           </defs>
           <path d={`${line} L${geo[geo.length - 1][0]},${B} L${geo[0][0]},${B} Z`} fill={`url(#${fill})`} />
-          <path d={line} fill="none" stroke="var(--mk-text)" strokeOpacity=".55" strokeWidth="2" strokeLinecap="round" />
+          <path d={solid} fill="none" stroke={clean ? 'var(--mk-lime)' : 'var(--mk-text)'} strokeOpacity={clean ? 1 : 0.55} strokeWidth="2" strokeLinecap="round" />
+          {dashed && <path d={tail} fill="none" stroke="var(--mk-lime)" strokeWidth="2" strokeLinecap="round" strokeDasharray="2 5" />}
           {pts.map((p, i) => {
             if (!judged(p) || i < f0) return null
             const k = i - f0
@@ -181,7 +217,7 @@ export function HeroChart({ c, at, onAt, layer }: { c: ChartIn; at: number | nul
               />
             )
           })}
-          {c.live && (
+          {c.live && !clean && (
             <g>
               <circle cx={X(last.i)} cy={Y(last.v)} r="4" fill="none" stroke={DOT[judged(last) || 'none']} strokeWidth="1.5">
                 <animate attributeName="r" values="4;12" dur="1.8s" repeatCount="indefinite" />
@@ -201,10 +237,10 @@ export function HeroChart({ c, at, onAt, layer }: { c: ChartIn; at: number | nul
           </text>
         </g>
       )}
-      {c.faces && <OutcomeFaces faces={c.faces} id={fill} X={X} Y={(i) => (pts[i] ? Y(pts[i].v) : null)} top={T} gap={ph ? 22 : 28} keep={keepOf(usualAt, nameAt, c.compare ? capital(c.compare.name).length : 0)} />}
-      <NoteMarks notes={c.notes} X={X} cy={lane} />
+      {faces && <OutcomeFaces faces={faces} id={fill} X={X} Y={(i) => (pts[i] ? Y(pts[i].v) : null)} top={T} gap={ph ? 22 : 28} keep={keepOf(usualAt, nameAt, c.compare ? capital(c.compare.name).length : 0)} />}
+      {(!clean || clean.notes) && <NoteMarks notes={c.notes} X={X} cy={lane} />}
       {ticks.map((p) => (
-        <text key={p.i} x={ph ? Math.max(20, Math.min(W - 20, X(p.i))) : X(p.i)} y={B + LANE + 17} fill="var(--mk-axis)" fontSize="12" textAnchor="middle">
+        <text key={p.i} x={ph ? Math.max(20, Math.min(W - 20, X(p.i))) : X(p.i)} y={B + lanePx + 17} fill="var(--mk-axis)" fontSize="12" textAnchor="middle">
           {p.tick}
         </text>
       ))}
@@ -219,13 +255,14 @@ export function HeroChart({ c, at, onAt, layer }: { c: ChartIn; at: number | nul
   )
   // The point under the pointer, read out next to it: "13:00 · 42 people · yesterday 31 · +35%".
   const hover = at !== null ? pts[at] : undefined
-  const tip = <Tip width={W} at={hover ? { x: X(hover.i), y: Y(hover.v), body: readOf(hover.name, hover.raw, c.compare?.name ?? null, hover.was, hover.delta) + (c.bars && c.bars.kind !== 'views' && c.bars.vals[hover.i] ? ` · ${c.bars.read(c.bars.vals[hover.i])}` : '') } : null} />
-  if (!layer) return <>{chart}{tip}<OutcomeKey c={c} /></>
+  const tip = <Tip width={W} at={hover ? { x: X(hover.i), y: Y(hover.v), body: clean?.read ? `${hover.name} · ${clean.read(hover.raw)}` : readOf(hover.name, hover.raw, c.compare?.name ?? null, hover.was, hover.delta) + (bars && bars.kind !== 'views' && bars.vals[hover.i] ? ` · ${bars.read(bars.vals[hover.i])}` : '') } : null} />
+  const key = clean ? null : <OutcomeKey c={c} />
+  if (!layer) return <>{chart}{tip}{key}</>
   return (
     <div className="chlay">
       {chart}
       {tip}
-      <OutcomeKey c={c} />
+      {key}
       <div className="chlay-in">{layer({ x: X, y: (v: number) => Y(v) - LAYER_TOP, vals: pts.map((p) => p.v), w: W, top: T - LAYER_TOP, lane: lane - LAYER_TOP })}</div>
     </div>
   )

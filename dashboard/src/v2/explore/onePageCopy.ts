@@ -14,5 +14,7 @@ export const copy = defineCopy('v2onepage', {
   setUpGoal: 'Set up a goal',
   connectPay: 'Connect payments',
   fewSteps: 'Add pages or goals to see where people leave.',
+  chart: { show: 'Show on chart', revenue: 'Revenue', payments: 'Payments', usual: 'Usual range', notes: 'Notes and mentions' },
+  mentions: 'Mentions',
   tryAgain: 'Try again',
 })

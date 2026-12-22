@@ -516,7 +516,7 @@
 /* The room the chart takes once drawn (its own height, its head and its legend), held while it comes. */
 .mk .xop-chart {
   min-width: 0;
-  min-height: 350px;
+  min-height: 280px;
 }
 .mk .xop-chart .kit-area {
   display: block;
@@ -527,7 +527,7 @@
   height: 100%;
 }
 .mk .xop-chartsk {
-  height: 350px;
+  height: 280px;
 }
 .mk .xop-noline {
   display: grid;
@@ -596,9 +596,63 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .mk .xop-chart {
-    min-height: 232px;
+    min-height: 178px;
   }
   .mk .xop-chartsk {
-    height: 232px;
+    height: 178px;
+  }
+}
+
+/* The chart's one menu of what else to show, at its top right corner. */
+.mk .xop-plot {
+  position: relative;
+}
+.mk .xop-opts {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 3;
+}
+.mk .xop-optbtn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  color: var(--mk-muted);
+}
+/* A ticked line of the chart's menu: a small box, filled with a check when on. */
+.mk .xmi[role='menuitemcheckbox'] {
+  position: relative;
+  padding-left: 36px;
+}
+.mk .xmi[role='menuitemcheckbox']::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  border: 1.5px solid var(--mk-muted);
+  border-radius: 4px;
+}
+.mk .xmi[role='menuitemcheckbox'][aria-checked='true']::before {
+  border-color: var(--mk-lime);
+  background: var(--mk-lime) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.5l2.5 2.5L11 4' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+
+/* The one page's top row: the date and the ⋯ on one line, the ⋯ at the right, on a narrow screen too. */
+@media (--sm-down) {
+  .mk .xp.xpage .xtb.bare {
+    flex-wrap: nowrap;
+  }
+  .mk .xp.xpage .xtb.bare .xperiod {
+    order: 0;
+    flex: 1 1 0;
+  }
+  .mk .xp.xpage .xtb.bare .xw.r {
+    order: 1;
+    margin-left: auto;
   }
 }

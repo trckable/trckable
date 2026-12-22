@@ -1,7 +1,7 @@
 // Explore as one page: four numbers, one chart, four cards with tabs. One report read feeds the numbers, the chart and the
 // first three cards; a tapped row filters all of it, and the chip takes it off; nothing moves when a tab changes.
 import { expect, test, type Page } from './fixtures'
-import { API, HISTORY_DOMAIN } from '../playwright.config'
+import { API, HISTORY_DOMAIN, TOKEN } from '../playwright.config'
 import { H, newSite, visit } from './audit-kit'
 import { session } from './session'
 
@@ -114,5 +114,48 @@ test('a shared link reads the same page, with only what the report fills', async
   // Google's searches are the site's own people's: not offered on a link.
   await expect(tab.getByRole('tab', { name: 'Keyword' })).toHaveCount(0)
   await expect(tab.getByRole('button', { name: /^Connect/ })).toHaveCount(0)
+  await reader.close()
+})
+
+test('the chart is one clean line; what else it can show is ticked from one menu, off until then, and kept', async ({ page, request }) => {
+  const sites = (await (await page.request.get(`${API}/api/v1/sites`, { headers: { Authorization: `Bearer ${TOKEN}` } })).json()) as { sites: { id: string; domain: string }[] }
+  const id = sites.sites.find((x) => x.domain === HISTORY_DOMAIN)!.id
+  await request.post(`${API}/api/v1/sites/${id}/annotations`, { headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' }, data: { day: new Date().toISOString().slice(0, 10), text: 'a launch note' } })
+  await open(page, 1280)
+  const plot = page.locator('.xop-plot')
+  // Clean by default: the line, a grid and dates; no legend, bars, faces, band or lane of marks.
+  await expect(plot.locator('#chart')).toBeVisible()
+  await expect(page.locator('.chout, .chkey, .nbtn, .mp-chip, #chNote')).toHaveCount(0)
+  await expect(plot).toHaveAttribute('data-layers', '')
+  await expect(plot.locator('.chface, .chusual, .chbefore')).toHaveCount(0)
+  // Nothing of payments here, so only what this site has: no Revenue, no Payments.
+  await page.getByRole('button', { name: 'Show on chart' }).click()
+  const menu = page.getByRole('menu', { name: 'Show on chart' })
+  await expect(menu.getByRole('menuitemcheckbox', { name: 'Revenue' })).toHaveCount(0)
+  await expect(menu.getByRole('menuitemcheckbox', { name: 'Payments' })).toHaveCount(0)
+  const notes = menu.getByRole('menuitemcheckbox', { name: 'Notes and mentions' })
+  await expect(notes).toHaveAttribute('aria-checked', 'false')
+  await notes.click()
+  // Ticking applies at once and the menu stays open.
+  await expect(plot).toHaveAttribute('data-layers', 'notes')
+  await expect(notes).toHaveAttribute('aria-checked', 'true')
+  await expect(menu).toBeVisible()
+  await open(page, 1280)
+  await expect(page.locator('.xop-plot')).toHaveAttribute('data-layers', 'notes')
+  await page.getByRole('button', { name: 'Show on chart' }).click()
+  await page.getByRole('menuitemcheckbox', { name: 'Notes and mentions' }).click()
+  await expect(page.locator('.xop-plot')).toHaveAttribute('data-layers', '')
+})
+
+test('a shared link has no menu of chart layers', async ({ page, browser }) => {
+  await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])
+  const site = await newSite(page, 'onepagelayers')
+  for (let i = 0; i < 4; i++) await visit(page.request, site, '/home')
+  const made = await page.request.post(`${API}/api/v1/sites/${site.id}/shares`, { headers: H, data: { name: 'Team' } })
+  const reader = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+  const tab = await reader.newPage()
+  await tab.goto(((await made.json()) as { url: string }).url)
+  await expect(tab.locator('.xop-plot #chart')).toBeVisible({ timeout: 20_000 })
+  await expect(tab.getByRole('menuitemcheckbox', { name: /Revenue|Payments/ })).toHaveCount(0)
   await reader.close()
 })

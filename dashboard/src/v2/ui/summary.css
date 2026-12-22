@@ -207,3 +207,67 @@
 .mk .sum.tap.on .sum-l {
   color: var(--mk-text);
 }
+/* The plain variant: one light row, no box or icon on each number, the change beside the number, a thin divider between them. */
+.mk .xkw .sumrow.plain {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0;
+  margin: 0;
+}
+.mk .sumrow.plain .sum {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'l l' 'v d';
+  align-items: baseline;
+  column-gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+}
+.mk .sumrow.plain .sum + .sum {
+  position: relative;
+}
+.mk .sumrow.plain .sum + .sum::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  border-left: 1px solid var(--mk-line);
+}
+.mk .sumrow.plain .sum.tap:hover {
+  background: var(--mk-hover);
+}
+.mk .sumrow.plain .sum.tap.on {
+  background: var(--mk-sel);
+}
+.mk .sumrow.plain .sum-h {
+  grid-area: l;
+  margin: 0;
+}
+.mk .sumrow.plain .sum-i {
+  display: none;
+}
+.mk .sumrow.plain .sum-v {
+  grid-area: v;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  font-size: 22px;
+}
+.mk .sumrow.plain .sum-d {
+  grid-area: d;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (--xs) {
+  .mk .xkw .sumrow.plain {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mk .sumrow.plain .sum:nth-child(odd)::before {
+    display: none;
+  }
+}
