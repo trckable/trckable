@@ -1,4 +1,4 @@
-// The header's menus (bell, apps, account) are one shell: the same frame, padding, radius and shadow, computed.
+// The header's menus (bell, account, sites, period) are one shell: the same frame, padding, radius and shadow, computed.
 // POP_SHOTS=<prefix> also saves each open menu as /private/tmp/shots/pop-<prefix>-<theme>-<width>-<menu>.png.
 import { expect, test } from './fixtures'
 import { execFileSync } from 'node:child_process'
@@ -42,14 +42,13 @@ async function session(): Promise<string> {
 const MENUS = [
   { name: 'bell', button: '#bellBtn', box: '#bellMenu.on' },
   { name: 'account', button: '[data-key="user"]', box: '.pop.more-menu' },
-  { name: 'apps', button: '#sectionsBtn', box: '.xtiles-pop' },
   { name: 'sites', button: '#siteBtn', box: '#siteMenu.on' },
   { name: 'period', button: '.pwrap .pill', box: '.pmenu.on', view: 'briefing' },
 ]
 
 for (const theme of ['dark', 'light'] as const) {
   for (const width of [1280, 390]) {
-    test(`${theme}, ${width} px: the bell, the account menu and the apps share one frame`, async ({ page }) => {
+    test(`${theme}, ${width} px: the header's menus share one frame`, async ({ page }) => {
       test.setTimeout(120_000)
       const cookie = await session()
       await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])

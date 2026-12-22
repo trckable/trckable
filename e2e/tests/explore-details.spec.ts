@@ -1,7 +1,7 @@
 // Every other table is one tap away: a card's Details and More open one window over the page, and the old addresses
 // still land where they did (a card's table selects its tab, a table under More opens the window). Back and Esc close it.
 import { expect, test, type Page } from './fixtures'
-import { API, HISTORY_DOMAIN } from '../playwright.config'
+import { API, HISTORY_DOMAIN, TRUTH_DOMAIN } from '../playwright.config'
 import { session } from './session'
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'one engine is enough for the layout')
@@ -94,4 +94,24 @@ test('on a phone it is a full sheet that scrolls inside', async ({ page }) => {
   await expect(win(page).locator('.xdw-extra')).toBeHidden()
   await expect(win(page).locator('.xdw-q input')).not.toBeFocused()
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+})
+
+test("Country's window opens with the world map on top; a country with people filters the page and closes it", async ({ page }) => {
+  // The site whose visits were placed: Germany, the United States and the United Kingdom.
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])
+  await page.goto(`${API}/${TRUTH_DOMAIN}?view=briefing&period=7d&x=countries&xw=1`)
+  await expect(win(page)).toBeVisible({ timeout: 20_000 })
+  const map = win(page).locator('.xmap')
+  await expect(map).toBeVisible({ timeout: 20_000 })
+  // Searching is looking for a row: the map steps aside.
+  await win(page).locator('.xdw-q input').fill('a')
+  await expect(map).toHaveCount(0)
+  await win(page).locator('.xdw-q input').fill('')
+  await expect(map).toBeVisible()
+  // A country with people is the one lit in the scale.
+  await expect(map.locator('path.has')).toHaveCount(3)
+  await map.locator('path.has').first().dispatchEvent('click')
+  await expect(win(page)).toHaveCount(0)
+  await expect(page.locator('#xp .xchip2')).toContainText('Country:')
 })

@@ -90,7 +90,7 @@ for (const width of [1440, 390]) {
       await open(page, width)
       await page.goto(`${API}/${HISTORY_DOMAIN}?view=briefing&period=7d&v=&x=pages`)
       await expect(panel(page)).toBeVisible()
-      await page.locator('#xp .xt .xrw').first().click()
+      await page.locator('.xop-card[data-xone="pages"] .xop-row').first().click()
       await expect(chips(page)).toHaveCount(1)
       await page.goBack()
       await expect(chips(page)).toHaveCount(0)

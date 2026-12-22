@@ -52,7 +52,7 @@ async function open(page: Page, width = 1440, domain = AI_DOMAIN) {
   await page.setViewportSize({ width, height: width < 500 ? 844 : 900 })
   await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])
   await page.goto(`${API}/${domain}?view=briefing&period=30d&x=ai`)
-  const card = page.locator('#xp [data-xcard="ai"]')
+  const card = page.locator('.modal.xdw [data-xcard="ai"]')
   await expect(card).toBeVisible({ timeout: 20_000 })
   await expect(card.locator('[data-sum="sent"]')).toBeVisible({ timeout: 20_000 })
   return card

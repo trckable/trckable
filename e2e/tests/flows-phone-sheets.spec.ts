@@ -42,13 +42,20 @@ for (const size of SIZES) {
       await expect(page.locator('.tabbar')).toBeVisible({ timeout: 20_000 })
     }
 
-    test('the sheets: the section drawer, settings', async ({ page }) => {
-      await go(page)
-      await page.locator('#xp .xdrawer-open').click()
-      await expect(page.locator('.xdrawer-box')).toBeVisible({ timeout: 20_000 })
-      await lastIsReachable(page, '.xdrawer-box')
+    test('the sheets: a card\'s More, the details window, settings', async ({ page }) => {
+      await go(page, '?view=briefing&period=7d&x=overview')
+      const audience = page.locator('.xop-card[data-xone="audience"]')
+      await expect(audience.locator('.xop-foot')).toBeVisible({ timeout: 20_000 })
+      await audience.getByRole('button', { name: /^More/ }).click()
+      await expect(page.getByRole('menu', { name: /^More/ })).toBeVisible()
+      await lastIsReachable(page, '[role=menu]')
       await page.keyboard.press('Escape')
-      await expect(page.locator('.xdrawer-box')).toHaveCount(0)
+      await expect(page.getByRole('menu', { name: /^More/ })).toHaveCount(0)
+      await page.locator('.xop-card[data-xone="pages"] [data-xdetails-open]').click()
+      await expect(page.locator('.modal.xdw')).toBeVisible({ timeout: 20_000 })
+      await lastIsReachable(page, '.modal.xdw')
+      await page.keyboard.press('Escape')
+      await expect(page.locator('.modal.xdw')).toHaveCount(0)
       await go(page, '?view=briefing&settings=alerts')
       await expect(page.getByRole('dialog', { name: /^Settings for/ })).toBeVisible({ timeout: 20_000 })
       await lastIsReachable(page, '.modal-back [role=dialog]')

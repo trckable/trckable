@@ -62,14 +62,16 @@ const menus: Record<string, { open: (p: Page) => Promise<Locator> }> = {
   },
   explore: {
     open: async (p) => {
-      // The section list: the rail on a wide page, the drawer on a phone.
-      if (WIDTH < 600) {
-        await p.locator('#xp .xdrawer-open').click()
-        const box = p.locator('.xdrawer-box')
-        await expect(box).toBeVisible()
-        return box
-      }
-      const box = p.locator('#xp .xrail')
+      // A card's More: the card's other tables, one row each (on the page of numbers, which is one pick from the Briefing's Explore).
+      await p.goto(`${API}/${HISTORY_DOMAIN}?view=briefing&period=7d&v=&x=overview`)
+      await expect(p.locator('.xop-card .xop-foot').first()).toBeVisible({ timeout: 30_000 })
+      // Scrolled to first and settled: a menu closes when the page moves under it.
+      await expect(p.locator('.xop-card .xop-sk, .xop-chartsk')).toHaveCount(0)
+      const more = p.locator('.xop-card[data-xone="audience"]').getByRole('button', { name: /^More/ })
+      await more.scrollIntoViewIfNeeded()
+      await p.waitForTimeout(200)
+      await more.click()
+      const box = p.getByRole('menu', { name: /^More/ })
       await expect(box).toBeVisible()
       return box
     },

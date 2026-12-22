@@ -24,16 +24,14 @@ const runId = (name: string) => `${name}-${Date.now()}-${Math.random().toString(
 /** A page of the test site that carries the real tracker, with the given body. */
 const open = (page: Page, path: string, body: string) => page.goto(`${SITE_ORIGIN}${path}?b=${encodeURIComponent(body)}`)
 
-/** Explore's Goals page, narrowed to one page of the test site (the site holds the goals of every run). */
+/** The Goals table of Explore in its window, narrowed to one page of the test site (the site holds the goals of every run). */
 async function goals(page: Page, path: string) {
   await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])
-  await page.goto(`${API}/example.com?view=briefing&x=goals&xf=${encodeURIComponent(`page:${path}`)}`)
-  await expect(page.locator('#xp.on')).toBeVisible({ timeout: 15_000 })
-  // The card is filled in when it is scrolled to.
-  await page.locator('#xp [data-xcard="goals"]').evaluate((el) => el.scrollIntoView())
+  await page.goto(`${API}/example.com?view=briefing&x=goals&xw=1&xf=${encodeURIComponent(`page:${path}`)}`)
+  await expect(page.locator('.modal.xdw')).toBeVisible({ timeout: 15_000 })
 }
 
-const row = (page: Page, name: string) => page.locator('#xp .gl-row', { has: page.locator('.gl-name', { hasText: new RegExp(`^${name}$`) }) })
+const row = (page: Page, name: string) => page.locator('.modal.xdw .gl-row', { has: page.locator('.gl-name', { hasText: new RegExp(`^${name}$`) }) })
 /** A goal's count, as the list says it. */
 const count = (page: Page, name: string) => row(page, name).locator('.gl-n').innerText()
 
@@ -41,7 +39,6 @@ const count = (page: Page, name: string) => row(page, name).locator('.gl-n').inn
 async function expectGoal(page: Page, name: string, visitors: number) {
   await expect(async () => {
     await page.reload()
-    await page.locator('#xp [data-xcard="goals"]').evaluate((el) => el.scrollIntoView())
     await expect(row(page, name)).toHaveCount(1, { timeout: 4_000 })
     await expect.poll(() => count(page, name), { timeout: 4_000 }).toBe(String(visitors))
   }).toPass({ timeout: 30_000, intervals: [1_000, 1_500, 2_000] })

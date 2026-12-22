@@ -1,5 +1,5 @@
-// The badge by a section's title on a shared page: the logo of the provider that vouches for the numbers, "Verified"
-// and a check, on Sales only where the link shows money. Stripe is real here (verified-kit: connected, one signed
+// The mark by the Money number on a shared page: the logo of the provider that vouches for the numbers (named in its
+// label), only where the link shows money. Stripe is real here (verified-kit: connected, one signed
 // sale). Run at 1440 and at 390 (VERIFIED_WIDTH); VERIFIED_SHOTS=<dir> also takes the pictures.
 import { mkdirSync } from 'node:fs'
 import { expect, test } from './fixtures'
@@ -31,20 +31,21 @@ test.beforeAll(async ({ browser }) => {
   await page.context().close()
 })
 
-test('a link with money badges Sales with the provider, and the badge stays on one line', async ({ page }) => {
+test('a link with money marks the Money number with the provider, on the number\'s own line', async ({ page }) => {
   await page.setViewportSize({ width: WIDTH, height: 700 })
-  await page.goto(`${moneyLink}?x=sales`)
-  const row = page.locator('.xtb')
-  const badge = row.locator('[data-verified-source]')
+  await page.goto(`${moneyLink}?view=briefing&period=7d&x=overview`)
+  const sum = page.locator('.xop-top [data-sum="money"]')
+  await expect(sum).toBeVisible({ timeout: 30_000 })
+  const badge = sum.locator('[data-verified-source]')
   await expect(badge).toHaveAttribute('data-verified-source', 'stripe')
-  await expect(badge).toHaveText('Verified')
+  await expect(badge).toHaveAttribute('aria-label', /verified/i)
   await expect(badge.locator('svg.vf-pmark')).toBeVisible()
-  // The badge stands on the title's own line, never under it.
+  // The mark stands on the number's label line, never under it.
   const at = async (l: typeof badge) => {
     const b = await l.boundingBox()
     return b!.y + b!.height / 2
   }
-  expect(Math.abs((await at(badge)) - (await at(page.locator('[data-xtitle=goals]'))))).toBeLessThan(12)
+  expect(Math.abs((await at(badge)) - (await at(sum.locator('.sum-l'))))).toBeLessThan(12)
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
   if (!SHOTS) return
   mkdirSync(SHOTS, { recursive: true })
@@ -55,8 +56,9 @@ test('a link with money badges Sales with the provider, and the badge stays on o
   }
 })
 
-test('a link without money has no Sales, so no badge', async ({ page }) => {
-  await page.goto(`${openLink}?x=sales`)
-  await expect(page.locator('[data-xtitle]').first()).toBeVisible()
+test('a link without money has no Money number, so no mark', async ({ page }) => {
+  await page.goto(`${openLink}?view=briefing&period=7d&x=overview`)
+  await expect(page.locator('.xop-card').first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('[data-sum="money"]')).toHaveCount(0)
   await expect(page.locator('[data-verified-source]')).toHaveCount(0)
 })

@@ -73,7 +73,9 @@ export function OnePage({ x, c, tab, source, onRead }: { x: XCtx; c: DataCtx; ta
     // Each answer moves the time the page says it was read.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data])
-  if (data && !x.site.last_event_at && data.current.kpis.visitors === 0 && x.filters.length === 0) return <Waiting site={x.site} />
+  const details = open && <Suspense fallback={null}><DetailsWindow tab={open} x={x} c={c} /></Suspense>
+  // A site without a visit still opens the table its address names: Answers and AI need no visitors.
+  if (data && !x.site.last_event_at && data.current.kpis.visitors === 0 && x.filters.length === 0) return <><Waiting site={x.site} />{details}</>
   const nums = data ? mapNumbers(data, { money: x.money, off: c.view.compare === 'none' }) : []
   const sel = nums.find((n) => n.key === number) ?? nums[0]
   return (
@@ -100,7 +102,7 @@ export function OnePage({ x, c, tab, source, onRead }: { x: XCtx; c: DataCtx; ta
           return t && tabsOf(card.id, x.conn.rev).length > 0 ? <OneCard key={card.id} id={card.id} tab={t} report={data} x={x} c={c} onTab={(n) => choose(card.id, n)} /> : null
         })}
       </div>}
-      {open && <Suspense fallback={null}><DetailsWindow tab={open} x={x} c={c} /></Suspense>}
+      {details}
       {sheet && !isShared() && <NotesSheet site={x.site.domain} siteId={x.site.id} notes={notes.notes} onChanged={notes.load} onClose={() => setSheet(false)} />}
     </div>
   )
