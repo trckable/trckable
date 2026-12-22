@@ -161,6 +161,6 @@ export function rowMark(tab: Tab, r: Row): ReactNode {
   }
   if (tab === 'pages' || tab === 'entries' || tab === 'exits' || tab === 'groups') return plain(pageIcon(r.val))
   if (tab === 'browsers' || tab === 'bversion') return logoOf(r.name) ?? plain(Globe)
-  if (tab === 'sources') return siteMark(r.val)
+  if (tab === 'sources' || tab === 'earners') return siteMark(r.val)
   return null
 }

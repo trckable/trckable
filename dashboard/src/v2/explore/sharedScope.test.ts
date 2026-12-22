@@ -2,6 +2,7 @@
 // fixed for the link says so. (The server refuses the same data; this is the page not offering what would come back empty.)
 import { afterEach, describe, expect, it } from 'vitest'
 import { fixedPeriod, sectionShown, setShared, setSharedScope } from '../../lib/me'
+import { tabsOf } from './onePageCards'
 import { isTab, listedSections, TABS } from './sections'
 
 afterEach(() => setSharedScope())
@@ -37,6 +38,16 @@ describe('a shared link with some sections off', () => {
     expect(sectionShown('pages')).toBe(false)
     expect(sectionShown('overview')).toBe(true)
     expect(sectionShown('sales')).toBe(true)
+  })
+})
+
+describe('a shared link and the customers', () => {
+  it('has no Customers tab or table, whatever the report carries, and is not taken to one by an address', () => {
+    setShared()
+    setSharedScope(['pages', 'sources', 'places', 'tech'])
+    expect(tabsOf('goals', true)).not.toContain('customers')
+    expect(TABS.goals).not.toContain('customers')
+    expect(isTab('customers')).toBe(false)
   })
 })
 

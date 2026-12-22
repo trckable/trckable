@@ -31,11 +31,11 @@ for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 })
     await page.context().addCookies([{ name: 'trckable_session', value: await session('customer-sheet'), url: API }])
     await fake(page)
-    await page.goto(`${API}/${HISTORY_DOMAIN}?period=7d&x=customers`)
+    await page.goto(`${API}/${HISTORY_DOMAIN}?period=7d&x=customers&xw=1`)
     const row = page.locator('button[title="Open this customer"]')
     await row.evaluate((el) => el.scrollIntoView())
     await row.click()
-    const dialog = page.getByRole('dialog', { name: 'Customer' })
+    const dialog = page.getByRole('dialog', { name: 'Customer', exact: true })
     await expect(dialog).toBeVisible()
     await expect(dialog).toContainText('Ada Buyer')
     // The list is still rendered and shown beneath the backdrop, not put away.

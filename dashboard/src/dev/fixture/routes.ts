@@ -1,7 +1,9 @@
 // The API a fixture answers with, by path. Anything it does not know answers 404, and says so in the console. Dev only.
 import type { FunnelStep, Site, VerifiedSource } from '../../lib/api'
 import { CTYS, DEVS, END, GKIND, GNEW, GSC, SITES, SRCS, type SiteDef } from './data'
+import { customerDetail, customerList } from './customers'
 import {
+  CHANNEL_OF,
   countIn,
   dailyOf,
   dateOf,
@@ -24,7 +26,6 @@ import { hash, mulberry, pick } from './rand'
 import { setupChange, setupOf } from './setup'
 import { osOf, visitsOf, BROWSERS } from './visits'
 
-const CHANNEL_OF: Record<string, string> = { google: 'Search', direct: 'Direct', hn: 'Referral', reddit: 'Social', x: 'Social', newsletter: 'Email', chatgpt: 'Referral', github: 'Referral', badge: 'Referral' }
 const moduleOn = (c: Ctx, m: string): boolean => {
   if (m === 'revenue') return c.conn.rev
   if (m === 'search') return c.conn.search
@@ -329,6 +330,12 @@ export function answer(c: Ctx, method: string, path: string, sp: URLSearchParams
   const rest = m[2]
   const site = sites.find((s) => s.id === id)
   if (!site) return { status: 404, body: { error: 'no such site' } }
+  const cu = /^sales\/customers\/(.+)$/.exec(rest)
+  if (cu) {
+    const q = parseQuery(sp)
+    const one = hasMoney(c, site) ? customerDetail(c, site, dayIndex(c, q.from) * 1440, (dayIndex(c, q.to) + 1) * 1440, q.filters, decodeURIComponent(cu[1])) : null
+    return one ? ok(one) : { status: 404, body: { error: 'no such customer' } }
+  }
   const jr = /^journey\/(.+)$/.exec(rest)
   if (jr) return ok(journeyOf(jr[1], Date.now()))
   switch (rest) {
@@ -505,6 +512,10 @@ export function answer(c: Ctx, method: string, path: string, sp: URLSearchParams
         .slice(0, n)
         .map((x) => ({ id: `pay_${x.min}`, at: new Date(c.w.start + x.min * 60000).toISOString(), amount: x.amt * 100, kind: x.kind, visitor: (x.min * 7 + x.s).toString(36), channel: CHANNEL_OF[SRCS[x.s].id], referrer: REFS[SRCS[x.s].id] }))
       return ok({ payments, total: all.length, currency: 'USD', exponent: 2, countries: [] })
+    }
+    case 'sales/customers': {
+      const q = parseQuery(sp)
+      return ok(customerList(c, site, dayIndex(c, q.from) * 1440, (dayIndex(c, q.to) + 1) * 1440, q.filters, Number(sp.get('n') ?? 20), Number(sp.get('offset') ?? 0)))
     }
     case 'converts': {
       const q = parseQuery(sp)

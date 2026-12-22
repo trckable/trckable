@@ -70,7 +70,7 @@ test('a stranger on a link with sections off is refused their data, and the page
   // An address that names a table the link does not offer opens no window and asks nothing for it.
   const asked: string[] = []
   tab.on('request', (r) => r.url().includes('/api/') && asked.push(r.url()))
-  for (const q of ['x=countries&xw=1', 'x=networks', 'x=sales', 'x=search&xw=1', 'x=payments', 'x=regions']) {
+  for (const q of ['x=countries&xw=1', 'x=networks', 'x=sales', 'x=search&xw=1', 'x=payments', 'x=regions', 'x=customers', 'x=customers&xw=1']) {
     const to = new URL(url)
     for (const [k, v] of new URLSearchParams(q)) to.searchParams.set(k, v)
     await tab.goto(to.toString())

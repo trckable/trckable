@@ -25,6 +25,7 @@ describe('an address lands on the right thing', () => {
     ['pages', 'card'],
     ['funnels', 'card'],
     ['earners', 'card'],
+    ['customers', 'card'],
     ['payments', 'window'],
     ['speed', 'window'],
     ['ai', 'window'],
@@ -49,6 +50,13 @@ describe('the window', () => {
   it('is the owner\'s whatever the table', () => {
     expect(windowTab({ tab: 'networks', filters: [] }, undefined)).toBe('networks')
     expect(windowTab({ tab: 'sources', filters: [], source: 'google' }, true)).toBe('search')
+  })
+
+  it('opens the customers list from the Details of its tab, and the tab alone shuts it', () => {
+    expect(detailsAddress('customers')).toMatchObject({ xp: 'customers', xw: true })
+    expect(windowTab({ tab: 'customers', filters: [] }, true)).toBe('customers')
+    expect(windowTab({ tab: 'customers', filters: [] }, undefined)).toBeNull()
+    expect(pageAddress('customers')).toMatchObject({ xp: 'customers', xw: undefined })
   })
 
   it('opens for a table under More from the address alone', () => {
@@ -96,7 +104,7 @@ describe('a shared link', () => {
         if (w) expect(offered(w), `${t} ${xw}`).toBe(true)
       }
     }
-    for (const t of ['countries', 'networks', 'sales', 'payments', 'regions', 'speed', 'reading'] as Tab[]) expect(windowTab({ tab: t, filters: [] }, true), t).toBeNull()
+    for (const t of ['countries', 'networks', 'sales', 'payments', 'customers', 'regions', 'speed', 'reading'] as Tab[]) expect(windowTab({ tab: t, filters: [] }, true), t).toBeNull()
     expect(windowTab({ tab: 'sources', filters: [], source: 'google' }, true)).toBeNull()
   })
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Report, Result } from '../../../lib/api'
-import { funnelRows, mapNumbers, reportRows } from './onePage'
+import type { Customer } from '../../../features/extras/extrasApi'
+import { customerRows, funnelRows, mapNumbers, reportRows } from './onePage'
 import { mapTable } from './mapReport'
 
 const kpis = { visitors: 100, sessions: 120, pageviews: 300, bounce_rate: 0.4, avg_session_s: 60, views_per_session: 2.5, new_visitor_share: 0.5 }
@@ -92,5 +93,25 @@ describe('the Goals card', () => {
     const goals = [{ value: 'signup', label: 'Signed up', visitors: 12 }, { value: 'pricing', label: 'Pricing', visitors: 102 }, { value: 'buy', label: 'Buy', visitors: 40 }]
     const rows = reportRows('goals', report({ goals }), money)
     expect(rows.map((r) => r.name)).toEqual(['Pricing', 'Buy', 'Signed up'])
+  })
+})
+
+describe('the Customers tab', () => {
+  const buyer = (id: string, spent: number): Customer => ({ id, spent, orders: 1, first_seen: '2026-10-01T10:00:00Z', last_order: '2026-10-02T10:00:00Z' })
+  const list = ['a', 'b', 'c', 'd', 'e', 'f'].map((id, i) => buyer(id, (i + 1) * 1000))
+  it('shows the five who paid most, the biggest first, each total as money, and no filter on a tap', () => {
+    const rows = customerRows(list, money, (c) => `Name ${c.id}`)
+    expect(rows.map((r) => [r.name, r.shown])).toEqual([['Name f', '$60'], ['Name e', '$50'], ['Name d', '$40'], ['Name c', '$30'], ['Name b', '$20']])
+    expect(rows[0].bar).toBe(1)
+    expect(rows[4].bar).toBeCloseTo(1 / 3)
+    expect(rows.every((r) => r.pick === undefined)).toBe(true)
+  })
+  it('leaves out someone who paid nothing, and has no rows for none', () => {
+    expect(customerRows([buyer('z', 0)], money, () => 'Z')).toEqual([])
+    expect(customerRows([], money, () => 'Z')).toEqual([])
+  })
+  it('gives Money rows the mark of their source, as Referrer rows have', () => {
+    const revenue_dims = { referrer: [{ value: 'news.ycombinator.com', visitors: 0, revenue: 900 }] }
+    expect(reportRows('earners', report({ revenue_dims }), money)[0].row?.val).toBe('news.ycombinator.com')
   })
 })

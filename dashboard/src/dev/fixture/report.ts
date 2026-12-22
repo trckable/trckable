@@ -37,6 +37,8 @@ export interface Query {
 }
 
 /** The host each source arrives from (none for a visit with no referrer). */
+/** The channel each sample source belongs to. */
+export const CHANNEL_OF: Record<string, string> = { google: 'Search', direct: 'Direct', hn: 'Referral', reddit: 'Social', x: 'Social', newsletter: 'Email', chatgpt: 'Referral', github: 'Referral', badge: 'Referral' }
 export const REFS: Record<string, string> = {
   google: 'google.com',
   direct: '',
