@@ -1126,6 +1126,7 @@ table.t td {
 .menu-list {
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 .menu-sep {
   height: 1px;

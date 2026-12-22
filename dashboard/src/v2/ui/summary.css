@@ -199,3 +199,96 @@
   border-radius: 3px;
   background: var(--mk-blue);
 }
+/* A card that picks one of a few things (the one page's numbers): the one picked is lifted. */
+.mk .sum.tap.on {
+  background: var(--mk-sel);
+  border-color: var(--mk-line);
+}
+.mk .sum.tap.on .sum-l {
+  color: var(--mk-text);
+}
+/* On the lifted card the change is a shade closer to the text, so it stays readable (4.5:1) in both themes. */
+.mk .sum.tap.on .sum-n.up {
+  color: color-mix(in srgb, var(--mk-lime) 85%, var(--mk-text));
+}
+.mk .sum.tap.on .sum-n.dn {
+  color: color-mix(in srgb, var(--mk-red) 85%, var(--mk-text));
+}
+/* The plain variant: one light row, no box or icon on each number, the change beside the number, a thin divider between them. */
+.mk .xkw .sumrow.plain {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--mk-s2);
+  margin: 0;
+}
+.mk .sumrow.plain .sum {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'l l' 'v d';
+  align-items: baseline;
+  column-gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+}
+.mk .sumrow.plain .sum + .sum {
+  position: relative;
+}
+.mk .sumrow.plain .sum + .sum::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--mk-s2) / -2);
+  top: 22%;
+  bottom: 22%;
+  border-left: 1px solid var(--mk-line);
+}
+/* A fill never touches a divider: none beside a chosen or a hovered number. */
+.mk .sumrow.plain .sum.on::before,
+.mk .sumrow.plain .sum.on + .sum::before,
+.mk .sumrow.plain .sum.tap:hover::before,
+.mk .sumrow.plain .sum.tap:hover + .sum::before {
+  display: none;
+}
+.mk .sumrow.plain .sum.tap:hover {
+  background: var(--mk-hover);
+}
+.mk .sumrow.plain .sum.tap.on {
+  background: var(--mk-sel);
+}
+.mk .sumrow.plain .sum-h {
+  grid-area: l;
+  margin: 0;
+}
+.mk .sumrow.plain .sum-i {
+  display: none;
+}
+.mk .sumrow.plain .sum-v {
+  grid-area: v;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  font-size: 22px;
+}
+.mk .sumrow.plain .sum-d {
+  grid-area: d;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (--xs) {
+  .mk .xkw .sumrow.plain {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mk .sumrow.plain .sum {
+    column-gap: 6px;
+    padding-inline: 10px;
+  }
+  .mk .sumrow.plain .sum-v {
+    font-size: clamp(18px, 5.4vw, 22px);
+  }
+  .mk .sumrow.plain .sum:nth-child(odd)::before {
+    display: none;
+  }
+}

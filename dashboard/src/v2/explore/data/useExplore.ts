@@ -2,12 +2,12 @@
 // is connected, the values a filter can take, the saved views). From the API (in development a fixture answers it:
 // dev/fixture).
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import type { Filter, Site } from '../../../lib/api'
+import type { Filter, Report, Site } from '../../../lib/api'
 import type { Range } from '../../../lib/dates'
 import type { ViewState } from '../../../lib/url'
 import { keyOf } from '../filters'
 import type { Connected, FilterDim, Option, SavedView, Tab, Tabs } from '../types'
-import { loadMeta, loadTab, removeView, saveView } from './real'
+import { loadMeta, loadPage, loadTab, removeView, saveView } from './real'
 import { useLoad, type Loaded } from './useLoad'
 
 export interface DataCtx {
@@ -21,7 +21,7 @@ export interface DataCtx {
 
 export type TabData = Tabs[Tab]
 
-const keyFor = (tab: Tab, c: DataCtx) =>
+const keyFor = (tab: string, c: DataCtx) =>
   [c.site.id, c.range.from, c.range.to, c.view.compare, c.view.cfrom, c.view.cto, c.view.test, keyOf(c.filters), (c.view.funnel ?? []).map((s) => s.kind + s.value).join(','), tab].join('|')
 
 /** Cards read ahead while the browser is idle, kept for this long: a card that scrolls into view takes the answer instead of asking again. */
@@ -51,6 +51,11 @@ export function useTab(tab: Tab, c: DataCtx, on: boolean): Loaded<TabData> {
     },
     on,
   )
+}
+
+/** The one page's report: asked once for the numbers, the chart and the cards that read it. */
+export function usePageReport(c: DataCtx): Loaded<Report> {
+  return useLoad<Report>(keyFor('page', c), (signal) => loadPage(c, signal), true)
 }
 
 export interface Meta {

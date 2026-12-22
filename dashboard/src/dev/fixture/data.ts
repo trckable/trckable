@@ -146,3 +146,20 @@ export const PLANS: [string, number, number][] =[["Hobby",9,.45],["Pro",29,.4],[
 export const D = 90
 export const END = 89
 export const NH = D * 24
+
+/** The cities of each sample country, the busiest first. */
+export const CITY: Record<string, string[]> = {
+  US: ['Austin', 'Brooklyn', 'Seattle'],
+  DE: ['Berlin', 'Hamburg', 'Munich'],
+  GB: ['Leeds', 'Bristol', 'Glasgow'],
+  IN: ['Pune', 'Bengaluru', 'Hyderabad'],
+  FR: ['Lyon', 'Nantes', 'Lille'],
+  NL: ['Utrecht', 'Rotterdam', 'Eindhoven'],
+  CA: ['Toronto', 'Montreal', 'Calgary'],
+  AL: ['Tirana', 'Durrës', 'Shkodër'],
+}
+
+/** The city of a sample visit or sale, by its minute: about half are in a country's first city, a third in its second. */
+export function cityOf(country: string, min: number): string {
+  return CITY[country]?.[[0, 0, 0, 0, 0, 1, 1, 1, 2, 2][(Math.floor(min) * 7) % 10]] ?? ''
+}

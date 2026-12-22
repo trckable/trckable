@@ -1,0 +1,239 @@
+/* The chart's hover card and the lists of a picked moment. */
+.mk .xmo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 132px;
+}
+.mk .xmo-when,
+.mk .xmo-vs,
+.mk .xmo-more {
+  color: var(--mk-muted);
+  font-size: 12px;
+}
+.mk .xmo-lead {
+  color: var(--mk-text);
+  font-size: 15px;
+  font-weight: 600;
+}
+.mk .xmo-see {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 4px;
+  color: var(--mk-axis);
+  font-size: 11.5px;
+}
+.mk svg#chart[data-open] {
+  cursor: pointer;
+}
+/* The tip lets the pointer through; its one row takes it back. Quiet: a soft fill, the word and an arrow, 44 px tall. */
+.mk .xmo-btn {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--mk-band);
+  color: var(--mk-text);
+  font-size: 13px;
+  font-weight: 500;
+}
+.mk .xmo-lists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 32px;
+}
+.mk .xmo-list h4 {
+  margin: 0 0 6px;
+  color: var(--mk-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.mk .xmo-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mk .xmo-row {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+}
+.mk .xmo-row .mk-n {
+  min-width: 36px;
+  text-align: right;
+}
+.mk .xmo-none {
+  color: var(--mk-muted);
+  font-size: 12.5px;
+}
+.mk .xmo-sk {
+  min-height: 150px;
+}
+[data-xmo='devices'] .mk-bar > span {
+  text-transform: capitalize;
+}
+.mk .xmo-sk .sk {
+  height: 28px;
+}
+@media (--xs) {
+  .mk .xmo-lists {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mk .xmo-only {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+/* A row of a list: the name and its count, over a hairline as long as its share. The page's cards have the full bars. */
+.mk .xmo-list .xmo-row .mk-bar {
+  position: static;
+  display: block;
+  min-width: 0;
+  background: none;
+}
+.mk .xmo-list .xmo-row .mk-bar > i {
+  position: absolute;
+  inset: auto auto 0 0;
+  height: 2px;
+  min-width: 4px;
+  border-radius: 2px;
+  background: var(--mk-soft);
+}
+.mk .xmo-list .xmo-row .mk-bar > span {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mk-text);
+}
+.mk .xmo-row::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--mk-band);
+  z-index: -1;
+}
+/* The window's head: two small arrows to the point before and after. */
+.mk .xmo-steps,
+.xmo-steps {
+  display: inline-flex;
+  gap: 2px;
+}
+.xmo-steps .xmo-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--mk-muted, inherit);
+  cursor: pointer;
+}
+.xmo-steps .xmo-step:hover:not(:disabled) {
+  background: var(--mk-band);
+  color: var(--mk-text);
+}
+.xmo-steps .xmo-step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.mk .xmo-only {
+  display: block;
+  margin: 20px 0 0;
+  padding: 0 14px;
+  min-height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--mk-band);
+  color: var(--mk-text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mk .xmo-only:hover {
+  background: var(--mk-hover);
+}
+/* The moment's numbers: large, each over its period's line with this moment marked. */
+.mk .xmo-nums {
+  margin: 0 0 24px;
+}
+.mk .xmo-nums .xkw .sumrow.plain {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.mk .xmo-nums .sumrow.plain .sum {
+  position: relative;
+  grid-template-areas: 'l l' 'v d' 'c c';
+  padding: 14px 16px 0;
+  border-radius: 14px;
+  background: var(--mk-band);
+  overflow: hidden;
+}
+.mk .xmo-nums .sumrow.plain .sum + .sum::before {
+  display: none;
+}
+.mk .xmo-nums .sumrow.plain .sum-v {
+  font-size: 32px;
+  letter-spacing: -0.02em;
+}
+.mk .xmo-nums .sum-c {
+  grid-area: c;
+  margin: 6px -16px 0;
+}
+.mk .xmo-around {
+  position: relative;
+  display: block;
+}
+.mk .xmo-around svg {
+  height: 40px;
+}
+.mk .xmo-around > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--mk-text);
+}
+/* As tall as its four lists; loading holds the same height, so a step moves nothing. */
+.modal.framed.xdw:has([data-xwtab='moment']) {
+  --modal-h: 736px;
+}
+@media (--xs) {
+  .mk .xmo-nums .xkw .sumrow.plain {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .mk .xmo-nums .sumrow.plain .sum {
+    grid-template-areas: 'l' 'v' 'd' 'c';
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 17px auto;
+    padding: 10px 12px 0;
+  }
+  .mk .xmo-nums .sumrow.plain .sum-v {
+    font-size: 24px;
+  }
+  .mk .xmo-nums .sum-c {
+    margin-inline: -12px;
+  }
+}

@@ -3,7 +3,7 @@
 import { copy } from './copy'
 import { dayBandOf } from './usual'
 
-export interface MomentsIn {
+interface MomentsIn {
   /** Visitors per day, oldest first, the last being today (so far). */
   totals: number[]
   /** The day of each total, "2026-10-16". */

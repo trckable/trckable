@@ -59,13 +59,32 @@ test('a stranger on a link with sections off is refused their data, and the page
   await expect(tab.locator('.hd')).toBeVisible()
   await expect(tab.locator('.share-period')).toHaveCount(0)
 
-  // Explore lists the sections that are on.
-  await tab.keyboard.press('e')
-  await tab.keyboard.press('f')
-  await expect(tab.locator('#xp .xrail [data-xsec="pages"]')).toBeVisible()
-  await expect(tab.locator('#xp .xrail [data-xsec="sources"], #xp .xrail [data-xsec="audience"]')).toHaveCount(0)
-  await tab.locator('#xp .xrail [data-xsec="pages"]').click()
-  await expect(tab.locator('#xp .xt .xrw').first()).toBeVisible()
+  // The page offers what is on: one card, Pages, with its tabs and rows, and no More.
+  await expect(tab.locator('.xop-card')).toHaveCount(1)
+  const pages = tab.locator('.xop-card[data-xone="pages"]')
+  await expect(pages).toBeVisible()
+  await expect(pages.locator('[role=tab]')).toHaveText(['Pages'])
+  await expect(pages.getByRole('button', { name: /^More/ })).toHaveCount(0)
+  await expect(pages.locator('.xop-row').first()).toBeVisible()
+
+  // An address that names a table the link does not offer opens no window and asks nothing for it.
+  const asked: string[] = []
+  tab.on('request', (r) => r.url().includes('/api/') && asked.push(r.url()))
+  for (const q of ['x=countries&xw=1', 'x=networks', 'x=sales', 'x=search&xw=1', 'x=payments', 'x=regions', 'x=customers', 'x=customers&xw=1']) {
+    const to = new URL(url)
+    for (const [k, v] of new URLSearchParams(q)) to.searchParams.set(k, v)
+    await tab.goto(to.toString())
+    await expect(tab.locator('.xop-card')).toHaveCount(1, { timeout: 20_000 })
+    await expect(tab.locator('.modal.xdw'), q).toHaveCount(0)
+  }
+  // (The page's own read of what is connected is not a table; the tables below are.)
+  expect(asked.filter((u) => /\/(search|sales|payments|customers|networks|regions|quality)$/.test(new URL(u).pathname)), asked.join('\n')).toEqual([])
+  // The pages table itself opens in full.
+  const into = new URL(url)
+  into.searchParams.set('x', 'pages')
+  into.searchParams.set('xw', '1')
+  await tab.goto(into.toString())
+  await expect(tab.locator('.modal.xdw .xdw-rows .xop-row').first()).toBeVisible({ timeout: 20_000 })
 
   // And the server says the same to anyone who asks around the page.
   const get = (q: string) => reader.request.get(`${API}/api/v1/share/report?${q}`)

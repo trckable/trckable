@@ -2,6 +2,7 @@
 import type { KPIs, Report, Result, Row as ApiRow, ScrollReport } from '../../../lib/api'
 import type { ISODate } from '../../../lib/dates'
 import { countryName, fmtDuration, fmtFixed, fmtInt, fmtPct, languageName, zoneName } from '../../../lib/format'
+import { channelLabel } from '../../../lib/palette'
 import { plainSpan } from '../../../lib/plainSpan'
 import { baseEnough, tooFew } from '../../../lib/thin'
 import { compareOf, whyNot } from '../../briefing/compare'
@@ -117,6 +118,7 @@ const LEAVES = new Set(['entry_page', 'exit_page'])
 const TABLES: Partial<Record<Tab, TableCfg>> = {
   pages: { key: 'page', dim: 'page', name: (v) => v },
   sources: { key: 'referrer', dim: 'referrer', name: (v) => host(v) || copy.direct },
+  channel: { key: 'channel', dim: 'channel', name: (v) => channelLabel(v) },
   utm: { key: 'campaign', dim: 'campaign', name: (v) => v },
   countries: { key: 'country', dim: 'country', name: countryName, code: true },
   devices: { key: 'device', dim: 'device', name: (v) => v },
@@ -185,7 +187,7 @@ export function howParts(apps: ApiRow[] | null | undefined): How[] {
 }
 
 /** The least share of people that makes the site's app worth a line on the Overview. */
-export const APP_CHIP_MIN = 0.05
+const APP_CHIP_MIN = 0.05
 
 /** The line under the people number: how many used the site's app, once at least 5% did. Tapping it filters to the app's visits. */
 export function appChip(apps: ApiRow[] | null | undefined, people: number): { chip?: Kc['chip'] } {
@@ -239,7 +241,7 @@ function visitCard(icon: string, label: string, val: string, cur: number | undef
 }
 
 /** How many visits stayed past the first page, how many pages one reads and how long it lasts: each against the period before. */
-export function mapVisits(now: Kp, before?: Kp): { engaged: Xkc; perVisit: Xkc; time: Xkc } {
+function mapVisits(now: Kp, before?: Kp): { engaged: Xkc; perVisit: Xkc; time: Xkc } {
   const k = [now.kpis, before?.kpis] as const
   return {
     engaged: visitCard('spark', copy.engage.engaged, fmtInt(engagedOf(k[0])), k[0].sessions > 0 ? engagedOf(k[0]) : undefined, k[1] && engagedOf(k[1]), fmtInt(k[1] ? engagedOf(k[1]) : 0)),

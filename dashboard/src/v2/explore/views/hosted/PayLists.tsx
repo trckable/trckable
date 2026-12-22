@@ -15,7 +15,7 @@ import { XEmpty, XError, XSec } from '../../../ui/XBits'
 import { Flag } from '../../../ui/Flag'
 import { copy } from '../../copy'
 import type { XCtx } from '../../ctx'
-import { customerName, initialsOf } from './customerModel'
+import { buyerName, initialsOf } from './customerModel'
 import { CountryMark, MethodMark, ProviderTag, SourceTag, UnlinkedMark } from './PayMeta'
 import './payrows.css'
 
@@ -117,11 +117,8 @@ function More({ shown, list }: { shown: number; list: { total: number; busy: boo
   )
 }
 
-/** A buyer with no visit: the provider's name or email, "Customer" when it has them without one, else unknown. */
-function strangerName(r: { name?: string; known?: boolean }): string {
-  if (!r.known) return copy.pay.unknown
-  return customerName(r.name, copy.pay.customer)
-}
+/** What a row calls its buyer. */
+const whoOf = (r: { visitor?: string; name?: string; known?: boolean }) => buyerName(r, nameOf, copy.pay)
 
 /** What a payment is called: a refund marks it, else a renewal, else new. */
 function tagOf(p: Payment): 'refund' | 'renewal' | 'new' {
@@ -139,7 +136,7 @@ export function Payments({ x, query, onPick }: { x: XCtx; query: ReportQuery; on
     <>
       <XSec a={copy.pay.count(list.total)} />
       {list.rows.map((p: Payment) => {
-        const who = p.visitor ? nameOf(p.visitor) : strangerName(p)
+        const who = whoOf(p)
         return (
           <Row key={p.id} visitor={p.visitor} country={p.country} name={who} onPick={onPick}>
             <span className="gn">
@@ -185,7 +182,7 @@ export function Customers({ x, query, onPick }: { x: XCtx; query: ReportQuery; o
     <>
       <XSec a={copy.pay.customers(list.total)} b={copy.pay.byTotal} />
       {list.rows.map((c: Customer) => {
-        const who = c.visitor ? nameOf(c.visitor) : strangerName(c)
+        const who = whoOf(c)
         return (
           <button key={c.id} type="button" className="sale xpr" title={copy.pay.openCustomer} onClick={() => setOpen(c)}>
             <Who visitor={c.visitor} country={c.country} name={who} />
@@ -198,7 +195,8 @@ export function Customers({ x, query, onPick }: { x: XCtx; query: ReportQuery; o
                 {!c.visitor && <UnlinkedMark />}
               </div>
               <div className="mk-quiet xpmeta">
-                {copy.pay.firstSeen(fmtDate(Date.parse(c.first_seen), x.site.timezone))} · {copy.pay.lastOrder(fmtDate(Date.parse(c.last_order), x.site.timezone))}
+                <span className="xp-first">{copy.pay.firstSeen(fmtDate(Date.parse(c.first_seen), x.site.timezone))} · </span>
+                {copy.pay.lastOrder(fmtDate(Date.parse(c.last_order), x.site.timezone))}
               </div>
             </span>
             <Amount cls="amt" text={x.money(c.spent)} note={ago(now - Date.parse(c.last_order))} />

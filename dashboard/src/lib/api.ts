@@ -63,6 +63,8 @@ export interface Point {
   visitors: number
   pageviews: number
   revenue?: number
+  /** People of the bucket who reached the signup goal; present only with one (the days can add up to more than the period's signups). */
+  signups?: number
   /** The bucket's bounce rate (0 to 1) and mean session length in seconds; absent when it had no sessions. */
   bounce_rate?: number
   avg_session_s?: number
@@ -653,6 +655,8 @@ export interface ReportQuery {
   sofar?: boolean
   /** Count the first day from this hour of the site's day on (people since 09:00). */
   sincehour?: number
+  /** One hour (0-23) of the day from..to, which must be a single day: the visits that began in that hour. A comparison reads the same hour of its day. */
+  hour?: number
   filters?: Filter[]
   daily?: boolean
   bucket?: Bucket
@@ -741,6 +745,7 @@ export function reportURL(site: string, q: ReportQuery): string {
   }
   if (q.compare === 'previous' && q.sofar) p.set('sofar', '1')
   if (q.sincehour) p.set('sincehour', String(q.sincehour))
+  if (q.hour !== undefined) p.set('hour', String(q.hour))
   if (q.bucket) p.set('bucket', q.bucket)
   if (q.daily) p.set('daily', '1')
   if (q.deep) p.set('deep', '1')

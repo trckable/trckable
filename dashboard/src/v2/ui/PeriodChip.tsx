@@ -19,7 +19,7 @@ export interface PeriodOption {
 
 export type Bucket = 'hour' | 'day' | 'week' | 'month'
 
-export type CompareChoice = 'none' | 'previous' | 'year' | 'custom'
+type CompareChoice = 'none' | 'previous' | 'year' | 'custom'
 
 export interface PeriodChipProps {
   label: string

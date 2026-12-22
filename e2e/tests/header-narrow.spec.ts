@@ -7,7 +7,7 @@ import { session } from './session'
 const SHOTS = process.env.HN_SHOTS
 const AUTH = { 'X-Trckable-Request': '1', 'Content-Type': 'application/json' }
 const WIDTHS = [390, 463, 600, 700, 900, 1440]
-const CONTROLS = ['#siteBtn', '#sectionsBtn', '.hd .exb', '.hd .ib.bell', '.hd .account-btn', '.hd .ptop-chip', '.hd .ringb:not(.sitegrp *)']
+const CONTROLS = ['#siteBtn', '.hd .exb', '.hd .ib.bell', '.hd .account-btn', '.hd .ptop-chip', '.hd .ringb:not(.sitegrp *)']
 
 let cookie = ''
 let longSite = ''
@@ -53,7 +53,7 @@ for (const scheme of ['dark', 'light'] as const)
         expect(Math.max(...mids) - Math.min(...mids), `one centre line ${JSON.stringify(row)}`).toBeLessThanOrEqual(0.5)
         // The right group (from the bell back to whatever sits before it) has one gap; the site's pill is as wide as its content and keeps at least that gap to it.
         const gaps = row.slice(1).map((c, i) => Math.round((c.x - row[i].x - row[i].w) * 10) / 10)
-        const right = ['#sectionsBtn', '.hd .exb', '.hd .ptop-chip', '.hd .ib.bell', '.hd .account-btn']
+        const right = ['.hd .exb', '.hd .ptop-chip', '.hd .ib.bell', '.hd .account-btn']
         const group = gaps.filter((_, i) => right.includes(row[i].sel) && right.includes(row[i + 1].sel))
         expect(new Set(group).size, `gaps ${JSON.stringify(gaps)} ${JSON.stringify(row)}`).toBe(1)
         expect(gaps[0], 'the site keeps the gap').toBeGreaterThanOrEqual(12)

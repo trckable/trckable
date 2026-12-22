@@ -9,7 +9,6 @@ const people = (n: number) => (n === 1 ? '1 person' : `${fmtInt(n)} people`)
 export const copy = defineCopy('briefing', {
   // The last step of the signup path, when payments are connected.
   /** The last funnel step counts people the shop could tie to the steps before it, which is not every sale of the period. */
-  paidStep: (after: string) => (after ? `Paid after ${after}` : 'Paid'),
   // The sentence.
   busy: 'A busy',
   slow: 'A slow',

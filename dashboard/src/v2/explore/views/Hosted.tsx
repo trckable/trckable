@@ -11,7 +11,6 @@ import { useLoad } from '../data/useLoad'
 import { copy } from '../copy'
 import type { XCtx } from '../ctx'
 import type { HostedTab } from '../types'
-import { openThing } from '../thing'
 import { Lock } from './Lock'
 import type { ChartTab } from './hosted/Charts'
 
@@ -25,7 +24,7 @@ const Customers = lazy(() => import('./hosted/PayLists').then((m) => ({ default:
 const People = lazy(() => import('./hosted/Lines').then((m) => ({ default: m.People })))
 const HighlightLines = lazy(() => import('./hosted/Lines').then((m) => ({ default: m.HighlightLines })))
 const Retention = lazy(() => import('./hosted/Retention').then((m) => ({ default: m.XRetention })))
-const JourneyDialog = lazy(() => import('../../../features/journey/JourneyDialog').then((m) => ({ default: m.JourneyDialog })))
+const JourneyOf = lazy(() => import('./hosted/JourneyOf').then((m) => ({ default: m.JourneyOf })))
 
 const PAID: HostedTab[] = ['revmap', 'earners', 'sells', 'payments', 'customers', 'vsale', 'toconvert']
 const CHART: Partial<Record<HostedTab, ChartTab>> = { overtime: 'over-time', hours: 'hours', revmap: 'revenue-map', vsale: 'visit-to-sale', toconvert: 'to-convert', flow: 'flow' }
@@ -67,18 +66,7 @@ export function Hosted({ tab, x }: { tab: HostedTab; x: XCtx }) {
       {tab === 'people' && <People x={x} onPick={setVisitor} />}
       {tab === 'ai' && <AiTab x={x} />}
       {tab === 'answers' && <AnswersTab x={x} />}
-      {visitor && (
-        <JourneyDialog
-          site={x.site}
-          visitor={visitor}
-          query={q}
-          onClose={() => setVisitor(null)}
-          onFilter={(thing, at) => {
-            setVisitor(null)
-            openThing(thing, { visit: { at, tz: x.site.timezone } })
-          }}
-        />
-      )}
+      {visitor && <JourneyOf x={x} query={q} visitor={visitor} onClose={() => setVisitor(null)} />}
     </Suspense>
   )
 }

@@ -58,7 +58,7 @@ async function bare(page: Page) {
 
 const tab = (page: Page, name: string) => page.getByRole('tab', { name })
 
-test('Live to Explore: the page, the uptime card without a figure, and the period', async ({ page }) => {
+test('Live to Explore: the page, no uptime number made up, and the period', async ({ page }) => {
   await open(page, 1280, '?view=live')
   await expect(page.locator('.liveview')).toBeVisible()
   await tab(page, 'Explore').click()
@@ -69,10 +69,10 @@ test('Live to Explore: the page, the uptime card without a figure, and the perio
   await period.click()
   await page.locator('#xperMenu').getByRole('button', { name: /^Last 7 days/ }).click()
   await expect(page).toHaveURL(/period=7d/)
-  // Explore opens on What changed; the key numbers are on Overview.
-  await page.locator('#xp').getByRole('button', { name: 'Overview', exact: true }).click()
-  // Uptime has nothing measured here, so its card shows a dash, not a made-up figure.
-  await expect(page.locator('#xp .sumrow .sum[data-sum="uptime"] .sum-v')).toHaveText('–')
+  // Explore opens on What changed; the page of numbers is one pick away, and a site with no uptime checks has no uptime number to make up.
+  await page.locator('#xp').getByRole('button', { name: /^Overview ›/ }).click()
+  await expect(page.locator('#xp .xop-top [data-sum="people"]')).toBeVisible()
+  await expect(page.locator('#xp [data-sum="uptime"]')).toHaveCount(0)
   // The range picker: Custom dates opens the calendar.
   await period.click()
   await page.locator('#xperMenu').getByRole('button', { name: /^Custom dates/ }).click()

@@ -6,7 +6,7 @@ import { QUERY } from '../../kit/breakpoints'
 import { copy } from './copy'
 import { askOf } from './open'
 import { pageDetails } from './pageStore'
-import { ChangedChart, OverviewChart } from './views/chartChunk'
+import { ChangedChart, OneChart, OverviewChart } from './views/chartChunk'
 import type { ContentProps } from './PanelContent'
 
 const PanelContent = lazy(() => import('./PanelContent'))
@@ -25,6 +25,7 @@ export function ExplorePage(p: Omit<ContentProps, 'ask' | 'full'>) {
   useEffect(() => {
     ChangedChart.preload()
     OverviewChart.preload()
+    OneChart.preload()
   }, [])
   const { xp, xf, xs, filters } = p.view
   const details = pageDetails.use()

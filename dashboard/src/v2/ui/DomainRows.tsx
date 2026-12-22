@@ -15,7 +15,7 @@ export function domainLabel(c: DomainControl): string | null {
 }
 
 /** More domains than this and the list gets a search. */
-export const SEARCH_FROM = 8
+const SEARCH_FROM = 8
 
 export function DomainRows({ c, close }: { c: DomainControl; close: () => void }) {
   const [q, setQ] = useState('')

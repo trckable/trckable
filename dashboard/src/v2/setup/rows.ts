@@ -77,7 +77,7 @@ function base(it: SetupItem, x: RowCtx, goalSuggestion: string): { title: string
         go: { label: has ? copy.payments.goProvider(provider) : copy.payments.go, run: at('payments') },
       }
     case 'funnel':
-      return { title: copy.funnel.title, sub: copy.funnel.sub, go: { label: copy.funnel.go, run: () => openExplore('funnels') } }
+      return { title: copy.funnel.title, sub: copy.funnel.sub, go: { label: copy.funnel.go, run: () => openExplore('funnels', undefined, true) } }
     case 'search':
       return { title: copy.search.title, sub: copy.search.sub, go: { label: copy.search.go, run: at('search') } }
     case 'crawlers':

@@ -1,4 +1,4 @@
-// Explore as the page itself: its sections in the list beside it, a filter from a tapped row, and the phone's drawer.
+// Explore as the page itself: Escape and the palette leave it be, a filter from a tapped row, every old address, the AI view, and Explore and Live in step.
 // Chromium only (it runs against the site with a few days behind it).
 import { expect, test, type Page } from './fixtures'
 import { execFileSync } from 'node:child_process'
@@ -47,18 +47,19 @@ async function open(page: Page, width: number) {
   await page.setViewportSize({ width, height: 900 })
   await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])
   // An empty v is the address with no view: the suite would otherwise send it to Explore, which opens the panel.
-  await page.goto(`${API}/${HISTORY_DOMAIN}?view=briefing&period=7d&v=`)
+  await page.goto(`${API}/${HISTORY_DOMAIN}?view=briefing&period=7d&v=&x=overview`)
   await expect(page.locator('#xp.on')).toBeVisible()
+  await expect(page.locator('.xop-card')).toHaveCount(4, { timeout: 30_000 })
+  await expect(page.locator('.xop-card .xop-sk')).toHaveCount(0)
 }
 
 const panel = (page: Page) => page.locator('#xp.on')
-const pick = async (page: Page, name: RegExp) => {
-  await page.locator('#xp .xrail').getByRole('button', { name }).click()
-}
+const card = (page: Page, id: string) => page.locator(`.xop-card[data-xone="${id}"]`)
+const win = (page: Page) => page.locator('.modal.xdw')
 
 test('Explore is the page itself, and Escape does not take it away', async ({ page }) => {
   await open(page, 1440)
-  await expect(page.locator('#xp.xpage .xrail')).toBeVisible()
+  await expect(page.locator('#xp.xpage .xop-card')).toHaveCount(4)
   await expect(page.locator('#xpSub')).toContainText(HISTORY_DOMAIN)
   await page.keyboard.press('Escape')
   await expect(panel(page)).toBeVisible()
@@ -73,26 +74,9 @@ test('⌘K opens the palette over the page, and Escape shuts only the palette', 
   await expect(panel(page)).toBeVisible()
 })
 
-test('the section list has seven sections, and a section shows its tables as cards', async ({ page }) => {
-  await open(page, 1440)
-  await expect(page.locator('#xp .xrail [data-xsec] .nm')).toHaveText(['Overview', 'Pages', 'Sources', 'Audience', 'Goals & sales', 'Site health', 'AI & web'])
-  await pick(page, /^Sources/)
-  await expect(page.locator('#xp [data-xcard="sources"]')).toBeVisible()
-  await expect(page.locator('#xp .xsub')).toHaveCount(0)
-  // Payments are not connected here: the row stays plain (Sales inside marks it), so nothing sits under its arrow.
-  await expect(page.locator('#xp .xrail [data-xsec="goals"] .xtag')).toHaveCount(0)
-  await pick(page, /^Goals & sales/)
-  await expect(page).toHaveURL(/x=goals/)
-  await expect(page.locator('#xp [data-xcard="goals"]')).toBeVisible()
-  await pick(page, /^Sales/)
-  await expect(page.locator('#xp [data-xcard="sales"] .lkc').first()).toContainText('See what each source earns')
-})
-
 test('a tapped row filters, and the chip takes it off', async ({ page }) => {
   await open(page, 1440)
-  await pick(page, /^Pages/)
-  // The Pages card's own rows: the card of paths fills in on its own request, and its rows set a landing-page filter.
-  const rows = page.locator('#xp [data-xcard="pages"] .xt .xrw')
+  const rows = card(page, 'pages').locator('.xop-row')
   await expect(rows.first()).toBeVisible()
   await rows.first().click()
   await expect(page.locator('#xp .xchip2')).toContainText('Page:')
@@ -104,76 +88,42 @@ test('a tapped row filters, and the chip takes it off', async ({ page }) => {
   await expect(panel(page)).toBeVisible()
 })
 
-test('full width has the section list beside it, with no control to fold it', async ({ page }) => {
+test('the search box opens a table the page does not show, in its window', async ({ page }) => {
   await open(page, 1440)
-  await expect(page.locator('#xp.full .xrail .xri').first()).toBeVisible()
-  await page.locator('#xp .xrail').getByRole('button', { name: /^Site health/ }).click()
-  await expect(page.locator('#xp [data-xcard="speed"]')).toBeVisible()
-  await expect(page.locator('#xp .xrail .nm').first()).toBeVisible()
-  await expect(page.locator('#xp .xrail').getByRole('button', { name: /section list/i })).toHaveCount(0)
+  await page.keyboard.press('Control+k')
+  await page.locator('.palbox input').fill('Links')
+  await page.keyboard.press('Enter')
+  await expect(win(page)).toBeVisible()
+  await expect(page).toHaveURL(/x=outbound/)
 })
 
-test('on a phone the sections are a drawer, and nothing scrolls sideways', async ({ page }) => {
-  await open(page, 390)
-  await expect(page.locator('#xp.full')).toHaveCount(0)
-  await page.locator('.xdrawer-open').click()
-  await page.locator('.xdrawer-box').getByRole('button', { name: /^Pages/ }).click()
-  await expect(page.locator('.xdrawer-box')).toHaveCount(0)
-  await expect(page.locator('#xp [data-xcard="pages"]')).toBeVisible()
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
-})
-
-test('Goals & sales is four pages in the section list, each its own address, and the tables stay on their page', async ({ page }) => {
-  await open(page, 1440)
-  const kids = page.locator('#xp .xrail [data-xkids="goals"]')
-  await expect(kids).not.toHaveAttribute('data-closed', '')
-  await expect(kids.locator('[data-xtab] .nm')).toHaveText(['Goals', 'Funnels', 'Sales', 'Coming back'])
-  await page.locator('#xp .xrail [data-xsec="goals"]').click()
-  await expect(page).toHaveURL(/x=goals/)
-  await expect(kids.locator('[data-xtab="goals"]')).toHaveAttribute('aria-current', 'page')
-  await pick(page, /^Coming back/)
-  await expect(page).toHaveURL(/x=retention/)
-  await expect(page.locator('#xp [data-xcard="retention"]')).toBeVisible()
-  await expect(page.locator('#xp [data-xcard="sales"]')).toHaveCount(0)
-  // A table's own address opens its page, with that table in view and its page's entry marked.
-  await page.goto(`${API}/${HISTORY_DOMAIN}?view=briefing&period=7d&v=&x=customers`)
-  await expect(page.locator('#xp [data-xcard="customers"]')).toBeVisible()
-  await expect(page.locator('#xp .xrail [data-xtab="sales"]')).toHaveAttribute('aria-current', 'page')
-  await expect(page.locator('#xp .xrail [data-xsec="goals"]')).not.toHaveAttribute('aria-current', 'page')
-})
-
-// Nothing of the old Data page is without a home: each of its cards is a tab of a section, and opens without an error.
+// Nothing of the old Data page is without a home: each of its tables is a tab of a card or a table in the details window,
+// and its old address opens it without an error.
 const HOMES: Record<string, string[]> = {
-  overview: ['overtime', 'hours'],
-  pages: ['paths', 'exits', 'groups'],
-  sources: ['sources'],
-  audience: ['places', 'people', 'bversion', 'screens'],
-  goals: ['goals', 'funnels', 'toconvert', 'flow', 'sales', 'vsale', 'earners', 'sells', 'revmap', 'payments', 'customers', 'retention'],
-  health: ['speed'],
-  web: ['ai'],
+  card: ['sources', 'pages', 'exits', 'entries', 'countries', 'cities', 'devices', 'browsers', 'utm', 'goals', 'funnels', 'earners'],
+  window: ['overtime', 'hours', 'highlights', 'reading', 'paths', 'groups', 'speed', 'regions', 'languages', 'timezones', 'bversion', 'screens', 'people', 'sales', 'payments', 'retention', 'vsale', 'toconvert', 'flow', 'sells', 'revmap', 'outbound'],
 }
 
-test('every card of the old Data page has a place in a section', async ({ page }) => {
-  await open(page, 1440)
-  for (const [section, tabs] of Object.entries(HOMES)) {
-    await page.locator(`#xp .xrail [data-xsec="${section}"]`).click()
-    for (const t of tabs) {
-      // Goals & sales is four pages: a table is opened by its own address, which shows the page it is on.
-      if (section === 'goals') await page.goto(`${API}/${HISTORY_DOMAIN}?view=briefing&period=7d&v=&x=${t}`)
-      const card = page.locator(`#xp [data-xcard="${t}"]`)
-      await card.evaluate((el) => el.scrollIntoView())
-      await expect(card).toBeVisible()
-      await expect(card).not.toContainText('We could not load this')
-    }
+for (const [where, tabs] of Object.entries(HOMES)) {
+  for (const t of tabs) {
+    test(`the old address of ${t} opens ${where === 'card' ? 'its tab on a card' : 'its window'}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])
+      await page.goto(`${API}/${HISTORY_DOMAIN}?view=briefing&period=7d&v=&x=${t}`)
+      await expect(page.locator('.xop-card')).toHaveCount(4, { timeout: 30_000 })
+      if (where === 'window') await expect(win(page)).toBeVisible({ timeout: 20_000 })
+      else await expect(win(page)).toHaveCount(0)
+      await expect(page.locator('#xp')).not.toContainText('We could not load this')
+    })
   }
-})
+}
 
 test('an old address with fs= opens the funnel it names', async ({ page }) => {
-  await open(page, 1440)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])
   await page.goto(`${API}/${HISTORY_DOMAIN}?view=briefing&period=7d&v=&x=funnels&fs=page:/&fs=page:/pricing`)
-  await expect(panel(page)).toBeVisible()
+  await expect(card(page, 'goals').locator('[role=tab][aria-selected=true]')).toHaveText('Funnel', { timeout: 30_000 })
   await expect(page.locator('#xp')).not.toContainText('We could not load this')
-  await expect(page.locator('#xp .xsec').first()).toBeVisible()
 })
 
 test('an old address with filters opens Explore with the chip on', async ({ page }) => {
@@ -204,7 +154,7 @@ test('the AI view lists the assistants and draws bars in proportion', async ({ p
   const answer = aiAnswer([{ name: 'ChatGPT', visitors: 14, referrer: 'chatgpt.com' }, { name: 'Claude', visitors: 2 }, { name: 'Perplexity', visitors: 1 }])
   await page.route('**/report/ai-search**', (r) => r.fulfill({ json: answer }))
   await page.goto(`${API}/${HISTORY_DOMAIN}?view=briefing&period=7d&f=channel:AI&x=ai`)
-  const rows = page.locator('#xp .xt .xrw')
+  const rows = win(page).locator('.xt .xrw')
   await expect(rows).toHaveText([/ChatGPT\s*14/, /Claude\s*2/, /Perplexity\s*1/])
   const widths = await rows.locator('.mk-bar i').evaluateAll((els) => els.map((e) => (e as HTMLElement).getBoundingClientRect().width))
   expect(widths[0]).toBeGreaterThan(widths[1] * 5)
@@ -216,15 +166,14 @@ test('the AI view with no AI visits says so', async ({ page }) => {
   await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])
   await page.route('**/report/ai-search**', (r) => r.fulfill({ json: aiAnswer([]) }))
   await page.goto(`${API}/${HISTORY_DOMAIN}?view=briefing&period=7d&f=channel:AI&x=ai`)
-  await expect(page.locator('#xp')).toContainText(/None in this period/)
+  await expect(win(page)).toContainText(/None in this period/)
 })
 
 // Explore and Live stay in step: what Live opens is what Explore shows, Back returns to Live, and Explore's own place is kept otherwise.
 test('a click on Live opens that table of Explore, and Back returns to Live', async ({ page }) => {
   await open(page, 1440)
-  await pick(page, /^Pages/)
-  await page.locator('#xp [data-xcard="pages"] .xt .xrw').first().click()
-  await expect(page).toHaveURL(/x=pages.*xf=page|xf=page.*x=pages/)
+  await card(page, 'pages').locator('.xop-row').first().click()
+  await expect(page).toHaveURL(/xf=page/)
   await page.keyboard.press('l')
   await expect(page).toHaveURL(/view=live/)
   await expect(page.getByRole('region', { name: 'Live', exact: true })).toBeVisible()
@@ -234,7 +183,7 @@ test('a click on Live opens that table of Explore, and Back returns to Live', as
   await page.keyboard.press('l')
   await expect(page.getByRole('region', { name: 'Live', exact: true })).toBeVisible()
   await page.evaluate(() => { const u = new URL(location.href); u.searchParams.set('x', 'speed'); history.pushState(null, '', u); dispatchEvent(new PopStateEvent('popstate')) })
-  await expect(page.locator('#xp [data-xcard="speed"]')).toBeVisible()
+  await expect(win(page)).toBeVisible()
   await expect(page).toHaveURL(/x=speed/)
   await expect(page.locator('#xp .xchip2')).toHaveCount(0)
   await page.goBack()
@@ -257,28 +206,4 @@ test('a source on Live opens its Overview, and Back returns to Live', async ({ p
   await page.goBack()
   await expect(page).toHaveURL(/view=live/)
   await expect(page).not.toHaveURL(/x=overview/)
-})
-
-test('the grid in the header lists every section, and a tile opens its page from Live', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])
-  await page.goto(`${API}/${HISTORY_DOMAIN}?view=live`)
-  await page.locator('#sectionsBtn').click()
-  await expect(page.locator('.xtile').first()).toBeVisible()
-  await page.locator('[data-xtile="health"]').click()
-  await expect(page.locator('.xtile')).toHaveCount(0)
-  await expect(page.locator('#xp [data-xcard="speed"]')).toBeVisible()
-  await expect(page).toHaveURL(/x=speed/)
-})
-
-test('the old Search address opens Sources with Google\'s panel', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])
-  await page.goto(`${API}/${HISTORY_DOMAIN}?view=briefing&period=7d&x=search`)
-  await expect(page.locator('#xp [data-xcard="sources"]')).toBeVisible()
-  await expect(page.locator('#xp [data-xpanel="google"]')).toBeVisible()
-  await expect(page).toHaveURL(/x=sources/)
-  await expect(page).toHaveURL(/xs=google/)
-  await page.locator('#xp [data-xpanel="google"] .xsrc-x').click()
-  await expect(page.locator('#xp [data-xpanel="google"]')).toHaveCount(0)
 })

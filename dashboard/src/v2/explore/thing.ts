@@ -44,7 +44,7 @@ export function periodHolding(at: number, tz: string, todayVisitors?: number, no
   return { period: '12mo' }
 }
 
-export interface OpenOptions {
+interface OpenOptions {
   /** A table other than the thing's own report (the speed table for a page's speed). */
   tab?: Tab
   /** Set when the click comes from a visit or from Live: the visit's moment (unix ms) and its site's time zone (the browser's when none is given), so the period holds it. */

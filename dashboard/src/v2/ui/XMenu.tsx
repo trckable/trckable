@@ -34,12 +34,19 @@ interface XMiProps {
   title?: string
   back?: boolean
   radio?: boolean
+  /** A line that is ticked or not, and keeps the menu open. */
+  checkbox?: boolean
   onClick: () => void
   id?: string
   /** Opens a second list (a filter's values): the right arrow does the same as a tap. */
   enter?: boolean
   /** The hooks the mock gave the line (data-xsec and the like), so a test finds it the same way. */
   data?: Record<string, string>
+}
+
+function roleOf(p: Pick<XMiProps, 'radio' | 'checkbox'>) {
+  if (p.radio) return 'menuitemradio'
+  return p.checkbox ? 'menuitemcheckbox' : 'menuitem'
 }
 
 /** One line of a menu: an icon, a name with a hint under it, and on the right a value or a tag. */
@@ -52,7 +59,7 @@ export function XMi(p: XMiProps) {
       </button>
     )
   return (
-    <button type="button" className={cls} id={p.id} role={p.radio ? 'menuitemradio' : 'menuitem'} aria-checked={p.radio ? !!p.on : undefined} disabled={p.disabled} title={p.title} data-enter={p.enter || undefined} {...p.data} onClick={p.onClick}>
+    <button type="button" className={cls} id={p.id} role={roleOf(p)} aria-checked={p.radio || p.checkbox ? !!p.on : undefined} disabled={p.disabled} title={p.title} data-enter={p.enter || undefined} {...p.data} onClick={p.onClick}>
       {p.icon}
       <span className="mt2">
         <span className="nm">{p.name}</span>

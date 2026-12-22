@@ -49,11 +49,11 @@ test('a shared link is the Briefing and Explore, read only, and its embed is the
   // Explore opens on what the report carries: tables, not the sections that need the rest of the API.
   await tab.keyboard.press('e')
   await expect(tab.locator('#xp.on')).toBeVisible()
-  await tab.keyboard.press('f')
-  await expect(tab.locator('#xp .xrail [data-xsec="overview"]')).toBeVisible()
-  await expect(tab.locator('#xp .xrail [data-xsec="health"], #xp .xrail [data-xsec="web"]')).toHaveCount(0)
-  await tab.locator('#xp .xrail [data-xsec="pages"]').click()
-  await expect(tab.locator('#xp .xt .xrw').first()).toBeVisible()
+  await expect(tab.locator('#xp .xop-card[data-xone="pages"]')).toBeVisible()
+  // Without payments there is no Goals card, and no Keyword, Speed or AI table: they need the rest of the API.
+  await expect(tab.locator('#xp .xop-card[data-xone="goals"]')).toHaveCount(0)
+  await expect(tab.getByRole('tab', { name: 'Keyword' })).toHaveCount(0)
+  await expect(tab.locator('#xp .xop-card[data-xone="pages"] .xop-row').first()).toBeVisible()
   await expect(tab.locator('#xp')).not.toContainText('We could not load this')
   expect(await tab.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1280)
 

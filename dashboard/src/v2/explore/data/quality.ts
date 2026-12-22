@@ -34,7 +34,7 @@ export function mainOf(hasGoal: boolean, hasSales: boolean): Main {
 }
 
 /** The rate a row is ranked and drawn by. */
-export const rateFor = (r: QualityRow, main: Main): number | null => r[main]
+const rateFor = (r: QualityRow, main: Main): number | null => r[main]
 
 /** Judged sources first, best rate on top; the sources too small to judge follow by their people. */
 export function ranked(rows: QualityRow[], main: Main): QualityRow[] {

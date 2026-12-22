@@ -3,7 +3,7 @@ title: "Answers"
 description: "What ChatGPT, Perplexity and Claude say about your site, and what it was worth: what is asked, what leaves your server, what it costs, how to turn it off."
 ---
 
-Answers asks AI assistants the questions your buyers ask, every week, and shows whether they name you, link to you, or name someone else, and what the pages they link to were worth. Open it from Explore, **Site**, **Answers**. The questions are set in **Settings**, **Data**, **Answers**.
+Answers asks AI assistants the questions your buyers ask, every week, and shows whether they name you, link to you, or name someone else, and what the pages they link to were worth. Open it from Explore: **More** on the first card, then **Answers**. The questions are set in **Settings**, **Data**, **Answers**.
 
 ## What is asked
 

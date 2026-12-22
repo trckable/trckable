@@ -3,16 +3,16 @@
 import type { AiSearchReport } from '../../../../lib/apiMore'
 
 /** Broken-page requests by one company before they are worth a tip, and the share of its requests they must be. */
-export const MIN_BROKEN = 20
-export const BROKEN_SHARE = 0.05
+const MIN_BROKEN = 20
+const BROKEN_SHARE = 0.05
 /** An assistant's robots must have read this often, and sent at most one visitor per this many reads, to be called out. */
-export const MIN_FETCHES = 500
-export const FETCHES_PER_VISITOR = 500
+const MIN_FETCHES = 500
+const FETCHES_PER_VISITOR = 500
 /** Requests turned away by the server or CDN before they are worth a tip. */
-export const MIN_BLOCKED = 20
+const MIN_BLOCKED = 20
 /** Under this many fetches a ratio is noise, and with more visitors than fetches it says nothing: only the two numbers show. */
-export const MIN_RATIO_FETCHES = 50
-export const MAX_TIPS = 3
+const MIN_RATIO_FETCHES = 50
+const MAX_TIPS = 3
 const SHOWN = 3
 
 export type Return = { kind: 'none' } | { kind: 'nobody' } | { kind: 'per'; n: number }

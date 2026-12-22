@@ -1,0 +1,48 @@
+/* The top line: quiet text over the numbers, one line (two on a phone). Its room is held whether it speaks or not. */
+.mk .xtl {
+  display: flex;
+  align-items: baseline;
+  gap: var(--mk-s3);
+  min-width: 0;
+  min-height: 22px;
+  margin: 0 0 var(--mk-s2);
+  font-size: 13px;
+  line-height: 22px;
+  color: var(--mk-text);
+}
+.mk .xtl-t {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mk .xtl-go {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mk-muted);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.mk .xtl-go:hover {
+  color: var(--mk-text);
+}
+@media (--xs) {
+  /* Room for two short lines; a single one sits in the middle of it. */
+  .mk .xtl {
+    align-items: center;
+    min-height: 36px;
+    margin-bottom: 0;
+    line-height: 18px;
+  }
+  .mk .xtl-t {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

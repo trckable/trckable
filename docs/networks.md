@@ -3,11 +3,11 @@ title: "Networks"
 description: "Visits, conversion and load time by internet provider, and how to turn the network database on or off."
 ---
 
-Explore → Tech → Networks lists the internet providers your visitors came through ("Deutsche Telekom", "Vodafone", "Comcast"): their visits, how many of them converted and how fast your pages loaded for them. Above the table one line compares the weakest provider with the strongest, once both have 30 visits or more. Tap a row to filter every table by that provider.
+In Explore, **More** on the countries card opens Networks. It lists the internet providers your visitors came through ("Deutsche Telekom", "Vodafone", "Comcast"): their visits, how many of them converted and how fast your pages loaded for them. Above the table one line compares the weakest provider with the strongest, once both have 30 visits or more. Tap a row to filter every table by that provider.
 
 Conversion counts sales where payments are connected, otherwise the signup goal, otherwise the visits that stayed. A load time is the 75th percentile of the largest contentful paint, red above 2.5 s, and shows once enough page views were measured.
 
-The tab is hidden until a visit in the period named a provider.
+Networks is hidden until a visit in the period named a provider.
 
 ## What is stored
 

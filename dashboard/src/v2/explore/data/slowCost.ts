@@ -3,7 +3,7 @@ import type { SlowBandReport, SlowCostReport } from '../../../lib/api'
 import type { SlowCostModel, SlowCostRow } from '../types'
 
 /** A band with fewer visits than this says nothing about how its visitors behave. */
-export const MIN_BAND = 30
+const MIN_BAND = 30
 /** The figures are told per month. */
 const MONTH = 30
 /** How sure the fast band must be better: a z of 1.64 is one chance in twenty that it is luck. */

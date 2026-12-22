@@ -5,10 +5,9 @@ description: "See which visits come through your app and which through a browser
 
 Every visit is counted as one of these: Desktop, iOS browser, iOS app, Android browser, Android app, or a social app's own browser (Facebook, Instagram, TikTok, LinkedIn, Snapchat, X, Pinterest, LINE, WeChat). A desktop program that shows your site (a Tauri or Electron app) counts as Desktop app. On a phone or tablet with another system, the name follows it ("Windows app", "Windows browser").
 
-You see it in three places:
+You see it in two places:
 
-- **Overview** shows a quiet line under the visitor number, "12% used your app", once at least 5% of the people did. Tap it to look at only those visits.
-- **Explore → Devices** shows a thin bar, "How they open it", with each way, its icon and its share. Tap a part to filter by it. It appears once any visit came through an app.
+- **Explore**, the Device tab, **Details**, shows a thin bar, "How they open it", with each way, its icon and its share. Tap a part to filter by it. It appears once any visit came through an app.
 - **Live and the visitor window** name the way too: "iOS app", "Android browser", "Instagram".
 
 Filter by it with the `app` filter (`browser`, `app`, or a social app's name in lowercase such as `instagram`) and the `device_app` filter (`iOS|app`, `Android|browser`, `Desktop|app`, `instagram`). The CSV export lists the same ways as "device and app". The name of your app is never sent or kept.

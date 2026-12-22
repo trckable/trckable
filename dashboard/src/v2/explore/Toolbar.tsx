@@ -1,9 +1,7 @@
 // The row under the header: which section, and the rest in ⋯; then what is filtered, and the section's
 // own tabs. On a phone each menu is a sheet.
 import type { ReactNode } from 'react'
-import type { Filter, Verified } from '../../lib/api'
-import { VerifiedBadge } from '../../features/verified/VerifiedBadge'
-import { slotOfSection } from '../../features/verified/model'
+import type { Filter } from '../../lib/api'
 import { XSub } from '../ui/XBits'
 import { XIco } from '../ui/XIcons'
 import { XMenu } from '../ui/XMenu'
@@ -25,11 +23,9 @@ interface ToolbarProps {
   /** Where the period has no pill of its own to carry it (a shared page): the time the numbers were read, as a line in the row. */
   updated?: ReactNode
   noTabs?: boolean
-  /** Opens the menu of sections, where it is a drawer: the name is then a heading, not a menu. */
-  onDrawer?: () => void
+  /** The one page: no title and no menu of sections, only the period and the menu of the rest. */
+  bare?: boolean
   section: Section
-  /** The sources behind the numbers, where the title may carry their badge (a shared page). */
-  verified?: Verified
   tab: Tab
   filters: Filter[]
   options: Partial<Record<FilterDim, Option[]>>
@@ -53,6 +49,8 @@ interface ToolbarProps {
   onNotes?: () => void
   /** Opens the daily email's settings; only on the Briefing, for someone who may set it. */
   onDaily?: () => void
+  /** Opens the Mentions page; absent where the site has none. */
+  onMentions?: () => void
 }
 
 function Caret() {
@@ -90,19 +88,15 @@ export function Toolbar(p: ToolbarProps) {
   const tabs = TABS[p.section]
   return (
     <>
-      <div className="xtb">
-        {p.onDrawer && (
-          <button type="button" className="xb xdrawer-open" aria-label={copy.sections} onClick={p.onDrawer}>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
-          </button>
+      <div className={`xtb${p.bare ? ' bare' : ''}`}>
+        {!p.bare && (
+          <span className="xtitle" data-xtitle={p.section}>
+            <XIco name={p.section} />
+            <b>{name}</b>
+          </span>
         )}
-        <span className={`xtitle${p.onDrawer ? ' on-drawer' : ''}`} data-xtitle={p.section}>
-          <XIco name={p.section} />
-          <b>{name}</b>
-        </span>
-        <VerifiedBadge verified={p.verified} slot={slotOfSection(p.section)} />
-        {p.noTabs && <span className="xtitle-sub" title={sub}>{sub}</span>}
-        {!p.onDrawer && <XMenu
+        {!p.bare && p.noTabs && <span className="xtitle-sub" title={sub}>{sub}</span>}
+        {!p.bare && <XMenu
           id="pick"
           cls="xpw"
           pick
@@ -133,7 +127,7 @@ export function Toolbar(p: ToolbarProps) {
               </button>
             }
           >
-            <MoreMenu views={p.views} details={p.details} onDetails={p.onDetails} onCsv={p.onCsv} onCopy={p.onCopy} onMail={p.onMail} onShare={p.onShare} onNotes={p.onNotes} onDaily={p.onDaily} />
+            <MoreMenu views={p.views} details={p.details} onDetails={p.onDetails} onCsv={p.onCsv} onCopy={p.onCopy} onMail={p.onMail} onShare={p.onShare} onNotes={p.onNotes} onDaily={p.onDaily} onMentions={p.onMentions} />
           </XMenu>
         )}
       </div>

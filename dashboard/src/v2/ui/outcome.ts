@@ -28,9 +28,9 @@ export interface Face {
 }
 
 /** Faces stay readable on a long period: at most this many are drawn, the biggest. */
-export const MAX_FACES = 12
+const MAX_FACES = 12
 /** Two faces never sit closer than this many pixels. */
-export const FACE_GAP = 22
+const FACE_GAP = 22
 
 /** The bucket a moment falls in: the last one that began at or before it. */
 export function bucketAt(labels: string[], at: string): number {

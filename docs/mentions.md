@@ -3,7 +3,7 @@ title: "Mentions"
 description: "Where your site is talked about, and the visitors each mention brought: what is watched, how it works, what it sends, how to turn it off."
 ---
 
-Mentions shows who is talking about your site and how many people they sent. Open it from the **⋯** menu, or from **All mentions** under the dashboard's cards.
+Mentions shows who is talking about your site and how many people they sent. Open it from the **⋯** menu, or from **More** on Explore's first card.
 
 ## What is watched
 

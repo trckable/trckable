@@ -33,10 +33,20 @@ export interface SumItem {
   /** A quiet line of its own under the card's last line, that filters when tapped. */
   chip?: { text: string; on: boolean; onClick: () => void }
   onClick?: () => void
+  /** A card that picks something: the one picked now. */
+  on?: boolean
+  /** Which way the number moved, for the arrow; absent: the sign of the change says it, else the tone. A rise that is bad (more people leaving) is an up arrow in the red. */
+  dir?: 'up' | 'dn'
   data?: string
 }
 
 const ARROW = { '': '', up: '↑ ', dn: '↓ ' }
+
+/** The way a change moved, from its sign (+12%, −35%); none where it does not start with one. */
+function signOf(tag: string | undefined): 'up' | 'dn' | undefined {
+  if (tag?.startsWith('+')) return 'up'
+  return /^[−-]/.test(tag ?? '') ? 'dn' : undefined
+}
 
 function Body({ k }: { k: SumItem }) {
   return (
@@ -58,7 +68,7 @@ function Body({ k }: { k: SumItem }) {
       )}
       {(k.tag || k.sub) && (
         <div className="sum-d" title={k.subTitle}>
-          {k.tag && <span className={`sum-n ${k.tone ?? ''}`}>{ARROW[k.tone ?? ''] + k.tag}</span>}
+          {k.tag && <span className={`sum-n ${k.tone ?? ''}`}>{ARROW[k.dir ?? signOf(k.tag) ?? k.tone ?? ''] + k.tag}</span>}
           {k.sub}
         </div>
       )}
@@ -73,13 +83,14 @@ function Body({ k }: { k: SumItem }) {
   )
 }
 
-export function SummaryCards({ items }: { items: SumItem[] }) {
+/** `plain`: one light row, no box on each number, a divider between them (the one page's numbers). */
+export function SummaryCards({ items, plain }: { items: SumItem[]; plain?: boolean }) {
   return (
     <div className="xkw">
-      <div className="sumrow">
+      <div className={`sumrow${plain ? ' plain' : ''}`}>
         {items.map((k) =>
           k.onClick ? (
-            <button key={k.key} type="button" className={`sum tap ${k.tone === 'dn' ? 'dn' : ''}`} data-sum={k.data} onClick={k.onClick}>
+            <button key={k.key} type="button" className={`sum tap ${k.tone === 'dn' ? 'dn' : ''}${k.on ? ' on' : ''}`} data-sum={k.data} aria-pressed={k.on} onClick={k.onClick}>
               <Body k={k} />
             </button>
           ) : (

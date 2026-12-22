@@ -35,15 +35,15 @@ export function usePanelState(ask: Ask) {
   const act = {
     section: (sec: Section) => {
       const to: Tab = TABS[sec].includes(tab) ? tab : TABS[sec][0]
-      setView({ xp: to, xf: filters, xg: undefined })
+      setView({ xp: to, xf: filters, xg: undefined, xw: undefined })
       set({ n: FIRST, menu: null, manage: false })
     },
     tab: (to: Tab) => {
-      setView({ xp: to, xf: filters, xg: undefined })
+      setView({ xp: to, xf: filters, xg: undefined, xw: undefined })
       set({ n: FIRST, menu: null })
     },
     goWith: (to: Tab, dim: string, value: string) => {
-      setView({ xp: to, xf: [...without(filters, dim), { dim, value }] })
+      setView({ xp: to, xf: [...without(filters, dim), { dim, value }], xw: undefined })
       set({ n: FIRST, menu: null })
     },
     source: (to: string | null) => setView({ xs: to ?? undefined }),

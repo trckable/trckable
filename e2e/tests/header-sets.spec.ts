@@ -100,22 +100,20 @@ test('All sites in the site menu opens the overview', async ({ page }) => {
 })
 
 for (const [width, scheme] of [[1440, 'dark'], [390, 'dark'], [2000, 'light']] as const) {
-  test(`${width}px ${scheme}: every Explore section list and card header keeps its labels whole`, async ({ page }) => {
-    await open(page, width, scheme, '?view=briefing&period=7d&x=funnels')
+  test(`${width}px ${scheme}: every tab of every Explore card keeps its label whole`, async ({ page }) => {
+    await open(page, width, scheme, '?view=briefing&period=7d&x=overview')
+    await expect(page.locator('.xop-card')).toHaveCount(4, { timeout: 30_000 })
+    await expect(page.locator('.xop-card .xop-sk')).toHaveCount(0)
     let checked = 0
-    for (const section of ['funnels', 'overview', 'pages', 'sources', 'sales', 'ai']) {
-      await page.goto(`${API}/${HISTORY_DOMAIN}?view=briefing&period=7d&x=${section}&v=`)
-      await page.locator('#xpBody').waitFor({ timeout: 4000 }).catch(() => undefined)
-      if (!(await page.locator('#xpBody').count())) continue // a section this build does not offer
-      // On a phone the list is the drawer's.
-      if (width < 500) await page.locator('.xdrawer-open').click()
-      await page.waitForTimeout(500)
-      checked++
-      const bad = await page.evaluate(() =>
-        [...document.querySelectorAll<HTMLElement>('#xp .xrail, .xdrawer-box, #xpBody')].flatMap((box) => {
-          // The fold's chevron sits inside its section's row by design, and a closed fold's items are not drawn.
-          const rects = [...box.querySelectorAll<HTMLElement>('.xrail button, .xdrawer-box button, .xsec button')]
-            .filter((b) => !b.classList.contains('xchev') && getComputedStyle(b).visibility !== 'hidden')
+    for (const id of ['sources', 'pages', 'audience', 'goals']) {
+      const tabs = page.locator(`.xop-card[data-xone="${id}"] [role=tab]`)
+      for (let i = 0; i < (await tabs.count()); i++) {
+        await tabs.nth(i).click()
+        await page.waitForTimeout(250)
+        checked++
+        // A tab, the card's Details and More: none is clipped, and none lies over the next.
+        const bad = await page.evaluate((card) => {
+          const rects = [...document.querySelectorAll<HTMLElement>(`.xop-card[data-xone="${card}"] [role=tab], .xop-card[data-xone="${card}"] .xop-fb`)]
             .map((b) => ({ b, r: b.getBoundingClientRect() }))
             .filter((x) => x.r.width > 0)
           const out: string[] = []
@@ -125,13 +123,12 @@ for (const [width, scheme] of [[1440, 'dark'], [390, 'dark'], [2000, 'light']] a
             if (next && r.right > next.r.left + 0.5 && r.bottom > next.r.top + 0.5 && r.top < next.r.bottom - 0.5) out.push(`overlap: ${b.textContent}`)
           })
           return out
-        }),
-      )
-      expect(bad, section).toEqual([])
-      if (width < 500) await page.keyboard.press('Escape')
-      if (section === 'funnels') await shot(page, `tabs-${width}-${scheme}`)
+        }, id)
+        expect(bad, `${id} tab ${i}`).toEqual([])
+      }
     }
-    expect(checked).toBeGreaterThanOrEqual(5)
+    expect(checked).toBeGreaterThanOrEqual(10)
+    if (SHOTS) await shot(page, `tabs-${width}-${scheme}`)
   })
 }
 

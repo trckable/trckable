@@ -485,3 +485,214 @@
 .mk .xsrc-ph h3 { flex: 1; min-width: 0; margin: 0; font-size: 14px; font-weight: 650; }
 .mk .xsrc-x { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 8px; background: none; color: var(--mk-muted); cursor: pointer; }
 .mk .xsrc-x:hover { color: var(--mk-text); background: var(--mk-line); }
+
+/* The one page: the numbers and their chart in one card, then four cards of five rows each. Every part keeps its height
+   while its numbers load or its tab changes, so nothing under it moves. */
+.mk .xop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mk-s4);
+  min-width: 0;
+}
+.mk .xop-top {
+  min-width: 0;
+  padding: var(--mk-s3) var(--mk-s4) var(--mk-s4);
+  border: 1px solid var(--mk-line);
+  border-radius: 16px;
+  background: var(--mk-card);
+}
+.mk .xop-top .xkw .sumrow {
+  margin: 0 0 var(--mk-s3);
+}
+.mk .xop-numsk {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--mk-s2);
+  margin-bottom: var(--mk-s3);
+}
+.mk .xop-numsk .sk {
+  height: 109px;
+}
+/* The room the chart takes once drawn (its own height, its head and its legend), held while it comes. */
+.mk .xop-chart {
+  min-width: 0;
+  min-height: 280px;
+}
+.mk .xop-chart .kit-area {
+  display: block;
+  height: 160px;
+}
+.mk .xop-chart .kit-area svg {
+  width: 100%;
+  height: 100%;
+}
+.mk .xop-chartsk {
+  height: 280px;
+}
+.mk .xop-card .xcp-b {
+  min-height: 304px;
+  box-sizing: border-box;
+}
+.mk .xop-rows {
+  display: flex;
+  flex-direction: column;
+  min-height: 210px;
+}
+.mk .xop .xop-rows > .xop-row.xrw {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.mk .xop-row .mk-n {
+  min-width: 36px;
+}
+.mk .xop-row.sel .mk-bar {
+  background: color-mix(in srgb, var(--mk-lime) 16%, var(--mk-band));
+}
+.mk .xop-sk {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mk .xop-sk .sk {
+  height: 38px;
+}
+.mk .xop-empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 190px;
+  padding: var(--mk-s3);
+  color: var(--mk-muted);
+  text-align: center;
+  font-size: 13px;
+}
+.mk .xop-empty p {
+  margin: 0;
+}
+.mk .xop-from {
+  margin: var(--mk-s2) 0 0;
+  font-size: 12px;
+  color: var(--mk-muted);
+}
+@media (--xs) {
+  .mk .xop .xop-rows > .xop-row.xrw {
+    min-height: 48px;
+  }
+  .mk .xop-rows {
+    min-height: 250px;
+  }
+  .mk .xop-card .xcp-b {
+    min-height: 344px;
+  }
+  .mk .xop-numsk {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mk .xop-chart {
+    min-height: 178px;
+  }
+  .mk .xop-chartsk {
+    height: 178px;
+  }
+}
+
+/* The chart's one menu of what else to show sits in a strip above the plot, so the plot has the card's whole width. */
+.mk .xop-plot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.mk .xop-plotmain {
+  min-width: 0;
+}
+.mk .xop-opts {
+  position: relative;
+  align-self: flex-end;
+  z-index: 3;
+  /* The button sits in the plot's empty top margin, so the plot starts right under the numbers. */
+  margin-bottom: -26px;
+}
+.mk .xop-optbtn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  color: var(--mk-muted);
+}
+/* A ticked line of the chart's menu: a small box, filled with a check when on. */
+.mk .xmi[role='menuitemcheckbox'] {
+  position: relative;
+  padding-left: 36px;
+}
+.mk .xmi[role='menuitemcheckbox']::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  border: 1.5px solid var(--mk-muted);
+  border-radius: 4px;
+}
+.mk .xmi[role='menuitemcheckbox'][aria-checked='true']::before {
+  border-color: var(--mk-lime);
+  background: var(--mk-lime) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.5l2.5 2.5L11 4' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+
+/* The page keeps its top margin to itself: joined with the header's, it would shrink when the header sticks and the page would jump. */
+.mk .xp.xpage.full #xpBody {
+  display: flow-root;
+}
+.mk .xp.xpage.full .xtb.bare {
+  margin-top: 8px;
+}
+/* The one page's top row: the date and the ⋯ are one size. */
+.mk .xp.xpage .xtb.bare :is(.pill, .pill-x, .xmore) {
+  height: 44px;
+  min-height: 44px;
+}
+.mk .xp.xpage .xtb.bare .xmore {
+  width: 44px;
+  padding: 0;
+  justify-content: center;
+}
+/* The one page's top row: the date and the ⋯ on one line, the ⋯ at the right, on a narrow screen too. */
+@media (--sm-down) {
+  .mk .xp.xpage .xtb.bare {
+    flex-wrap: nowrap;
+  }
+  .mk .xp.xpage .xtb.bare .xperiod {
+    order: 0;
+    flex: 1 1 0;
+  }
+  .mk .xp.xpage .xtb.bare .xw.r {
+    order: 1;
+    margin-left: auto;
+  }
+  /* Too narrow for both dates: the earlier period shortens, the × and the ⋯ keep their place. */
+  .mk .xp.xpage .xtb.bare :is(.xperiod, .pwrap.set, .pwrap.set .pill, .pl-main) {
+    min-width: 0;
+  }
+  .mk .xp.xpage .xtb.bare .pwrap.set .pill {
+    flex: 0 1 auto;
+  }
+  .mk .xp.xpage .xtb.bare .pl-main > span:first-child {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mk .xp.xpage .xtb.bare .pill-x {
+    flex: none;
+    width: 32px;
+  }
+}
+
+/* The tabs of a card are a line with an underline in both themes: the light theme's field fill is not wanted here. */
+:root .mk .xp.xpage .xop-card .xsub {
+  border: 0;
+  background: linear-gradient(90deg, var(--mk-line), transparent) bottom / 100% 1px no-repeat;
+}

@@ -8,7 +8,7 @@ import { readView } from '../../lib/url'
 import type { Bucket, Point, Site } from '../../lib/api'
 import type { Range } from '../../lib/dates'
 import { copy } from './copy'
-import { HeroChart, type ChartIn } from '../ui/DayChart'
+import { HeroChart, type ChartIn, type Clean } from '../ui/DayChart'
 import { UsualRange } from '../ui/UsualRange'
 import { capital } from './compare'
 import './compareLine.css'
@@ -20,7 +20,7 @@ const MomentLayer = lazyLoad(() => import('../../features/moments/MomentLayer'))
 
 const TONE = { up: { color: 'var(--mk-green)' }, dn: { color: 'var(--mk-red)' }, none: undefined }
 
-export interface ChartBlockProps {
+interface ChartBlockProps {
   site: Site
   range: Range
   chart: ChartIn
@@ -38,6 +38,8 @@ export interface ChartBlockProps {
   down: boolean
   notes?: number
   onNotes?: () => void
+  /** The clean chart: no line of words, no buttons or legend over it, only the layers ticked. */
+  clean?: Clean
 }
 
 export function ChartBlock(p: ChartBlockProps) {
@@ -49,8 +51,9 @@ export function ChartBlock(p: ChartBlockProps) {
       c={p.chart}
       at={p.at}
       onAt={p.onAt}
+      clean={p.clean}
       layer={
-        isShared()
+        isShared() || (p.clean && !p.clean.notes)
           ? undefined
           : (g) => (
               <Suspense fallback={null}>
@@ -63,7 +66,7 @@ export function ChartBlock(p: ChartBlockProps) {
   return (
     <>
       <div className="chwrap" ref={block}>
-        <div className="ch-top">
+        {!p.clean && <div className="ch-top">
           {p.note !== undefined && (
             <span className="mk-quiet" id="chNote" data-tone={p.down ? 'dn' : p.tone} style={TONE[p.down ? 'dn' : (p.tone ?? 'none')]}>
               {p.note}
@@ -79,9 +82,9 @@ export function ChartBlock(p: ChartBlockProps) {
               {copy.noteBtn(p.notes ?? 0)}
             </button>
           )}
-        </div>
+        </div>}
         <div className="chplot">
-          {p.chart.compare && !p.chart.band && (
+          {!p.clean && p.chart.compare && !p.chart.band && (
             <span className="chkey" aria-hidden="true">
               <span data-line="now">{copy.legendNow}</span>
               <span data-line="before">{capital(p.chart.compare.name)}</span>

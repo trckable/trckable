@@ -1,6 +1,6 @@
 // The report API's answers, counted from a fixture's visitors the way the server counts them. Dev only.
 import type { Bucket, Day, Money, Point, Report, Result, Row } from '../../lib/api'
-import { CTYS, DEVS, NH, NS, SITES, SRCS, type SiteDef } from './data'
+import { cityOf, CTYS, DEVS, NH, NS, SITES, SRCS, type SiteDef } from './data'
 import type { Sale, World } from './engine'
 import { hash, mulberry } from './rand'
 import { BROWSERS, goalsOf, osOf, slug, visitsOf, type Visits } from './visits'
@@ -31,10 +31,14 @@ export interface Query {
   to: string
   bucket?: string
   compare?: string
+  /** One hour (0-23) of the single day from..to, as the server's report narrows it. */
+  hour?: number
   filters: Flt[]
 }
 
 /** The host each source arrives from (none for a visit with no referrer). */
+/** The channel each sample source belongs to. */
+export const CHANNEL_OF: Record<string, string> = { google: 'Search', direct: 'Direct', hn: 'Referral', reddit: 'Social', x: 'Social', newsletter: 'Email', chatgpt: 'Referral', github: 'Referral', badge: 'Referral' }
 export const REFS: Record<string, string> = {
   google: 'google.com',
   direct: '',
@@ -75,6 +79,8 @@ function testOf(site: SiteDef, f: Flt): Test | null {
       return yes((v, i) => CHANNEL[SRCS[v.s[i]].id] === f.value)
     case 'country':
       return yes((v, i) => CTYS[v.cty[i]].id === f.value)
+    case 'city':
+      return yes((v, i) => cityOf(CTYS[v.cty[i]].id, v.t[i]) === f.value)
     case 'device':
       return yes((v, i) => DEVS[v.dev[i]].name === f.value)
     case 'browser':
@@ -102,6 +108,8 @@ function saleTest(f: Flt, site: SiteDef): ((x: Sale) => boolean) | null {
       return yes((x) => CHANNEL[SRCS[x.s].id] === f.value)
     case 'country':
       return yes((x) => CTYS[x.cty].id === f.value)
+    case 'city':
+      return yes((x) => cityOf(CTYS[x.cty].id, x.min) === f.value)
     case 'device':
       return yes((x) => DEVS[x.dev].name === f.value)
     case 'entry_page':
@@ -137,7 +145,8 @@ export function money(sales: Sale[], visitors: number): Money {
     revenue: rev,
     refunds: sales.filter((x) => x.amt < 0).reduce((p, x) => p - x.amt, 0) * 100,
     payments: pos.length,
-    customers: news.length,
+    // A period with only renewals or refunds still has the person they belong to.
+    customers: news.length || Math.min(1, sales.length),
     paying_visitors: pos.length,
     conversion: visitors ? pos.length / visitors : 0,
     revenue_per_visitor: visitors ? rev / visitors : 0,
@@ -165,6 +174,7 @@ function attribute(out: Result, d: Record<string, Row[] | null>, sales: Sale[], 
     channel: (x) => CHANNEL[SRCS[x.s].id],
     referrer: (x) => REFS[SRCS[x.s].id] || '',
     country: (x) => CTYS[x.cty].id,
+    city: (x) => cityOf(CTYS[x.cty].id, x.min),
     device: (x) => DEVS[x.dev].name,
     entry_page: (x) => site.pages[x.page][0],
     browser: (x) => BROWSERS[(x.cty + x.dev) % BROWSERS.length],
@@ -194,7 +204,7 @@ function resultOf(c: Ctx, v: Visits, a: number, b: number, bucket: Bucket, filte
   const nb = Math.max(1, Math.round((b - a) / step))
   const per: Acc[] = Array.from({ length: nb }, acc)
   const tot = acc()
-  const dims: Record<string, Map<string, Acc>> = { browser: new Map(), channel: new Map(), country: new Map(), device: new Map(), entry_page: new Map(), os: new Map(), referrer: new Map(), page: new Map() }
+  const dims: Record<string, Map<string, Acc>> = { browser: new Map(), channel: new Map(), country: new Map(), city: new Map(), device: new Map(), entry_page: new Map(), os: new Map(), referrer: new Map(), page: new Map() }
   const goalN = new Array<number>(v.list.length).fill(0)
   // The goal called a signup, as the server finds it: the people who reached it are counted in all and per row.
   const su = c.conn.goals ? v.list.findIndex((g) => /^(sign-?up|signed-?up|register(ed)?|create-?account)$/.test(g.key)) : -1
@@ -213,6 +223,8 @@ function resultOf(c: Ctx, v: Visits, a: number, b: number, bucket: Bucket, filte
     if (t < a || t >= b) continue
     if (!tests.every((f) => f(v, i))) continue
     const p = per[Math.min(nb - 1, Math.floor((t - a) / step))]
+    signed = su >= 0 && (v.goals[i] & (1 << su)) !== 0
+    if (signed) p.signups++
     for (const x of [p, tot]) {
       x.visitors++
       x.pageviews += v.np[i]
@@ -221,10 +233,10 @@ function resultOf(c: Ctx, v: Visits, a: number, b: number, bucket: Bucket, filte
     }
     const s = v.s[i]
     const id = SRCS[s].id
-    signed = su >= 0 && (v.goals[i] & (1 << su)) !== 0
     bump(dims.browser, BROWSERS[v.br[i]], v.np[i], v.bounced[i])
     bump(dims.channel, CHANNEL[id], v.np[i], v.bounced[i])
     bump(dims.country, CTYS[v.cty[i]].id, v.np[i], v.bounced[i])
+    bump(dims.city, cityOf(CTYS[v.cty[i]].id, v.t[i]), v.np[i], v.bounced[i])
     bump(dims.device, DEVS[v.dev[i]].name, v.np[i], v.bounced[i])
     bump(dims.entry_page, site.pages[v.pg[i]][0], v.np[i], v.bounced[i])
     bump(dims.os, osOf(v.dev[i], v.br[i]), v.np[i], v.bounced[i])
@@ -236,6 +248,7 @@ function resultOf(c: Ctx, v: Visits, a: number, b: number, bucket: Bucket, filte
   }
   const points: Point[] = per.map((x, i) => {
     const p: Point = { t: label(c, a + i * step, bucket), visitors: x.visitors, pageviews: x.pageviews }
+    if (su >= 0) p.signups = x.signups
     if (x.visitors) {
       p.bounce_rate = x.bounced / x.visitors
       p.avg_session_s = x.dur / x.visitors
@@ -249,7 +262,7 @@ function resultOf(c: Ctx, v: Visits, a: number, b: number, bucket: Bucket, filte
   const pageRows: Row[] = [...pages.entries()]
     .map(([value, pv]): Row => ({ value, visitors: Math.round(pv * 0.8), pageviews: Math.round(pv) }))
     .sort((p, q) => (q.pageviews ?? 0) - (p.pageviews ?? 0))
-  const d: Record<string, Row[] | null> = { browser: rows(dims.browser), campaign: [], channel: rows(dims.channel), country: rows(dims.country), device: rows(dims.device), entry_page: rows(dims.entry_page), os: rows(dims.os), page: pageRows, referrer: rows(dims.referrer) }
+  const d: Record<string, Row[] | null> = { browser: rows(dims.browser), campaign: [], channel: rows(dims.channel), country: rows(dims.country), city: rows(dims.city), device: rows(dims.device), entry_page: rows(dims.entry_page), os: rows(dims.os), page: pageRows, referrer: rows(dims.referrer) }
   // How people opened the site: the desktop, phones and tablets by system, a share of them through the site's own app or a social app.
   const share = (v: string, f: number) => Math.round((d.device?.find((x) => x.value === v)?.visitors ?? 0) * f)
   const way = (value: string, visitors: number): Row => ({ ...(d.device?.[0] as Row), value, visitors })
@@ -327,7 +340,9 @@ export function parseQuery(sp: URLSearchParams): Query {
     const not = head.endsWith('!')
     return [{ dim: not ? head.slice(0, -1) : head, not, value: raw.slice(i + 1) }]
   })
-  return { from: sp.get('from') ?? '', to: sp.get('to') ?? '', bucket: sp.get('bucket') ?? undefined, compare: sp.get('compare') ?? undefined, filters }
+  const h = sp.get('hour')
+  const hour = h !== null && /^\d{1,2}$/.test(h) && Number(h) < 24 ? Number(h) : undefined
+  return { from: sp.get('from') ?? '', to: sp.get('to') ?? '', bucket: sp.get('bucket') ?? undefined, compare: sp.get('compare') ?? undefined, hour, filters }
 }
 
 function bucketFor(days: number, asked?: string): Bucket {
@@ -341,12 +356,15 @@ export function reportOf(c: Ctx, siteId: string, q: Query): Report {
   const d1 = dayIndex(c, q.from)
   const d2 = dayIndex(c, q.to)
   const days = d2 - d1 + 1
-  const bucket = bucketFor(days, q.bucket)
-  const cur = resultOf(c, v, d1 * 1440, (d2 + 1) * 1440, bucket, q.filters)
+  // An hour is one hour of one day, counted in hourly buckets; a comparison reads the same hour of the day before.
+  const hour = q.hour !== undefined && d1 === d2 ? q.hour : undefined
+  const bucket = hour !== undefined ? 'hour' : bucketFor(days, q.bucket)
+  const [a, b] = hour !== undefined ? [d1 * 1440 + hour * 60, d1 * 1440 + hour * 60 + 60] : [d1 * 1440, (d2 + 1) * 1440]
+  const cur = resultOf(c, v, a, b, bucket, q.filters)
   const rep: Report = { site: siteId, timezone: 'UTC', bucket, from: q.from, to: q.to, current: cur, online: online(c, site), bots: { total: 0, kinds: {} } }
   if (q.compare === 'previous') {
     const p1 = d1 - days
-    rep.previous = resultOf(c, v, p1 * 1440, d1 * 1440, bucket, q.filters)
+    rep.previous = hour !== undefined ? resultOf(c, v, a - 1440, b - 1440, bucket, q.filters) : resultOf(c, v, p1 * 1440, d1 * 1440, bucket, q.filters)
     rep.previous_from = dateOf(c, p1)
     rep.previous_to = dateOf(c, d1 - 1)
   }

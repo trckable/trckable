@@ -1,0 +1,1 @@
+Explore is one page: four numbers, a chart and four cards with tabs. Click a row to filter everything, Details for the full list (with a world map for countries and cities), More for the other tables. Every old address still opens the right table.

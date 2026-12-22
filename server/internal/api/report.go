@@ -28,6 +28,11 @@ import (
 //	sincehour  0-23 = count the first day of the period from that hour of the
 //	           site's day on, so "people since 09:00" is a count of people, not
 //	           a sum of hours
+//	hour       0-23 = one hour of the day from..to (which must be one day): the
+//	           report of the visits that began in that hour of the site's clock,
+//	           so its people are the chart's point for that hour. compare then
+//	           reads the same hour a day (or year, or cfrom day) before. 400 for
+//	           anything else, and for an hour the clock skipped that day
 //	daily      1 = include per-day data for the scrubber
 //	deep       1 = also break down exit pages, regions, cities, languages, browser versions and screens (Full mode)
 //	limit      rows per breakdown, 1-100 (default 10)
@@ -118,11 +123,52 @@ func (a *API) parse(w http.ResponseWriter, r *http.Request, siteID string, allow
 		params.SignupGoal = signupGoal(r.Context(), a, siteID, params.PageGoals)
 	}
 
+	// One hour of one day: the period becomes that hour, and a comparison the
+	// same hour of its day.
+	hour := -1
+	if hs := v.Get("hour"); hs != "" {
+		h, err := strconv.Atoi(hs)
+		if err != nil || h < 0 || h > 23 {
+			fail(w, http.StatusBadRequest, "hour must be 0 to 23")
+			return nil
+		}
+		if !from.AddDate(0, 0, 1).Equal(to) {
+			fail(w, http.StatusBadRequest, "hour needs from and to to be the same day")
+			return nil
+		}
+		hf, ht, ok := hourWindow(from, h)
+		if !ok {
+			fail(w, http.StatusBadRequest, "that hour does not exist on that day")
+			return nil
+		}
+		hour = h
+		params.From, params.To = hf.UTC(), ht.UTC()
+		params.Bucket, params.Daily, params.BySession = "hour", false, true
+		bucket = "hour"
+	}
+	// sameHour moves a comparison period of one day onto the hour asked. False
+	// for an hour that day did not have: there is nothing to compare with, so
+	// no comparison is sent.
+	sameHour := func(p *query.Params, day time.Time) bool {
+		if hour < 0 {
+			return true
+		}
+		hf, ht, ok := hourWindow(startOfDay(day, loc), hour)
+		if !ok {
+			return false
+		}
+		p.From, p.To = hf.UTC(), ht.UTC()
+		return true
+	}
+
 	var prev, prevFull *query.Params
 	switch v.Get("compare") {
 	case "previous":
 		p := params
 		p.From, p.To = previousStart(from, to, loc).UTC(), params.From
+		if !sameHour(&p, previousStart(from, to, loc)) {
+			break
+		}
 		// A period still running is told against the same stretch of the one
 		// before (today at 14:00 against yesterday up to 14:00), not all of it.
 		if v.Get("sofar") == "1" {
@@ -133,6 +179,9 @@ func (a *API) parse(w http.ResponseWriter, r *http.Request, siteID string, allow
 	case "year":
 		p := params
 		p.From, p.To = startOfDay(from.AddDate(-1, 0, 0), loc).UTC(), startOfDay(to.AddDate(-1, 0, 0), loc).UTC()
+		if !sameHour(&p, from.AddDate(-1, 0, 0)) {
+			break
+		}
 		p.Daily = false
 		prev = &p
 	case "custom":
@@ -143,12 +192,21 @@ func (a *API) parse(w http.ResponseWriter, r *http.Request, siteID string, allow
 		}
 		p := params
 		p.From, p.To, p.Daily = startOfDay(cf, loc).UTC(), startOfDay(ct, loc).UTC(), false
+		if hour >= 0 {
+			if !cf.AddDate(0, 0, 1).Equal(ct) {
+				fail(w, http.StatusBadRequest, "compare range: an hour compares with one day")
+				return nil
+			}
+			if !sameHour(&p, cf) {
+				break
+			}
+		}
 		prev = &p
 	}
 
 	// The first day counted from an hour on (the comparison period, if any,
 	// is already fixed above and keeps its whole days).
-	if h, err := strconv.Atoi(v.Get("sincehour")); err == nil && h > 0 && h < 24 {
+	if h, err := strconv.Atoi(v.Get("sincehour")); err == nil && h > 0 && h < 24 && hour < 0 {
 		f := from.In(loc)
 		params.From = time.Date(f.Year(), f.Month(), f.Day(), h, 0, 0, 0, loc).UTC()
 	}
@@ -326,6 +384,27 @@ func previousStart(from, to time.Time, loc *time.Location) time.Time {
 	return time.Date(f.Year(), f.Month(), f.Day()-days, 0, 0, 0, 0, loc)
 }
 
+// hourWindow is the hour h of the local day starting at day, as the chart
+// counts it: every moment whose wall clock reads h o'clock. Normally one real
+// hour; on the day the clocks go back, the hour that repeats is two. ok is
+// false when the clocks skipped that hour. The step is 15 minutes, so zones
+// with a half or three-quarter hour offset are found too.
+func hourWindow(day time.Time, h int) (from, to time.Time, ok bool) {
+	const step = 15 * time.Minute
+	t, end := day, day.AddDate(0, 0, 1)
+	for ; t.Before(end); t = t.Add(step) {
+		if t.In(day.Location()).Hour() == h {
+			if !ok {
+				from, ok = t, true
+			}
+			to = t.Add(step)
+		} else if ok {
+			break
+		}
+	}
+	return from, to, ok
+}
+
 func startOfDay(t time.Time, loc *time.Location) time.Time {
 	t = t.In(loc)
 	return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, loc)
@@ -404,7 +483,7 @@ func cacheKey(p query.Params) string {
 	for _, g := range p.PageGoals {
 		gs = append(gs, "goal:"+g.Name+"="+g.Path)
 	}
-	return fmt.Sprintf("%s|%d|%d|%s|%s|%v|%v|%v|%s|%s|%v|%v|%v|%s|%s|%v|%v|%d|%d|%d|%v|%s|%d", p.Site, p.From.Unix(), p.To.Unix(), p.TZ, p.Bucket, p.SundayWeeks, p.Daily, p.Deep, strings.Join(fs, "&"), p.Currency, p.Test, p.Revenue, p.Goals, p.Attribution, strings.Join(gs, "&"), p.Sales, p.SalePages, p.Limit, p.Buyers, p.NewReferrers, p.LinkRevenue, p.SignupGoal, p.Converts)
+	return fmt.Sprintf("%s|%d|%d|%s|%s|%v|%v|%v|%s|%s|%v|%v|%v|%s|%s|%v|%v|%d|%d|%d|%v|%s|%d|%v", p.Site, p.From.Unix(), p.To.Unix(), p.TZ, p.Bucket, p.SundayWeeks, p.Daily, p.Deep, strings.Join(fs, "&"), p.Currency, p.Test, p.Revenue, p.Goals, p.Attribution, strings.Join(gs, "&"), p.Sales, p.SalePages, p.Limit, p.Buyers, p.NewReferrers, p.LinkRevenue, p.SignupGoal, p.Converts, p.BySession)
 }
 
 // shareReportRate is how many reports one address may read through one link

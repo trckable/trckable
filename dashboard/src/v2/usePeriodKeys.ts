@@ -19,6 +19,8 @@ export function usePeriodKeys(o: { on: boolean; today: ISODate; range: Range; vi
   useEffect(() => {
     if (!on) return
     const key = (e: KeyboardEvent) => {
+      // The chart moves its point with the arrows and says so: the period stays.
+      if (e.defaultPrevented) return
       const el = e.target instanceof Element ? e.target : document.body
       if (el.closest('input, textarea, select, [contenteditable], [role=slider]') || document.querySelector('.xscrim.on, .pal.on, .cd.on, [aria-modal="true"]')) return
       const preset = PRESETS.find((p) => p.key && KEYED.includes(p.id) && pressed(e, 'period.' + p.id))

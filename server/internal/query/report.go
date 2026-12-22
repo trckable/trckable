@@ -90,6 +90,12 @@ type Params struct {
 	// Converts adds the latest people to reach the signup goal (Result.Converts):
 	// this many, newest first. Only with a SignupGoal.
 	Converts int
+	// BySession counts a breakdown from the sessions that began in the period,
+	// whole: an event of a session that began earlier is not in it, one that
+	// runs on past the end is. The chart counts a visit in the bucket it began
+	// in, so a single hour (api ?hour=) must read this way for its total to be
+	// the chart's point.
+	BySession bool
 }
 
 // KPIs are the headline numbers.
@@ -129,6 +135,8 @@ type Point struct {
 	Visitors  int64  `json:"visitors"`
 	Pageviews int64  `json:"pageviews"`
 	Revenue   int64  `json:"revenue,omitempty"`
+	// Signups is the people in the bucket who reached the signup goal (with a SignupGoal): counted per bucket like Visitors, so the days may add up to more than the period's Signup.Visitors.
+	Signups int64 `json:"signups,omitempty"`
 	// Bounce and AvgS are the bucket's bounce rate and mean session length
 	// (seconds), for the Story tiles' charts; absent for a bucket with no sessions.
 	Bounce   float64 `json:"bounce_rate,omitempty"`
@@ -427,7 +435,8 @@ func (q Q) report(ctx context.Context, p Params) (*Result, error) {
 
 	// Page and goal breakdowns read events (every pageview, not just entries).
 	evWhere, evArgs := eventScope(p)
-	if res.Dims["page"], err = eventRows(ctx, conn, cte, args, evWhere, evArgs, "path", 1, p.Limit, len(p.Filters) > 0, distinct); err != nil {
+	scoped := len(p.Filters) > 0 || p.BySession
+	if res.Dims["page"], err = eventRows(ctx, conn, cte, args, evWhere, evArgs, "path", 1, p.Limit, scoped, distinct); err != nil {
 		return nil, err
 	}
 	// One site can be seen on several domains (docs.example.com, example.com):
@@ -447,17 +456,17 @@ func (q Q) report(ctx context.Context, p Params) (*Result, error) {
 			return nil, err
 		}
 	}
-	if hosts, err := eventRows(ctx, conn, hcte, hargs, evWhere, evArgs, "hostname", 1, max(p.Limit, 2), len(hp.Filters) > 0, distinct); err != nil {
+	if hosts, err := eventRows(ctx, conn, hcte, hargs, evWhere, evArgs, "hostname", 1, max(p.Limit, 2), len(hp.Filters) > 0 || p.BySession, distinct); err != nil {
 		return nil, err
 	} else if len(hosts) >= 2 {
 		res.Dims["hostname"], res.Hosts = hosts, len(hosts)
 	}
 	if p.Goals {
-		if res.Goals, err = eventRows(ctx, conn, cte, args, evWhere, evArgs, "goal", 2, p.Limit, len(p.Filters) > 0, distinct); err != nil {
+		if res.Goals, err = eventRows(ctx, conn, cte, args, evWhere, evArgs, "goal", 2, p.Limit, scoped, distinct); err != nil {
 			return nil, err
 		}
 		if len(p.PageGoals) > 0 {
-			pg, err := pageGoalRows(ctx, conn, cte, args, evWhere, evArgs, p.PageGoals, len(p.Filters) > 0, distinct)
+			pg, err := pageGoalRows(ctx, conn, cte, args, evWhere, evArgs, p.PageGoals, scoped, distinct)
 			if err != nil {
 				return nil, err
 			}
@@ -474,7 +483,7 @@ func (q Q) report(ctx context.Context, p Params) (*Result, error) {
 		}
 	}
 	if len(p.Groups) > 0 {
-		if res.Dims["group"], err = groupRows(ctx, conn, cte, args, evWhere, evArgs, p.Groups, p.Limit, len(p.Filters) > 0, distinct); err != nil {
+		if res.Dims["group"], err = groupRows(ctx, conn, cte, args, evWhere, evArgs, p.Groups, p.Limit, scoped, distinct); err != nil {
 			return nil, err
 		}
 	}
@@ -609,6 +618,10 @@ func sessionsCTEOf(p Params, cols string) (string, []any, error) {
 }
 
 func eventScope(p Params) (string, []any) {
+	if p.BySession {
+		// A session ends within a day of the window, as the filters' own event reads assume (filter.go eventsWhere).
+		return `site_id = ? AND ts >= ? AND ts < ? + INTERVAL 1 DAY`, []any{p.Site, p.From, p.To}
+	}
 	return `site_id = ? AND ts >= ? AND ts < ?`, []any{p.Site, p.From, p.To}
 }
 

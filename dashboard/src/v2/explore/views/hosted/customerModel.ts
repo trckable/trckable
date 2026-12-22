@@ -2,7 +2,7 @@
 // how long after the purchase, and how many devices were added after the first. Plain functions, so the sheet stays dumb.
 import type { LicenseKey } from '../../../../features/extras/extrasApi'
 
-export interface DeviceView {
+interface DeviceView {
   /** Position in the order of activation, from 1: "Device 1". */
   n: number
   at: number
@@ -23,7 +23,7 @@ export interface LicenseView {
   devices: DeviceView[]
 }
 
-export const STATUS = ['active', 'disabled', 'expired'] as const
+const STATUS = ['active', 'disabled', 'expired'] as const
 
 export function licenseView(l: LicenseKey): LicenseView {
   const times = l.activations.map((a) => Date.parse(a)).filter((t) => Number.isFinite(t)).sort((a, b) => a - b)
@@ -56,6 +56,12 @@ export function spanOf(ms: number): Span {
 
 /** What a row is called: the provider's name, else "Customer". */
 export const customerName = (name: string | undefined, fallback: string) => (name && name.trim() ? name.trim() : fallback)
+
+/** The one name a buyer goes by in every list: their face's name when a visit is linked, else the provider's name or email, "Customer" when it has them without one, else unknown. */
+export function buyerName(r: { visitor?: string; name?: string; known?: boolean }, visitorName: (v: string) => string, words: { unknown: string; customer: string }): string {
+  if (r.visitor) return visitorName(r.visitor)
+  return r.known ? customerName(r.name, words.customer) : words.unknown
+}
 
 /** Up to two capital letters from a name or an email's start: the buyer's mark when there is no flag or face. */
 export function initialsOf(name: string): string {

@@ -8,7 +8,7 @@ import './aiTips.css'
 const t = aiCopy.tip
 
 /** Where a tip's button goes: the setup sheet, a page's filter, or a part of this section. */
-export interface TipGo {
+interface TipGo {
   connect: () => void
   page: (path: string) => void
   section: (id: 'crawlers' | 'pages') => void

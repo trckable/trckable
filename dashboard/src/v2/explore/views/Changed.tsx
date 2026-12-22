@@ -21,7 +21,7 @@ import { PagesCard, SourcesCard } from './Trending'
 const MOVED = 5
 
 /** How much a number moved as the sentence and the figure beside the people both write it: "10%", or "2.1x" from a doubling. */
-export const movedBy = (pct: number): string => (pct >= 100 ? mult(pct / 100 + 1) : `${Math.abs(Math.round(pct))}%`)
+const movedBy = (pct: number): string => (pct >= 100 ? mult(pct / 100 + 1) : `${Math.abs(Math.round(pct))}%`)
 
 function sentence(name: string, kind: string, pct: number | null, diff: number, top?: Cause): string {
   if (kind === 'few') return copy.sayFew
@@ -53,7 +53,7 @@ export function mailOf(d: Briefing) {
 }
 
 /** The causes the sentence names first (so the lead it names is always row 1), then the rest of the biggest changes, five in all. */
-export function moversOf(causes: Cause[], rest: Cause[]): Cause[] {
+function moversOf(causes: Cause[], rest: Cause[]): Cause[] {
   const named = new Set(causes.map((c) => `${c.dim}:${c.value}`))
   return [...causes, ...rest.filter((c) => !named.has(`${c.dim}:${c.value}`))].slice(0, MOVED)
 }

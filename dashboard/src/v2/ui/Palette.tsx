@@ -19,7 +19,7 @@ export interface PaletteItem {
 }
 
 /** Where typing a question goes: Peek, as the first row. */
-export interface PaletteAsk {
+interface PaletteAsk {
   run: (question: string) => void
   title: (question: string) => string
   /** The small word on the right of the row ("↵ Ask"). */

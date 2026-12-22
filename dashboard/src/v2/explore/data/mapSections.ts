@@ -33,7 +33,7 @@ export function leakOf(steps: Step[]): Funnel['leak'] {
 }
 
 /** The last step of a funnel on a site with payments: the visitors of the step before who then paid. */
-export const PAID_STEP: PaidStep = { kind: 'paid', value: 'paid' }
+const PAID_STEP: PaidStep = { kind: 'paid', value: 'paid' }
 
 /** The funnel's steps: those an old address names ("fs=page:/pricing"), else the two busiest entry pages and the first goal; with payments connected, a Paid step at the end. */
 export function stepsOf(wanted: (FunnelStep | PaidStep)[] | undefined, pages: { value: string }[], goal?: { value: string }, paid = false): (FunnelStep | PaidStep)[] {

@@ -13,20 +13,20 @@ import { openShare } from '../../features/share/ShareButton'
 import { periodOf, topicOfSection } from '../../features/share/card'
 import { can } from '../../lib/permissions'
 import { openSettings } from '../../lib/settings'
-import { setView, type ViewState } from '../../lib/url'
+import { navigate, setView, type ViewState } from '../../lib/url'
 import { say } from '../ui/toast'
 import { MailPreview } from './MailPreview'
 import { NOTES_EVENT } from './views/NotesHost'
-import { Rail, RailDrawer } from './Rail'
 import { PeriodNote, Updated } from './PeriodsLine'
 import { PillNote } from '../ui/pillNote'
+import { OnePage } from './OnePage'
 import { SectionPage } from './SectionPage'
 import { Toolbar } from './Toolbar'
 import { copy } from './copy'
 import type { XCtx } from './ctx'
 import { useMeta, type DataCtx } from './data/useExplore'
 import { nameOf } from './filters'
-import { compares, sectionOf } from './sections'
+import { sectionOf } from './sections'
 import type { Ask } from './open'
 import { useActions } from './useActions'
 import { usePanelState } from './usePanelState'
@@ -57,7 +57,6 @@ export default function PanelContent(p: ContentProps) {
   const { meta, save, drop } = useMeta(c, true)
   const [reads, setReads] = useState(0)
   const section = sectionOf(tab)
-  const [drawer, setDrawer] = useState(false)
   const [mail, setMail] = useState(false)
   const body = useRef<HTMLDivElement>(null)
   const keys = useMenuKeys(body, s, act.shut)
@@ -117,9 +116,8 @@ export default function PanelContent(p: ContentProps) {
         <Toolbar
           period={p.period}
           noTabs
-          onDrawer={!p.full ? () => setDrawer(true) : undefined}
+          bare={tab !== 'changed'}
           updated={isShared() ? updated : undefined}
-          verified={isShared() ? p.site.verified : undefined}
           section={section}
           tab={tab}
           filters={filters}
@@ -147,10 +145,7 @@ export default function PanelContent(p: ContentProps) {
             keys.want(s.menu === k ? `out:${k}` : 'in')
             act.menu(k)
           }}
-          onSection={(sec) => {
-            keys.want('out:pick')
-            act.section(sec)
-          }}
+          onSection={act.section}
           onTab={act.tab}
           onRemove={act.remove}
           onClear={act.clear}
@@ -167,13 +162,17 @@ export default function PanelContent(p: ContentProps) {
             a.copyLink()
           }}
           onShare={handheld ? share : undefined}
-          onNotes={tab === 'changed' && !isShared() ? () => {
+          onNotes={!isShared() ? () => {
             act.shut()
             window.dispatchEvent(new Event(NOTES_EVENT))
           } : undefined}
-          onDaily={tab === 'changed' && can('note.write') && !isShared() ? () => {
+          onDaily={can('note.write') && !isShared() ? () => {
             act.shut()
             openSettings(p.site, 'alerts')
+          } : undefined}
+          onMentions={p.site.mentions && !isShared() ? () => {
+            act.shut()
+            navigate(`/${encodeURIComponent(p.site.domain)}/mentions`)
           } : undefined}
           onMail={can('note.write') ? () => {
             act.shut()
@@ -181,8 +180,13 @@ export default function PanelContent(p: ContentProps) {
           } : undefined}
         />
         {mail && <MailPreview site={p.site} c={c} onClose={() => setMail(false)} />}
-        <PeriodNote site={p.site} view={p.view} range={p.range} compares={compares(tab)} />
-        <SectionPage section={section} tab={tab} x={x} c={c} onRead={() => setReads((n) => n + 1)} />
+        <PeriodNote site={p.site} view={p.view} range={p.range} compares />
+        {tab === 'changed' ? (
+          // The Briefing's own address keeps its own content: the deeper link opens it.
+          <SectionPage section={section} tab={tab} x={x} c={c} onRead={() => setReads((n) => n + 1)} />
+        ) : (
+          <OnePage key={p.site.id} x={x} c={c} tab={tab} source={p.ask.source} onRead={() => setReads((n) => n + 1)} />
+        )}
       </>
     </PillNote.Provider>
   )
@@ -195,21 +199,9 @@ export default function PanelContent(p: ContentProps) {
           {p.full && p.period ? '' : ` · ${p.label}`}
         </span>
       </div>
-      {drawer && (
-        <RailDrawer onClose={() => setDrawer(false)}>
-          <Rail section={section} tab={tab} onPick={(sec) => { setDrawer(false); act.section(sec) }} onTab={(t) => { setDrawer(false); act.tab(t) }} />
-        </RailDrawer>
-      )}
       {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- one place for the keys of every menu and list below */}
       <div id="xpBody" ref={body} onClick={away} onKeyDown={(e: KeyboardEvent) => keys.onKey(e)}>
-        {p.full ? (
-          <div className="xlay">
-            <Rail section={section} tab={tab} onPick={act.section} onTab={act.tab} />
-            <div className="xmain">{content}</div>
-          </div>
-        ) : (
-          content
-        )}
+        {content}
       </div>
     </>
   )

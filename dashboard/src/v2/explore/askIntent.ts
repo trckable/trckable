@@ -1,6 +1,6 @@
 // Where Peek's row goes in ⌘K: first when the text reads as a question or a request, last otherwise, so asking is
 // always one arrow away. One pure rule for all six languages.
-export type AskPlace = 'first' | 'last' | 'none'
+type AskPlace = 'first' | 'last' | 'none'
 
 const set = (s: string) => new Set(s.split(/\s+/))
 

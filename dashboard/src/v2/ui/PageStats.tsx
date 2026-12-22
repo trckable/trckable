@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react'
 import { SummaryCards } from './SummaryCards'
 
-export interface PageStat {
+interface PageStat {
   icon?: string
   label: ReactNode
   value: string

@@ -179,23 +179,29 @@ const at = (url: () => string, ready: string): Go => async (page) => {
   await settle(page)
 }
 
-// Explore's page on one section of its list (the rail at wide widths, the drawer on a phone).
-// The sections of the Explore list (the folded Sales, Payments and Customers are not counted).
-const SECTIONS = 7
-const explore = (n: number): Go => async (page) => {
-  await page.goto(`${API}/${HISTORY_DOMAIN}?view=briefing&period=7d&v=`)
-  await expect(page.locator('#xp.on')).toBeVisible()
-  // (The drawer is drawn on top of the page, outside #xp.)
-  const wide = await page.locator('#xp.full').count()
-  const items = page.locator(wide ? '#xp .xrail .xri:not(.sub)' : '.xdrawer-box .xri:not(.sub)')
-  if (!wide) {
-    await page.locator('#xp .xdrawer-open').click()
-    await expect(page.locator('.xdrawer-box')).toBeVisible()
-  }
-  await expect(items).toHaveCount(SECTIONS)
-  await items.nth(n).click()
+// Explore's page in the states it can be left in: each of the four cards on its last tab, the details window, a card's More menu.
+const CARDS = ['sources', 'pages', 'audience', 'goals']
+const explore = (open: (page: Page) => Promise<void>): Go => async (page) => {
+  await page.goto(`${API}/${HISTORY_DOMAIN}?view=briefing&period=7d&v=&x=overview`)
+  await expect(page.locator('.xop-card')).toHaveCount(4, { timeout: 30_000 })
+  await expect(page.locator('.xop-card .xop-sk')).toHaveCount(0)
+  await open(page)
   await settle(page)
 }
+const lastTab = (id: string) => async (page: Page) => {
+  await page.locator(`.xop-card[data-xone="${id}"] [role=tab]`).last().click()
+}
+const EXPLORE_STATES: [string, (page: Page) => Promise<void>][] = [
+  ...CARDS.map((id): [string, (page: Page) => Promise<void>] => [`the ${id} card on its last tab`, lastTab(id)]),
+  ['the details window', async (page) => {
+    await page.locator('.xop-card[data-xone="pages"] [data-xdetails-open]').click()
+    await expect(page.locator('.modal.xdw')).toBeVisible()
+  }],
+  ['a card\'s More menu', async (page) => {
+    await page.locator('.xop-card[data-xone="audience"]').getByRole('button', { name: /^More/ }).click()
+    await expect(page.getByRole('menu', { name: /^More/ })).toBeVisible()
+  }],
+]
 // A menu or a sheet the header opens.
 const opened = (click: string): Go => async (page) => {
   await briefing(HISTORY_DOMAIN, '7d')(page)
@@ -217,7 +223,7 @@ const PAGES: [string, Go, boolean][] = [
   ['The bell', opened('.bellw .ib.bell'), false],
   ['The account menu', opened('.account-btn'), false],
   ['The palette', async (page) => { await briefing(HISTORY_DOMAIN, '7d')(page); await page.keyboard.press('Control+k'); await expect(page.locator('.pal .palbox')).toBeVisible(); await settle(page) }, false],
-  ...Array.from({ length: SECTIONS }, (_, i): [string, Go, boolean] => [`Explore, section ${i + 1}`, explore(i), false]),
+  ...EXPLORE_STATES.map(([label, open]): [string, Go, boolean] => [`Explore, ${label}`, explore(open), false]),
   ['404', at(() => `${API}/no-such-page-here`, 'body'), false],
 ]
 

@@ -93,6 +93,11 @@ func scoped(sh sqlite.Share, in *query.Result, pageGoals []query.Group) *query.R
 		}
 		if in.Signup != nil && isPageGoal(pageGoals, in.Signup.Goal) {
 			out.Signup = nil
+			out.Series = make([]query.Point, len(in.Series))
+			for i, pt := range in.Series {
+				pt.Signups = 0
+				out.Series[i] = pt
+			}
 		}
 	}
 	if in.Days != nil {
@@ -137,7 +142,7 @@ func (a *API) lockPeriod(r *http.Request, sh sqlite.Share) {
 	today := a.Now().In(loc)
 	from, to, _ := fixedDays(sh.Period, today)
 	v := r.URL.Query()
-	for _, k := range []string{"compare", "cfrom", "cto", "sofar", "sincehour", "bucket", "tz"} {
+	for _, k := range []string{"compare", "cfrom", "cto", "sofar", "sincehour", "hour", "bucket", "tz"} {
 		v.Del(k)
 	}
 	v.Set("from", from.Format("2006-01-02"))
