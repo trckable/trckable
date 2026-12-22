@@ -15,14 +15,14 @@ import { type CardId, moreOf, type OneTab } from './onePageCards'
 import type { Search } from './types'
 import './details.css'
 
-/** Whether the tab has anything to open in full: Google's table once connected and enough, the report's tabs with rows, the funnel and the goals always (their editors live there). */
+/** Whether the tab has anything to open in full: Google's table once connected and enough, the report's tabs with rows, the funnel, the goals and the customers always (their editors, and the list with its paging, live there). */
 function useHasMore(tab: OneTab, report: Report | null, x: XCtx, c: DataCtx): boolean {
   const g = useTab('search', c, tab === 'keyword')
   if (tab === 'keyword') {
     const d = g.state === 'ok' ? (g.data as Search) : null
     return !!d && d.on && d.enough && searchRows(d).length > 0
   }
-  if (tab === 'funnels' || tab === 'goals') return true
+  if (tab === 'funnels' || tab === 'goals' || tab === 'customers') return true
   return !!report && reportRows(tab, report, x.money).length > 0
 }
 

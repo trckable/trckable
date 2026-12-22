@@ -3,6 +3,7 @@
 import type { Report } from '../../../lib/api'
 import { fmtInt, fmtPct } from '../../../lib/format'
 import { baseEnough, tooFew } from '../../../lib/thin'
+import type { Customer } from '../../../features/extras/extrasApi'
 import { copy } from '../copy'
 import { copy as words } from '../onePageCopy'
 import type { Funnel, Row, Search, Tab, Tone } from '../types'
@@ -83,7 +84,7 @@ export function reportRows(tab: Tab, r: Report, money: (minor: number) => string
     return bars([...(r.current.goals ?? [])].filter((g) => g.visitors > 0).sort((a, b) => b.visitors - a.visitors).map((g) => ({ key: g.value, name: g.label || g.value, v: g.visitors, shown: fmtInt(g.visitors), pick: { dim: 'goal', value: g.value } })), limit)
   if (tab === 'earners') {
     const list = (r.current.revenue_dims?.referrer ?? []).filter((x) => (x.revenue ?? 0) > 0).sort((a, b) => (b.revenue ?? 0) - (a.revenue ?? 0))
-    return bars(list.map((x) => ({ key: x.value, name: host(x.value) || copy.direct, v: x.revenue ?? 0, shown: money(x.revenue ?? 0), pick: referrerPick(x.value) })), limit)
+    return bars(list.map((x) => ({ key: x.value, name: host(x.value) || copy.direct, v: x.revenue ?? 0, shown: money(x.revenue ?? 0), pick: referrerPick(x.value), row: { val: x.value, name: host(x.value), v: x.revenue ?? 0, c: 0, st: '' } })), limit)
   }
   const t = mapTable(tab, r)
   const dim = t.dim ?? PICK_DIM[tab]
@@ -101,4 +102,9 @@ export function funnelRows(f: Funnel): OneRow[] {
 export function searchRows(s: Search): OneRow[] {
   const max = Math.max(1, ...s.queries.map((q) => q.clicks))
   return s.queries.slice(0, CARD_ROWS).map((q) => ({ key: q.name, name: q.name, bar: q.clicks / max, shown: fmtInt(q.clicks) }))
+}
+
+/** The customers who paid most: each by the name `nameOf` gives, their total on the right. A tap opens the customer, so no filter. */
+export function customerRows(list: Customer[], money: (minor: number) => string, nameOf: (c: Customer) => string, limit = CARD_ROWS): OneRow[] {
+  return bars([...list].filter((c) => c.spent > 0).sort((a, b) => b.spent - a.spent).map((c) => ({ key: c.id, name: nameOf(c), v: c.spent, shown: money(c.spent) })), limit)
 }

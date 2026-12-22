@@ -6,17 +6,21 @@ import type { Tab } from './types'
 
 export type CardId = 'sources' | 'pages' | 'audience' | 'goals'
 /** The tables a card can show: the report's own, Google's searches (keyword) and the funnel. */
-export type OneTab = Extract<Tab, 'channel' | 'sources' | 'utm' | 'pages' | 'entries' | 'exits' | 'countries' | 'cities' | 'devices' | 'browsers' | 'goals' | 'funnels' | 'earners'> | 'keyword'
+export type OneTab = Extract<Tab, 'channel' | 'sources' | 'utm' | 'pages' | 'entries' | 'exits' | 'countries' | 'cities' | 'devices' | 'browsers' | 'goals' | 'funnels' | 'earners' | 'customers'> | 'keyword'
 
 export const CARDS: { id: CardId; tabs: OneTab[]; first: OneTab }[] = [
   { id: 'sources', tabs: ['channel', 'sources', 'utm', 'keyword'], first: 'sources' },
   { id: 'pages', tabs: ['pages', 'entries', 'exits'], first: 'pages' },
   { id: 'audience', tabs: ['countries', 'cities', 'devices', 'browsers'], first: 'countries' },
-  { id: 'goals', tabs: ['goals', 'funnels', 'earners'], first: 'goals' },
+  { id: 'goals', tabs: ['goals', 'funnels', 'earners', 'customers'], first: 'goals' },
 ]
 
-/** The tabs of a card that are offered here: Google's searches are the site's own people's (not a shared link's), the rest follow what the link or the site offers. */
-export const tabsOf = (id: CardId): OneTab[] => (CARDS.find((c) => c.id === id)?.tabs ?? []).filter((t) => (t === 'keyword' ? !isShared() : offered(t)))
+/** The tab that lists who paid: it is there only where payments are connected (`paid`), and never on a shared link (the report a link reads has no customers). */
+const PAID_ONLY: OneTab[] = ['customers']
+
+/** The tabs of a card that are offered here: Google's searches are the site's own people's (not a shared link's), Customers where payments are connected, the rest follow what the link or the site offers. */
+export const tabsOf = (id: CardId, paid: boolean): OneTab[] =>
+  (CARDS.find((c) => c.id === id)?.tabs ?? []).filter((t) => (t === 'keyword' ? !isShared() : offered(t)) && (paid || !PAID_ONLY.includes(t)))
 
 /** The card and tab an address names (?x=pages, or Google's old Search which opens Keyword); none for what is not a tab of a card. */
 export function placeOf(tab: Tab, source?: string): { card: CardId; tab: OneTab } | null {
@@ -51,8 +55,8 @@ export function remember(site: string, chosen: Chosen) {
 }
 
 /** The tab a card shows: the one chosen if it is offered, else the card's first (or the first that is offered). */
-export function shownTab(id: CardId, chosen: Chosen): OneTab | null {
-  const tabs = tabsOf(id)
+export function shownTab(id: CardId, chosen: Chosen, paid: boolean): OneTab | null {
+  const tabs = tabsOf(id, paid)
   const want = chosen[id]
   if (want && tabs.includes(want)) return want
   const first = CARDS.find((c) => c.id === id)?.first
@@ -67,7 +71,7 @@ export const MORE: Record<CardId, Tab[]> = {
   sources: ['outbound', 'ai', 'answers', 'mentions'],
   pages: ['reading', 'paths', 'groups', 'speed'],
   audience: ['regions', 'languages', 'timezones', 'networks', 'bversion', 'screens', 'people'],
-  goals: ['sales', 'payments', 'customers', 'retention', 'vsale', 'toconvert', 'flow', 'sells', 'revmap'],
+  goals: ['sales', 'payments', 'retention', 'vsale', 'toconvert', 'flow', 'sells', 'revmap'],
 }
 
 /** The chart's own More, in the page's ⋯ menu. */

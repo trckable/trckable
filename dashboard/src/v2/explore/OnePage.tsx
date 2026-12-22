@@ -89,8 +89,8 @@ export function OnePage({ x, c, tab, source, onRead }: { x: XCtx; c: DataCtx; ta
       )}
       {report.state !== 'error' && <div className="xcards xop-cards">
         {CARDS.map((card) => {
-          const t = shownTab(card.id, { ...chosen, ...(named[card.id] ? { [card.id]: named[card.id] } : {}) })
-          return t && tabsOf(card.id).length > 0 ? <OneCard key={card.id} id={card.id} tab={t} report={data} x={x} c={c} onTab={(n) => choose(card.id, n)} /> : null
+          const t = shownTab(card.id, { ...chosen, ...(named[card.id] ? { [card.id]: named[card.id] } : {}) }, x.conn.rev)
+          return t && tabsOf(card.id, x.conn.rev).length > 0 ? <OneCard key={card.id} id={card.id} tab={t} report={data} x={x} c={c} onTab={(n) => choose(card.id, n)} /> : null
         })}
       </div>}
       {open && <Suspense fallback={null}><DetailsWindow tab={open} x={x} c={c} /></Suspense>}
