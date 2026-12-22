@@ -213,6 +213,8 @@ function resultOf(c: Ctx, v: Visits, a: number, b: number, bucket: Bucket, filte
     if (t < a || t >= b) continue
     if (!tests.every((f) => f(v, i))) continue
     const p = per[Math.min(nb - 1, Math.floor((t - a) / step))]
+    signed = su >= 0 && (v.goals[i] & (1 << su)) !== 0
+    if (signed) p.signups++
     for (const x of [p, tot]) {
       x.visitors++
       x.pageviews += v.np[i]
@@ -221,7 +223,6 @@ function resultOf(c: Ctx, v: Visits, a: number, b: number, bucket: Bucket, filte
     }
     const s = v.s[i]
     const id = SRCS[s].id
-    signed = su >= 0 && (v.goals[i] & (1 << su)) !== 0
     bump(dims.browser, BROWSERS[v.br[i]], v.np[i], v.bounced[i])
     bump(dims.channel, CHANNEL[id], v.np[i], v.bounced[i])
     bump(dims.country, CTYS[v.cty[i]].id, v.np[i], v.bounced[i])
@@ -236,6 +237,7 @@ function resultOf(c: Ctx, v: Visits, a: number, b: number, bucket: Bucket, filte
   }
   const points: Point[] = per.map((x, i) => {
     const p: Point = { t: label(c, a + i * step, bucket), visitors: x.visitors, pageviews: x.pageviews }
+    if (su >= 0) p.signups = x.signups
     if (x.visitors) {
       p.bounce_rate = x.bounced / x.visitors
       p.avg_session_s = x.dur / x.visitors

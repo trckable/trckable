@@ -211,7 +211,7 @@
 .mk .xkw .sumrow.plain {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0;
+  gap: var(--mk-s2);
   margin: 0;
 }
 .mk .sumrow.plain .sum {
@@ -232,10 +232,17 @@
 .mk .sumrow.plain .sum + .sum::before {
   content: '';
   position: absolute;
-  left: 0;
+  left: calc(var(--mk-s2) / -2);
   top: 22%;
   bottom: 22%;
   border-left: 1px solid var(--mk-line);
+}
+/* A fill never touches a divider: none beside a chosen or a hovered number. */
+.mk .sumrow.plain .sum.on::before,
+.mk .sumrow.plain .sum.on + .sum::before,
+.mk .sumrow.plain .sum.tap:hover::before,
+.mk .sumrow.plain .sum.tap:hover + .sum::before {
+  display: none;
 }
 .mk .sumrow.plain .sum.tap:hover {
   background: var(--mk-hover);
@@ -266,6 +273,13 @@
 @media (--xs) {
   .mk .xkw .sumrow.plain {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mk .sumrow.plain .sum {
+    column-gap: 6px;
+    padding-inline: 10px;
+  }
+  .mk .sumrow.plain .sum-v {
+    font-size: clamp(18px, 5.4vw, 22px);
   }
   .mk .sumrow.plain .sum:nth-child(odd)::before {
     display: none;

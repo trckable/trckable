@@ -93,6 +93,11 @@ func scoped(sh sqlite.Share, in *query.Result, pageGoals []query.Group) *query.R
 		}
 		if in.Signup != nil && isPageGoal(pageGoals, in.Signup.Goal) {
 			out.Signup = nil
+			out.Series = make([]query.Point, len(in.Series))
+			for i, pt := range in.Series {
+				pt.Signups = 0
+				out.Series[i] = pt
+			}
 		}
 	}
 	if in.Days != nil {

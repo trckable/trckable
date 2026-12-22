@@ -129,6 +129,8 @@ type Point struct {
 	Visitors  int64  `json:"visitors"`
 	Pageviews int64  `json:"pageviews"`
 	Revenue   int64  `json:"revenue,omitempty"`
+	// Signups is the people in the bucket who reached the signup goal (with a SignupGoal): counted per bucket like Visitors, so the days may add up to more than the period's Signup.Visitors.
+	Signups int64 `json:"signups,omitempty"`
 	// Bounce and AvgS are the bucket's bounce rate and mean session length
 	// (seconds), for the Story tiles' charts; absent for a bucket with no sessions.
 	Bounce   float64 `json:"bounce_rate,omitempty"`

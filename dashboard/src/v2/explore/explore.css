@@ -529,12 +529,6 @@
 .mk .xop-chartsk {
   height: 280px;
 }
-.mk .xop-noline {
-  display: grid;
-  place-items: center;
-  min-height: 160px;
-  margin: 0;
-}
 .mk .xop-card .xcp-b {
   min-height: 304px;
   box-sizing: border-box;
@@ -603,19 +597,25 @@
   }
 }
 
-/* The chart's one menu of what else to show, at its top right corner. */
+/* The chart's one menu of what else to show sits in a strip above the plot, so the plot has the card's whole width. */
 .mk .xop-plot {
   position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.mk .xop-plotmain {
+  min-width: 0;
 }
 .mk .xop-opts {
-  position: absolute;
-  top: 0;
-  right: 0;
+  position: relative;
+  align-self: flex-end;
   z-index: 3;
+  /* The button sits in the plot's empty top margin, so the plot starts right under the numbers. */
+  margin-bottom: -26px;
 }
 .mk .xop-optbtn {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   display: inline-grid;
   place-items: center;
@@ -655,4 +655,27 @@
     order: 1;
     margin-left: auto;
   }
+  /* Too narrow for both dates: the earlier period shortens, the × and the ⋯ keep their place. */
+  .mk .xp.xpage .xtb.bare :is(.xperiod, .pwrap.set, .pwrap.set .pill, .pl-main) {
+    min-width: 0;
+  }
+  .mk .xp.xpage .xtb.bare .pwrap.set .pill {
+    flex: 0 1 auto;
+  }
+  .mk .xp.xpage .xtb.bare .pl-main > span:first-child {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mk .xp.xpage .xtb.bare .pill-x {
+    flex: none;
+    width: 32px;
+  }
+}
+
+/* The tabs of a card are a line with an underline in both themes: the light theme's field fill is not wanted here. */
+:root .mk .xp.xpage .xop-card .xsub {
+  border: 0;
+  background: linear-gradient(90deg, var(--mk-line), transparent) bottom / 100% 1px no-repeat;
 }

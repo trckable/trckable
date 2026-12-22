@@ -31,7 +31,7 @@ export function mapNumbers(r: Report, o: { money?: (minor: number) => string; of
   const line = (pick: (p: NonNullable<Report['current']['series']>[number]) => number | undefined) => (cur.series ?? []).flatMap((p) => pick(p) ?? [])
   const wasLine = (pick: (p: NonNullable<Report['current']['series']>[number]) => number | undefined) => (o.off ? [] : (prev?.series ?? r.previous_series ?? []).flatMap((p) => pick(p) ?? []))
   const out: Num[] = [{ key: 'people', icon: 'people', label: copy.people, val: fmtInt(cur.kpis.visitors), ...change(cur.kpis.visitors, prev?.kpis.visitors), series: line((p) => p.visitors), was: wasLine((p) => p.visitors) }]
-  if (cur.signup) out.push({ key: 'signups', icon: 'goal', label: words.signups, val: fmtInt(cur.signup.visitors), ...change(cur.signup.visitors, prev?.signup?.visitors), series: [], was: [] })
+  if (cur.signup) out.push({ key: 'signups', icon: 'goal', label: words.signups, val: fmtInt(cur.signup.visitors), ...change(cur.signup.visitors, prev?.signup?.visitors), series: line((p) => p.signups ?? 0), was: wasLine((p) => p.signups ?? 0) })
   if (cur.money && o.money) out.push({ key: 'money', icon: 'sales', label: copy.kc.money, val: o.money(cur.money.revenue), ...change(cur.money.revenue, prev?.money?.revenue), series: line((p) => p.revenue ?? 0), was: wasLine((p) => p.revenue ?? 0) })
   if (!tooFew(cur.kpis.sessions)) out.push({ key: 'leave', icon: 'leave', label: copy.kc.leave, val: fmtPct(cur.kpis.bounce_rate), ...change(cur.kpis.bounce_rate, prev?.kpis.bounce_rate), tone: lowerIsBetter(cur.kpis.bounce_rate, prev?.kpis.bounce_rate, base), series: line((p) => p.bounce_rate), was: wasLine((p) => p.bounce_rate) })
   return out
@@ -80,7 +80,7 @@ function bars(list: { key: string; name: string; v: number; shown: string; pick?
 /** The rows of a tab that reads the report: the report's tables, the goals and the money by source. */
 export function reportRows(tab: Tab, r: Report, money: (minor: number) => string, limit = CARD_ROWS): OneRow[] {
   if (tab === 'goals')
-    return bars((r.current.goals ?? []).filter((g) => g.visitors > 0).map((g) => ({ key: g.value, name: g.label || g.value, v: g.visitors, shown: fmtInt(g.visitors), pick: { dim: 'goal', value: g.value } })), limit)
+    return bars([...(r.current.goals ?? [])].filter((g) => g.visitors > 0).sort((a, b) => b.visitors - a.visitors).map((g) => ({ key: g.value, name: g.label || g.value, v: g.visitors, shown: fmtInt(g.visitors), pick: { dim: 'goal', value: g.value } })), limit)
   if (tab === 'earners') {
     const list = (r.current.revenue_dims?.referrer ?? []).filter((x) => (x.revenue ?? 0) > 0).sort((a, b) => (b.revenue ?? 0) - (a.revenue ?? 0))
     return bars(list.map((x) => ({ key: x.value, name: host(x.value) || copy.direct, v: x.revenue ?? 0, shown: money(x.revenue ?? 0), pick: referrerPick(x.value) })), limit)

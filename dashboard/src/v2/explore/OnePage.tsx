@@ -12,7 +12,6 @@ import { copy } from './copy'
 import type { XCtx } from './ctx'
 import { type DataCtx, usePageReport } from './data/useExplore'
 import { mapNumbers, type Num, type NumberKey } from './data/onePage'
-import { copy as words } from './onePageCopy'
 import { CARDS, type CardId, type Chosen, type OneTab, placeOf, recall, remember, shownTab, tabsOf } from './onePageCards'
 import { OneCard } from './OneCard'
 import type { Tab } from './types'
@@ -29,10 +28,6 @@ function Numbers({ nums, on, onPick }: { nums: Num[]; on: NumberKey; onPick: (k:
       items={nums.map((n) => ({ key: n.key, data: n.key, icon: n.icon, label: n.label, val: n.val, tag: n.tag, tone: n.tone, on: n.key === on, onClick: () => onPick(n.key) }))}
     />
   )
-}
-
-function NoLine() {
-  return <p className="mk-quiet xop-noline">{words.noLine}</p>
 }
 
 export function OnePage({ x, c, tab, source, onRead }: { x: XCtx; c: DataCtx; tab: Tab; source?: string; onRead: () => void }) {
@@ -83,13 +78,11 @@ export function OnePage({ x, c, tab, source, onRead }: { x: XCtx; c: DataCtx; ta
         <section className="xop-top">
           {data ? <Numbers nums={nums} on={sel.key} onPick={setNumber} /> : <div className="xop-numsk"><i className="sk" /><i className="sk" /><i className="sk" /><i className="sk" /></div>}
           <div className="xop-chart" data-xchart={sel?.key}>
-            {data && sel && (sel.key === 'signups' ? (
-              <NoLine />
-            ) : (
+            {data && sel && (
               <Suspense fallback={<i className="sk xop-chartsk" />}>
                 <OneChart x={x} report={data} metric={sel.key} notes={notes.notes} />
               </Suspense>
-            ))}
+            )}
             {!data && <i className="sk xop-chartsk" />}
           </div>
         </section>
