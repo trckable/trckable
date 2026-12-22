@@ -4,5 +4,7 @@ import { defineCopy } from '../../i18n'
 
 export const copy = defineCopy('v2topline', {
   /** `step` is where people stood, `now` and `was` the share who went on from it. */
+  /** The one action beside the sentence: it opens the funnel, or filters the page by what the sentence names. */
+  see: 'See',
   funnelDrop: (step: string, now: string, was: string) => `Fewer people go on from ${step}: ${now}, it was ${was}`,
 })

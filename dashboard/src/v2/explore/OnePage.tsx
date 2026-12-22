@@ -14,6 +14,7 @@ import { type DataCtx, usePageReport } from './data/useExplore'
 import { mapNumbers, type Num, type NumberKey } from './data/onePage'
 import { CARDS, type CardId, type Chosen, type OneTab, placeOf, recall, remember, shownTab, tabsOf } from './onePageCards'
 import { OneCard } from './OneCard'
+import { TopLine } from './TopLineView'
 import type { Tab } from './types'
 import { NOTES_EVENT } from './views/NotesHost'
 import { OneChart } from './views/chartChunk'
@@ -76,6 +77,7 @@ export function OnePage({ x, c, tab, source, onRead }: { x: XCtx; c: DataCtx; ta
         <XError title={copy.failed} hint={report.message} onRetry={report.retry} />
       ) : (
         <section className="xop-top">
+          <TopLine x={x} report={data} />
           {data ? <Numbers nums={nums} on={sel.key} onPick={setNumber} /> : <div className="xop-numsk"><i className="sk" /><i className="sk" /><i className="sk" /><i className="sk" /></div>}
           <div className="xop-chart" data-xchart={sel?.key}>
             {data && sel && (

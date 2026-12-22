@@ -3,6 +3,7 @@
 // people, then the insights as conversion drop, source move, new referrer, top revenue. The first that clears its floor
 // wins; nothing clearing it is no line, never a guess. Pure: topLine.test.ts.
 import type { FunnelResult, Report } from '../../lib/api'
+import { todayIn } from '../../lib/dates'
 import { fmtPct } from '../../lib/format'
 import { baseEnough } from '../../lib/thin'
 import type { Insight } from '../../features/extras/extrasApi'
@@ -63,11 +64,8 @@ export function funnelDrop(now: FunnelResult[], before: FunnelResult[]): { step:
   return best
 }
 
-/** The date of an instant on the wall clock of a zone, YYYY-MM-DD. */
-const dayIn = (at: Date, zone: string): string => new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(at)
-
 /** Whether the period still runs: it ends today or later in the site's own zone (a comparison with the year before or a chosen period does not change that). */
-export const running = (r: Report, now: Date): boolean => r.to >= dayIn(now, r.timezone)
+export const running = (r: Report, now: Date): boolean => r.to >= todayIn(r.timezone, now)
 
 export function topLine(i: TopInput): TopFinding | null {
   const r = i.report
