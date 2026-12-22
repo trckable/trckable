@@ -653,6 +653,8 @@ export interface ReportQuery {
   sofar?: boolean
   /** Count the first day from this hour of the site's day on (people since 09:00). */
   sincehour?: number
+  /** One hour (0-23) of the day from..to, which must be a single day: the visits that began in that hour. A comparison reads the same hour of its day. */
+  hour?: number
   filters?: Filter[]
   daily?: boolean
   bucket?: Bucket
@@ -741,6 +743,7 @@ export function reportURL(site: string, q: ReportQuery): string {
   }
   if (q.compare === 'previous' && q.sofar) p.set('sofar', '1')
   if (q.sincehour) p.set('sincehour', String(q.sincehour))
+  if (q.hour !== undefined) p.set('hour', String(q.hour))
   if (q.bucket) p.set('bucket', q.bucket)
   if (q.daily) p.set('daily', '1')
   if (q.deep) p.set('deep', '1')
