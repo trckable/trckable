@@ -61,6 +61,8 @@
   gap: 2px;
 }
 .mk .xmo-row {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -88,45 +90,44 @@
   .mk .xmo-lists {
     grid-template-columns: minmax(0, 1fr);
   }
-  .mk .xmo-nums {
-    margin-left: -10px;
-  }
-  .mk .xmo-nums .sumrow.plain .sum {
-    padding-right: 10px;
-  }
   .mk .xmo-only {
     width: 100%;
     min-height: 44px;
   }
 }
-/* A row of a list: the name over a bar as long as its share, the count on the right (as the page's cards draw it). */
-.mk .xmo-row .mk-bar {
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: 32px;
-  border-radius: 9px;
-  background: var(--mk-band);
-  overflow: hidden;
+/* A row of a list: the name and its count, over a hairline as long as its share. The page's cards have the full bars. */
+.mk .xmo-list .xmo-row .mk-bar {
+  position: static;
+  display: block;
+  min-width: 0;
+  background: none;
 }
-.mk .xmo-row .mk-bar > i {
+.mk .xmo-list .xmo-row .mk-bar > i {
   position: absolute;
-  inset: 0 auto 0 0;
-  height: 100%;
+  inset: auto auto 0 0;
+  height: 2px;
   min-width: 4px;
-  border-radius: 9px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--mk-soft) 58%, transparent), color-mix(in srgb, var(--mk-soft) 26%, transparent));
+  border-radius: 2px;
+  background: var(--mk-soft);
 }
-.mk .xmo-row .mk-bar > span {
-  position: relative;
-  z-index: 1;
-  padding: 0 10px;
+.mk .xmo-list .xmo-row .mk-bar > span {
+  display: block;
+  padding: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 13px;
   font-weight: 500;
   color: var(--mk-text);
+}
+.mk .xmo-row::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--mk-band);
+  z-index: -1;
 }
 /* The window's head: two small arrows to the point before and after. */
 .mk .xmo-steps,
@@ -172,24 +173,67 @@
 .mk .xmo-only:hover {
   background: var(--mk-hover);
 }
-/* The moment's numbers, as the page's own row: as wide as they need, in line with the lists below. */
+/* The moment's numbers: large, each over its period's line with this moment marked. */
 .mk .xmo-nums {
-  margin: 0 0 20px -14px;
+  margin: 0 0 24px;
 }
 .mk .xmo-nums .xkw .sumrow.plain {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: var(--mk-s2);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
 }
-.mk .xmo-nums .sum {
-  flex: 0 1 auto;
-  min-width: 0;
-  padding-right: 20px;
+.mk .xmo-nums .sumrow.plain .sum {
+  position: relative;
+  grid-template-areas: 'l l' 'v d' 'c c';
+  padding: 14px 16px 0;
+  border-radius: 14px;
+  background: var(--mk-band);
+  overflow: hidden;
+}
+.mk .xmo-nums .sumrow.plain .sum + .sum::before {
+  display: none;
 }
 .mk .xmo-nums .sumrow.plain .sum-v {
-  font-size: 24px;
+  font-size: 32px;
+  letter-spacing: -0.02em;
+}
+.mk .xmo-nums .sum-c {
+  grid-area: c;
+  margin: 6px -16px 0;
+}
+.mk .xmo-around {
+  position: relative;
+  display: block;
+}
+.mk .xmo-around svg {
+  height: 40px;
+}
+.mk .xmo-around > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--mk-text);
 }
 /* As tall as its four lists; loading holds the same height, so a step moves nothing. */
 .modal.framed.xdw:has([data-xwtab='moment']) {
-  --modal-h: 672px;
+  --modal-h: 736px;
+}
+@media (--xs) {
+  .mk .xmo-nums .xkw .sumrow.plain {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .mk .xmo-nums .sumrow.plain .sum {
+    grid-template-areas: 'l' 'v' 'd' 'c';
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 17px auto;
+    padding: 10px 12px 0;
+  }
+  .mk .xmo-nums .sumrow.plain .sum-v {
+    font-size: 24px;
+  }
+  .mk .xmo-nums .sum-c {
+    margin-inline: -12px;
+  }
 }

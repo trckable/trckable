@@ -137,7 +137,7 @@ export default function OneChart({ x, report, metric, notes }: { x: XCtx; report
       </div>
       {moment >= 0 && (
         <Suspense fallback={null}>
-          <MomentWindow x={x} bucket={b.bucket} series={b.series} at={moment} before={neighbour(b.series, moment, -1, now)} after={neighbour(b.series, moment, 1, now)} onStep={go} />
+          <MomentWindow x={x} bucket={b.bucket} series={b.series} at={moment} against={facts(moment).before} before={neighbour(b.series, moment, -1, now)} after={neighbour(b.series, moment, 1, now)} onStep={go} />
         </Suspense>
       )}
     </div>

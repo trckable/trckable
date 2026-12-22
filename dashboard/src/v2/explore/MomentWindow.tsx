@@ -10,6 +10,10 @@ import { DetailsShell } from './DetailsWindow'
 import type { XCtx } from './ctx'
 import { keyOf, nameOf } from './filters'
 import { useLoad, type Loaded } from './data/useLoad'
+import { signed } from '../briefing/compare'
+import { Spark } from '../ui/KpiCard'
+import type { Facts } from './momentPoint'
+import type { Tone } from './types'
 import { SummaryCards, type SumItem } from '../ui/SummaryCards'
 import { MomentLists, type MomentState } from './MomentLists'
 import { copy } from './momentCopy'
@@ -20,6 +24,8 @@ interface Props {
   x: XCtx
   bucket: Bucket
   series: Point[]
+  /** The same point of the period before, where the page compares. */
+  against: Facts['before']
   /** The point shown, and the points a step lands on (-1: none). */
   at: number
   before: number
@@ -41,7 +47,22 @@ function stepOf(key: string, before: number, after: number): number {
   return key === 'ArrowRight' ? after : -1
 }
 
-export function MomentWindow({ x, bucket, series, at, before, after, onStep }: Props) {
+function toneOf(change: number): Tone {
+  if (change === 0) return ''
+  return change > 0 ? 'up' : 'dn'
+}
+
+/** The period's line, small, and where this moment stands on it. */
+function Around({ vals, at }: { vals: number[]; at: number }) {
+  return (
+    <span className="xmo-around">
+      <Spark vals={vals} h={40} />
+      <i style={{ left: `${(at / Math.max(1, vals.length - 1)) * 100}%` }} />
+    </span>
+  )
+}
+
+export function MomentWindow({ x, bucket, series, at, against, before, after, onStep }: Props) {
   const p = series[at]
   const range = { from: x.query.from, to: x.query.to }
   const span = spanOf(bucket, p.t, range)
@@ -62,9 +83,20 @@ export function MomentWindow({ x, bucket, series, at, before, after, onStep }: P
     return () => document.removeEventListener('keydown', key)
   }, [before, after, onStep])
 
-  const numbers: SumItem[] = [{ key: 'people', data: 'people', label: copy.nums.people, val: got.state === 'ok' ? fmtInt(got.data.current.kpis.visitors) : '–' }]
-  if ((p.signups ?? 0) > 0) numbers.push({ key: 'signups', data: 'signups', label: copy.nums.signups, val: fmtInt(p.signups ?? 0) })
-  if ((p.revenue ?? 0) > 0) numbers.push({ key: 'money', data: 'money', label: copy.nums.money, val: x.money(p.revenue ?? 0) })
+  // Each number over its own line of the whole period, with this moment marked on it.
+  const line = (of: (p: Point) => number) => <Around vals={series.map(of)} at={at} />
+  const change = against?.delta ?? null
+  const was = against ? `${against.name} ${fmtInt(against.was)}` : ''
+  const numbers: SumItem[] = [{
+    key: 'people',
+    data: 'people',
+    label: copy.nums.people,
+    val: got.state === 'ok' ? fmtInt(got.data.current.kpis.visitors) : '–',
+    ...(change === null ? {} : { tag: signed(change).replace('-', '−'), tone: toneOf(change), subTitle: was }),
+    chart: line((s) => s.visitors),
+  }]
+  if ((p.signups ?? 0) > 0) numbers.push({ key: 'signups', data: 'signups', label: copy.nums.signups, val: fmtInt(p.signups ?? 0), chart: line((s) => s.signups ?? 0) })
+  if ((p.revenue ?? 0) > 0) numbers.push({ key: 'money', data: 'money', label: copy.nums.money, val: x.money(p.revenue ?? 0), chart: line((s) => s.revenue ?? 0), color: 'var(--x-amber)' })
   const step = (dir: 'prev' | 'next', to: number) => (
     <button key={dir} type="button" className="xb xmo-step" data-xmo-step={dir} aria-label={copy[dir]} title={copy[dir]} disabled={to < 0} onClick={() => onStep(to)}>
       {dir === 'prev' ? <ChevronLeft size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
