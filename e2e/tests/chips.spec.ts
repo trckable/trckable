@@ -32,7 +32,10 @@ for (const [width, colorScheme] of [[1280, 'dark'], [1280, 'light'], [390, 'dark
       }),
     )
     await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])
-    await page.goto(`${API}/${STEADY_DOMAIN}?view=briefing&x=changed&period=30d&v=`)
+    await page.addInitScript(() => localStorage.setItem('trckable:explore:chart', JSON.stringify({ notes: true })))
+    // The layer holding the markers is offered where the site has a note: one is given.
+    await page.route(/\/annotations\?/, (r) => r.fulfill({ json: { annotations: [{ id: 'n1', day: new Date().toISOString().slice(0, 10), text: 'A note', created_at: 0 }] } }))
+    await page.goto(`${API}/${STEADY_DOMAIN}?view=briefing&x=overview&period=30d&v=`)
     const chips = page.locator('.chwrap .moment-mark')
     await expect(chips.first()).toBeVisible({ timeout: 20_000 })
     // One pill each: 16px high, no two touching.

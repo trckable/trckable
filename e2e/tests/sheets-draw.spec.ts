@@ -17,7 +17,7 @@ const SECTIONS = readFileSync(resolve(fileURLToPath(new URL('.', import.meta.url
 const TABS = [...(/const EVERY[^=]*=\s*\{([\s\S]*?)\n\}/.exec(SECTIONS)?.[1] ?? '').matchAll(/'([a-z]+)'/g)].map((m) => m[1])
 const PERIODS = ['today', 'yesterday', '7d']
 // The tables the page itself holds (the chart, and a tab of each of the four cards): the rest open in the details window (Networks, Mentions and Answers only where the site has them).
-const ON_PAGE = ['overview', 'changed', 'channel', 'sources', 'utm', 'pages', 'entries', 'exits', 'countries', 'cities', 'devices', 'browsers', 'goals', 'funnels', 'earners', 'customers', 'networks', 'mentions', 'answers']
+const ON_PAGE = ['overview', 'channel', 'sources', 'utm', 'pages', 'entries', 'exits', 'countries', 'cities', 'devices', 'browsers', 'goals', 'funnels', 'earners', 'customers', 'networks', 'mentions', 'answers']
 
 async function withPayments(page: Page) {
   await page.route(/\/api\/v1\/sites\/[^/]+\/modules$/, async (route) => {
@@ -58,9 +58,9 @@ for (const { tab, period, money, width } of CASES) {
     await page.goto(`${API}/${HISTORY_DOMAIN}?view=briefing&period=${period}&x=${tab}`)
     await expect(page.locator('#xp.on')).toBeVisible({ timeout: 15_000 })
     // A card's table is a tab of the page; every other table is the details window's: it is drawn once its rows are in.
-    // (What changed is the Briefing's own content: no cards. A site with nothing yet today says so instead of drawing them.)
+    // (A site with nothing yet today says so instead of drawing the cards.)
     const waiting = page.getByText('Waiting for the first visit')
-    if (tab !== 'changed') await expect(page.locator('.xop-card').first().or(waiting).first()).toBeVisible({ timeout: 15_000 })
+    await expect(page.locator('.xop-card').first().or(waiting).first()).toBeVisible({ timeout: 15_000 })
     if (!ON_PAGE.includes(tab)) await expect(page.locator('.modal.xdw').or(waiting).first()).toBeVisible({ timeout: 15_000 })
     await expect(page.locator('.xop-card .xop-sk, .xdw .xop-sk, .xdw .xloading, .xdw .mk-loading')).toHaveCount(0, { timeout: 15_000 })
     await expect(page.getByText(/Couldn.t draw this/), thrown.join(' | ')).toHaveCount(0)

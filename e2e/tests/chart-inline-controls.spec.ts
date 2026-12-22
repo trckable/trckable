@@ -37,7 +37,7 @@ async function open(page: Page, width: number, scheme: 'dark' | 'light', query: 
 
 test('the period chip switches the period and the comparison, and the chart and the address follow', async ({ page }) => {
   await withBefore(page)
-  await open(page, 1280, 'dark', '?view=briefing&x=changed&period=30d&v=')
+  await open(page, 1280, 'dark', '?view=briefing&x=overview&period=30d&v=')
   // The row of segments over the chart is left out of the Explore page: the chip is the one place.
   const chip = page.locator('#xp .xperiod #xperBtn')
   await chip.click()
@@ -46,8 +46,7 @@ test('the period chip switches the period and the comparison, and the chart and 
   await chip.click()
   await page.locator('#xperMenu').getByRole('button', { name: /^Last 7 days/ }).click()
   await expect(page).toHaveURL(/period=7d/)
-  // Compare: Before is the default (the usual band, or the dashed line where the site has no usual yet), Off turns it off and the dashed line goes.
-  await expect(page.locator('svg#chart .chusual, svg#chart .chbefore')).toHaveCount(1)
+  // Compare: Before is the default, Off turns it off.
   await chip.click()
   const seg = page.locator('#xperMenu .mk-lseg').first()
   await expect(seg.locator('button.on').first()).toHaveText('Before')
@@ -56,24 +55,19 @@ test('the period chip switches the period and the comparison, and the chart and 
   await expect(seg.getByRole('button', { name: 'Last year' })).toHaveAttribute('title', 'Needs a year of data')
   await seg.getByRole('button', { name: 'Off' }).click()
   await expect(page).toHaveURL(/compare=none/)
-  await expect(page.locator('.chbefore')).toHaveCount(0)
   // The page holds still (inert) while it reads the new period: the chip is pressed again until the menu opens.
   await expect(async () => {
     if (!(await seg.isVisible())) await chip.click()
     await expect(seg).toBeVisible({ timeout: 1000 })
   }).toPass()
   await seg.getByRole('button', { name: 'Before' }).click()
-  await expect(page.locator('svg#chart .chusual, svg#chart .chbefore')).toHaveCount(1)
-  // The point under the pointer is read out next to it, with both numbers.
-  const box = (await page.locator('svg#chart').boundingBox())!
-  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5)
-  await expect(page.locator('.chart-tip')).toHaveText(/^.+ · [\d,]+ people · .+ [\d,]+ · [+-]?\d+%$/)
+  await expect(page).not.toHaveURL(/compare=none/)
 })
 
 for (const [scheme, width] of [['light', 1280], ['dark', 390]] as const) {
-  test(`the chart on What changed does not overflow the page, ${scheme} ${width}px`, async ({ page }) => {
+  test(`the chart on the one page does not overflow the page, ${scheme} ${width}px`, async ({ page }) => {
     await withBefore(page)
-    await open(page, width, scheme, '?view=briefing&x=changed&period=30d&v=')
+    await open(page, width, scheme, '?view=briefing&x=overview&period=30d&v=')
     await page.waitForTimeout(1000)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   })

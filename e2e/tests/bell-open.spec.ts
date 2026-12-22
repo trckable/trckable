@@ -59,6 +59,8 @@ for (const colorScheme of ['dark', 'light'] as const) {
       await page.screenshot({ path: `${SHOTS}/bellopen-story-${colorScheme}.png` })
       await story.getByRole('button', { name: 'See it in Explore' }).click()
       await expect(page).toHaveURL(/[?&]x=overview/)
+      await expect(page).toHaveURL(/[?&]sg=\d+/)
+      await expect(page.locator('.xop')).toBeVisible({ timeout: 20_000 })
       expect(decodeURIComponent(page.url())).toContain('xf=referrer:l.facebook.com')
     })
 

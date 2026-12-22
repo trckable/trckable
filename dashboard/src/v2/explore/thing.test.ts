@@ -28,10 +28,6 @@ describe('where a thing opens', () => {
     expect(filterOf(thing)).toEqual(filter)
   })
 
-  it('never opens What changed', () => {
-    for (const [thing] of cases) expect(targetOf(thing).tab).not.toBe('changed')
-  })
-
   it('lets a caller name another table of the same thing', () => {
     expect(targetOf({ kind: 'page', value: '/' }, 'speed').tab).toBe('speed')
   })

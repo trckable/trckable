@@ -1,11 +1,11 @@
-// The daily email as it will read, from the numbers What changed tells; opened from the ⋯ menu.
+// The daily email as it will read, from the daily numbers; opened from the ⋯ menu.
 import { useCallback, useState } from 'react'
 import { openSettings } from '../../lib/settings'
 import type { Site } from '../../lib/api'
 import { MailSheet } from '../ui/BriefingSheets'
 import { useTab, type DataCtx } from './data/useExplore'
 import type { Briefing } from './types'
-import { mailOf } from './views/Changed'
+import { mailOf } from './mailOf'
 
 const KEY = (site: string) => `trckable:mail:${site}`
 

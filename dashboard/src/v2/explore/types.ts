@@ -285,14 +285,15 @@ export type HostedTab = 'goals' | 'highlights' | 'overtime' | 'hours' | 'revmap'
 /** The breakdowns only the deep report has: where people left, regions and cities, the parts of a campaign, language, browser version, screen width, page groups. */
 type DeepTab = 'channel' | 'paths' | 'entries' | 'exits' | 'groups' | 'regions' | 'cities' | 'utmsource' | 'medium' | 'bversion' | 'screens' | 'languages' | 'timezones'
 
+/** `changed` is only the key of the daily email's numbers (MailPreview): no address opens it. */
 export type Tab = HostedTab | 'reading' | DeepTab | 'changed' | 'overview' | 'pages' | 'sources' | 'quality' | 'utm' | 'search' | 'countries' | 'devices' | 'browsers' | 'funnels' | 'sales' | 'speed' | 'mentions' | 'outbound' | 'networks'
 
-/** The seven sections Explore lists, and the Briefing (`changed`), which is its own view and is not listed. */
-export type Section = 'changed' | 'overview' | 'pages' | 'sources' | 'audience' | 'goals' | 'health' | 'web'
+/** The seven sections Explore lists. */
+export type Section = 'overview' | 'pages' | 'sources' | 'audience' | 'goals' | 'health' | 'web'
 
 /** Every section's answer for one site, period and set of filters. */
-/** What the Briefing reads: the overview's numbers, the report behind them, and what Google says of the same days (nothing where Search Console is off). */
-export type Briefing = Overview & { report: import('../../lib/api').Report; google: import('./googlePath').Seen | null }
+/** What the daily email reads: the overview's numbers, the report behind them, and what Google says of the same days (nothing where Search Console is off). */
+export type Briefing = Overview & { report: import('../../lib/api').Report }
 
 export interface Tabs {
   changed: Briefing

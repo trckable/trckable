@@ -2,7 +2,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 
 const PATHS: Record<string, ReactNode> = {
-  changed: <path d="M7 4v14M7 18l-3-3M7 18l3-3M17 20V6M17 6l-3 3M17 6l3 3" />,
   overview: <path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6" />,
   pages: (
     <>

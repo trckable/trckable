@@ -2,32 +2,106 @@
 .mk .xmo-card {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  min-width: 132px;
+  min-width: 172px;
+  padding: 2px 0;
+}
+.mk .xmo-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 20px;
 }
 .mk .xmo-when,
-.mk .xmo-vs,
-.mk .xmo-more {
+.mk .xmo-vs {
   color: var(--mk-muted);
   font-size: 12px;
 }
-.mk .xmo-lead {
-  color: var(--mk-text);
-  font-size: 15px;
+.mk .xmo-tag {
+  padding: 1px 7px;
+  border-radius: 99px;
+  font-size: 11.5px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
-.mk .xmo-see {
+.mk .xmo-tag.up {
+  color: var(--mk-lime);
+  background: color-mix(in srgb, var(--mk-lime) 15%, transparent);
+}
+.mk .xmo-tag.dn {
+  color: var(--mk-red);
+  background: color-mix(in srgb, var(--mk-red) 15%, transparent);
+}
+.mk .xmo-lead {
+  margin-top: 2px;
+  color: var(--mk-muted);
+  font-size: 13px;
+}
+.mk .xmo-lead b {
+  color: var(--mk-text);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 30px;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+/* This point over the same one before, each as a share of the longer. */
+.mk .xmo-bar {
+  display: grid;
+  gap: 3px;
+  margin: 6px 0 5px;
+}
+.mk .xmo-bar i {
+  height: 4px;
+  min-width: 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--mk-text) 26%, transparent);
+}
+.mk .xmo-bar i:first-child {
+  background: var(--mk-lime);
+}
+.mk .xmo-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid var(--mk-line);
+  color: var(--mk-text);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.mk .xmo-facts > span {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  margin-top: 4px;
+  gap: 5px;
+}
+.mk .xmo-facts svg {
+  color: var(--mk-muted);
+}
+.mk .xmo-facts [data-kind='signups'] svg {
+  color: var(--mk-blue);
+}
+.mk .xmo-facts [data-kind='money'] svg {
+  color: var(--mk-amber);
+}
+.mk .xmo-see {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
   padding: 0;
   border: 0;
   background: none;
-  color: var(--mk-axis);
+  color: var(--mk-muted);
   font: inherit;
-  font-size: 11.5px;
+  font-size: 12.5px;
+  font-weight: 600;
   cursor: pointer;
+}
+.mk .xmo-see svg {
+  transition: transform 0.15s ease-out;
 }
 /* A mouse can press the whole card, its padding too, once it waits; during a sweep it lets the pointer through. */
 .mk .xmo-see::after {
@@ -40,6 +114,14 @@
 }
 .mk .xmo-hold[data-held]:hover .xmo-see {
   color: var(--mk-text);
+}
+.mk .xmo-hold[data-held]:hover .xmo-see svg {
+  transform: translateX(3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk .xmo-see svg {
+    transition: none;
+  }
 }
 .mk svg#chart[data-open] {
   cursor: pointer;
@@ -107,7 +189,7 @@
   .mk .xmo-lists {
     grid-template-columns: minmax(0, 1fr);
   }
-  .mk .xmo-only {
+  .mk .xb.xmo-only {
     width: 100%;
     min-height: 44px;
   }
@@ -173,7 +255,7 @@
   opacity: 0.35;
   cursor: default;
 }
-.mk .xmo-only {
+.mk .xb.xmo-only {
   display: block;
   margin: 20px 0 0;
   padding: 0 14px;

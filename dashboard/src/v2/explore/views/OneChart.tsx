@@ -132,7 +132,7 @@ export default function OneChart({ x, report, metric, notes }: { x: XCtx; report
         money={x.money}
         record={null}
         down={b.down}
-        clean={{ ...on, dates: b.series.map((p) => p.t), card, pick: offer ? { can, open: openPoint } : undefined }}
+        clean={{ ...on, moment: !!view.surge, dates: b.series.map((p) => p.t), card, pick: offer ? { can, open: openPoint } : undefined }}
       />
       </div>
       {moment >= 0 && (

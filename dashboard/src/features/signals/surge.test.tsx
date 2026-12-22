@@ -12,7 +12,7 @@ import { addDays } from '../../lib/dates'
 import { openSurgeStory } from './openStory'
 import SurgeCard from './SurgeCard'
 import SurgeModal from './SurgeModal'
-import { beats, busyCount, busySpan, clock, localHour, seeInData, seeSourceData, deviceShare, honestLine, midTruncate, peakSlice, sourceExtra, sourceHost, startSlice, surgeChip, surgeFilter, surgeNotice, type Story, type Surge } from './surge'
+import { beats, busyCount, busySpan, clock, localHour, seeInData, seeInExplore, seeSourceData, deviceShare, honestLine, midTruncate, peakSlice, sourceExtra, sourceHost, startSlice, surgeChip, surgeFilter, surgeNotice, type Story, type Surge } from './surge'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -126,7 +126,7 @@ describe('Explore landed on the moment', () => {
   const now = new Date((surge.started + 3600) * 1000)
   it('opens the days around it by the hour, against the same days a week earlier, with no filter', () => {
     const day = localHour(surge.started, 'UTC').day
-    expect(seeInData(over, 'UTC', now)).toEqual({ live: false, period: 'custom', from: day, to: day, bucket: 'hour', compare: 'custom', cfrom: addDays(day, -7), cto: addDays(day, -7), filters: [], xf: [], xp: 'changed', day: undefined, v: undefined, story: undefined, surge: surge.started })
+    expect(seeInData(over, 'UTC', now)).toEqual({ live: false, period: 'custom', from: day, to: day, bucket: 'hour', compare: 'custom', cfrom: addDays(day, -7), cto: addDays(day, -7), filters: [], xf: [], xp: 'overview', day: undefined, v: undefined, story: undefined, surge: surge.started })
   })
   it('runs to now while the moment lasts', () => {
     const live = seeInData(surge, 'UTC', new Date((surge.started + 40 * 3600) * 1000))
@@ -136,8 +136,13 @@ describe('Explore landed on the moment', () => {
     expect(busySpan(over, 'UTC')).toBe(`${clock(over.started, 'UTC')}–${clock(over.started + 25 * 60, 'UTC')}`)
     expect(busySpan(surge, 'UTC')).toBe(`since ${clock(surge.started, 'UTC')}`)
   })
+  it('opens the bell on the same moment, narrowed to what the notice named, the moment still marked', () => {
+    const only = { dim: 'referrer', value: 'l.facebook.com' }
+    expect(seeInExplore(over, 'UTC', [only], now)).toEqual({ ...seeInData(over, 'UTC', now), xf: [only] })
+    expect(seeInExplore(over, 'UTC', [], now)).toMatchObject({ xp: 'overview', xf: [], surge: surge.started })
+  })
   it('narrows the same days to the source that sent them', () => {
-    expect(seeSourceData(over, 'UTC', { dim: 'referrer', value: 'l.facebook.com' }, now)).toEqual({ ...seeInData(over, 'UTC', now), xp: 'overview', xf: [{ dim: 'referrer', value: 'l.facebook.com' }] })
+    expect(seeSourceData(over, 'UTC', { dim: 'referrer', value: 'l.facebook.com' }, now)).toEqual({ ...seeInData(over, 'UTC', now), xf: [{ dim: 'referrer', value: 'l.facebook.com' }] })
   })
 })
 
@@ -201,7 +206,7 @@ describe('the surge card', () => {
     act(() => {
       see?.click()
     })
-    expect(setView).toHaveBeenCalledWith(expect.objectContaining({ live: false, period: 'custom', bucket: 'hour', compare: 'custom', cfrom: addDays(localHour(surge.started, 'UTC').day, -7), filters: [], xf: [], xp: 'changed', surge: surge.started }))
+    expect(setView).toHaveBeenCalledWith(expect.objectContaining({ live: false, period: 'custom', bucket: 'hour', compare: 'custom', cfrom: addDays(localHour(surge.started, 'UTC').day, -7), filters: [], xf: [], xp: 'overview', surge: surge.started }))
     expect(localStorage.getItem('trckable:card:surge:surge_1')).toBe('1')
   })
 
@@ -308,10 +313,12 @@ describe('the band and the marker on the chart', () => {
     expect(host.querySelector('.surge-mark')?.textContent).toBe('Busy now · 53')
   })
 
-  it('opens once with the span, the numbers, the source and the page, narrows to the source, and closes', async () => {
+  it('starts shut, opens on a click with the span, the numbers, the source and the page, narrows to the source, and closes', async () => {
     asked()
     await draw('tkb_e')
     const tip = () => host.querySelector('.surge-tip')
+    expect(tip()).toBeNull()
+    act(() => host.querySelector<HTMLElement>('.surge-mark')?.click())
     expect(tip()?.querySelector('.mt-day')?.textContent).toBe(`${clock(over.started, 'UTC')}–${clock(over.started + 25 * 60, 'UTC')}`)
     expect(tip()?.querySelector('.mt-line')?.textContent).toContain('2.7× usual')
     expect(tip()?.querySelector('.bz-src-name')?.textContent).toBe('Facebook')

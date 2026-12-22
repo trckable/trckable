@@ -48,7 +48,7 @@ test('Explore\'s chart draws the usual range when it is ticked and reads both fi
   await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5)
   const card = page.locator('.xmo-card')
   await expect(card.locator('.xmo-lead')).toHaveText(/^[\d,]+ people$/)
-  await expect(card.locator('.xmo-vs')).toHaveText(/^.+ [\d,]+ · [+\-−]?\d+%$/)
+  await expect(card.locator('.xmo-vs')).toHaveText(/^.+ [\d,]+$/)
 })
 
 test('the compare control says why when the period before has too little behind it', async ({ page }) => {

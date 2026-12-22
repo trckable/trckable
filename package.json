@@ -3,7 +3,7 @@
   "private": true,
   "description": "trckable — tiny, open-source, self-hosted web analytics that shows which traffic pays",
   "license": "AGPL-3.0-only",
-  "packageManager": "pnpm@12.6.0",
+  "packageManager": "pnpm@12.10.1",
   "engines": {
     "node": ">=22"
   },

@@ -7,7 +7,6 @@
 .mk .xp.xpage .xlay .xtb{margin-top:0}
 .mk .xp.xpage .xtb{flex-wrap:wrap}
 .mk .xchg-say{margin:var(--mk-s3) 0 var(--mk-s4);font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2;text-wrap:balance}
-.mk .xchg-few{margin:var(--mk-s3) 0;color:var(--mk-muted);font-size:14px;line-height:1.4}
 .mk .xchg .xth,.mk .xchg .xrw{grid-template-columns:minmax(0,1fr) 70px 70px 84px}
 .mk .xchg .d.dn{color:var(--mk-red,var(--x-red))}
 .mk .xchg .d.up{color:var(--mk-accent,var(--x-lime))}
@@ -152,7 +151,6 @@
 .mk .xcp-b>.xfade{flex:1}
 .mk .xcp .xfade>.xnote{margin-top:auto;padding-top:var(--mk-s3)}
 .mk .xcp .xsay-table{display:none}
-.mk .xp.xpage .xchg-say.xsay-page{font-size:18px;margin:0 0 var(--mk-s4)}
 .mk .xcp .xfade>section{margin:0;padding:0}
 .mk .xcp .mk-more{border:0;border-radius:0;background:none}
 /* Overview: top pages and top sources are two cards. */
@@ -291,7 +289,6 @@
   .mk .xcards [data-chart]>.xsec{position:static;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px;margin-top:6px}
   .mk .xcards [data-chart]>.xsec .xb{position:absolute;top:10px;right:var(--mk-s3)}
 }
-.mk .shwhy{margin:var(--mk-s2) 0 0;font-size:12px;color:var(--mk-muted)}
 .mk .xcards .xchg-rest{display:none}
 /* Sources that pay: the two switches on one line. */
 .mk [data-xcard=earners] .xfade{display:flex;flex-wrap:wrap;column-gap:var(--mk-s3);align-items:center}
@@ -322,7 +319,6 @@
   .mk .xp.xpage .xperiod .vs{padding:0;background:none!important;color:var(--mk-muted);font-weight:500}
   .mk .xp.xpage .xperiod button{min-height:32px}
   .mk .xp.xpage .xupdated{font-size:11.5px}
-  .mk .xsay-page{margin-block:var(--mk-s2) var(--mk-s3);font-size:15px}
 }
 @media (--xs){
   .mk .xp.xpage .xlay .xtb,.mk .xp.xpage .xtb{margin-top:-24px}
@@ -351,17 +347,6 @@
 .mk .xcards .xflag{margin-left:6px;padding:1px 6px;border-radius:6px;background:color-mix(in srgb,var(--mk-red) 18%,transparent);color:var(--mk-red);font-size:11px;font-style:normal;font-family:var(--mk-font,inherit)}
 .mk .xcards .xcp-bare .xfade>:last-child{border-bottom-left-radius:16px;border-bottom-right-radius:16px}
 .mk .xcards .mk-bar .xflag{background:color-mix(in srgb,var(--mk-red) 16%,var(--mk-card))}
-/* What moved: the biggest changes of every table as one ranked list. */
-.mk .xmv-n.dn{color:var(--mk-red)}
-.mk .xmv-n.up{color:var(--mk-lime)}
-.mk .xmv{display:flex;flex-direction:column;padding-top:var(--mk-s2)}
-.mk .xmv-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--mk-s3);padding:8px 6px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
-.mk .xmv-row:hover{background:var(--mk-band)}
-.mk .xmv-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mk .xmv-name em{margin-inline-start:4px;color:var(--mk-muted);font-size:11.5px;font-style:normal}
-.mk .xmv-n{font-weight:650;font-variant-numeric:tabular-nums;text-align:end;white-space:nowrap}
-.mk .xmv-ask{display:block;margin-top:var(--mk-s3);padding:4px 6px;border:0;background:none;color:var(--mk-muted);font:inherit;font-size:12.5px;cursor:pointer}
-.mk .xmv-ask:hover{color:var(--mk-text)}
 /* Pages: the page map. */
 .mk .pm{position:relative;margin-bottom:var(--mk-s4);border-radius:12px;overflow:hidden}
 .mk .pm-t{position:absolute;display:flex;flex-direction:column;justify-content:space-between;gap:2px;padding:9px 10px;border:2px solid var(--mk-card);border-radius:12px;color:var(--mk-text);font:inherit;text-align:left;cursor:pointer;overflow:hidden;transition:filter .15s}
@@ -422,7 +407,6 @@
 .mk .xcp-line{margin:0 0 var(--mk-s2);padding:var(--mk-s2) var(--mk-s3);border-radius:10px;background:var(--mk-band);color:var(--mk-text);font-size:13px}
 .mk .xcp-foot{display:flex;justify-content:flex-end;padding-top:var(--mk-s2)}
 .mk .xcp:has(.xempty,.lkc) .xcp-why,.mk .xcp-bare:has(.xempty,.lkc) .xcp-why{display:none}
-.mk .xnext{display:flex;flex-wrap:wrap;gap:var(--mk-s2);margin-top:var(--mk-s4)}
 .mk .xleak{margin-left:var(--mk-s2)}
 .mk .mk-chip.is-down{border-color:color-mix(in srgb,var(--x-red) 45%,var(--mk-line));background:color-mix(in srgb,var(--x-red) 8%,var(--mk-card))}
 .mk .site-why{display:flex;align-items:center;width:100%;padding:8px 12px;margin-bottom:var(--mk-s2);border:0;border-radius:10px;background:none;color:var(--mk-muted);font:inherit;font-size:13px;font-weight:500;text-align:left;cursor:pointer}
@@ -437,19 +421,8 @@ body:has(.mk.mk-body) .app-footer>span{display:none}
 .mk .xcards .xrw:focus:not(:focus-visible){outline:none;box-shadow:none}
 .mk .xcards .xrw:active{transform:none}
 /* The phone's quality table: no room for Lands on, and the last heading whole. */
-.mk .xchg-chart{min-height:320px;margin-top:var(--mk-s4);display:flex;flex-direction:column}
-.mk .xchg-chart>.sk{flex:1;display:block}
-/* Overview's chart: as tall as the chart is, held from the first paint. */
-.mk .xov-chart{margin-top:var(--mk-s2)}
-.mk .xov-chart>.sk{display:block;height:230px}
-.mk .xov-chart #chart{height:230px}
-@media (--xs){.mk .xov-chart>.sk,.mk .xov-chart #chart{height:190px}}
-@media (--xl){.mk .xchg-chart{min-height:302px}}
-@media (--sm){.mk .xchg-chart{min-height:280px}}
-@media (--xs){.mk .xchg-chart{min-height:200px}}
 .mk .xp.xpage>.xsk{margin-top:0}
 /* Each section its own colour, as an app grid has: soft glass on the card, the same in both themes. */
-.xtitle[data-xtitle=changed]{--c:#8b7cf6}
 .xtitle[data-xtitle=overview]{--c:#4f8ef7}
 .xtitle[data-xtitle=pages]{--c:#2fb8c6}
 .xtitle[data-xtitle=sources]{--c:#f08a5d}
@@ -465,47 +438,6 @@ body:has(.mk.mk-body) .app-footer>span{display:none}
 /* Every segmented switch centres its label exactly: one line box, flex centre, no baseline offset. */
 .mk :is(.mk-seg,.xsub) button{display:inline-flex;align-items:center;justify-content:center;padding-block:0;line-height:1;text-align:center}
 .mk :is(.mk-seg,.xsub) button>*{line-height:1}
-/* What changed, the Briefing: Today across the page, then what moved, where they came from and what they looked at in three equal columns where there is room (the rail's breakpoint), one column on a phone. */
-/* Today: the sentence, the numbers with the site's status, the chart. */
-.mk .xbr-card{margin-bottom:var(--mk-s4)}
-.mk .xbr-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--mk-s4)}
-.mk .xbr-row>.xbr-card{margin-bottom:0}
-/* Three columns only where the page is wider than 1200 px: any narrower and a name would be cut. */
-@container (--pane-max-1200){.mk .xbr-row{grid-template-columns:minmax(0,1fr)}}
-.mk .xbr-say{margin:0 0 var(--mk-s3);font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2;text-wrap:balance}
-@media (--sm-down){.mk .xbr-say{font-size:21px}}
-.mk .xbr-nums{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--mk-s3) var(--mk-s5)}
-.mk .xbr-big,.mk .xbr-small{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px var(--mk-s2);min-width:0}
-.mk .xbr-big>b{font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
-.mk .xbr-small>b{font-size:20px;font-weight:650;font-variant-numeric:tabular-nums}
-.mk .xbr-big>span,.mk .xbr-small>span,.mk .xbr-small>em{color:var(--mk-muted);font-size:13px;font-style:normal}
-.mk .xbr-big>em{font-size:13px;font-style:normal;color:var(--mk-muted)}
-.mk .xbr-big>em.up{color:var(--mk-lime)}
-.mk .xbr-big>em.dn{color:var(--mk-red)}
-.mk .xbr-pill{margin-inline-start:auto;padding:3px 10px;border-radius:999px;font-size:12.5px;white-space:nowrap}
-.mk .xbr-pill.ok{background:color-mix(in srgb,var(--mk-lime) 16%,transparent);color:color-mix(in srgb,var(--mk-lime) 78%,var(--mk-text))}
-.mk .xbr-pill.dn{background:color-mix(in srgb,var(--mk-red) 16%,transparent);color:color-mix(in srgb,var(--mk-red) 78%,var(--mk-text))}
-/* The Google path inside the sources card: who we saw, then what Google showed and what was clicked. */
-.mk .xbr-g{margin:4px 0;padding:6px 0 8px;border-radius:10px;background:var(--mk-band)}
-.mk .xbr-g .xtr-row:hover{background:none}
-.mk .xbr-g .xtr-name{white-space:normal}
-.mk .xbr-g-path,.mk .xbr-g-note{margin:0;padding:0 8px 0 26px}
-.mk .xbr-g-path{font-size:13px;font-variant-numeric:tabular-nums;line-height:1.5}
-.mk .xbr-g-path b{font-weight:650}
-.mk .xbr-g-note{margin-top:2px;color:var(--mk-muted);font-size:11.5px;line-height:1.35}
-.mk .xtr-row{display:grid;grid-template-columns:16px minmax(0,1fr) auto auto;align-items:center;gap:6px;padding:8px 2px;font-size:13px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
-.mk .xtr-row:hover{background:var(--mk-band)}
-.mk .xtr-mark{display:flex;color:var(--mk-muted)}
-.mk .xtr-titled{display:flex;flex-direction:column;line-height:1.25}
-.mk .xtr-titled>b{font-weight:500;overflow:hidden;text-overflow:ellipsis}
-.mk .xtr-titled>small{font-size:11px;font-weight:400;color:var(--mk-muted);overflow:hidden;text-overflow:ellipsis}
-.mk .xtr-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mk .xtr-d{min-width:36px;color:var(--mk-muted);font-size:12px;font-variant-numeric:tabular-nums;text-align:end;white-space:nowrap}
-.mk .xtr-d.up{color:var(--mk-lime)}
-.mk .xtr-d.dn{color:var(--mk-red)}
-.mk .xtr-n{font-weight:650;font-variant-numeric:tabular-nums;text-align:end}
-.mk .xbr-card .mk-quiet{padding:var(--mk-s3) 6px}
-.mk .xbr-card .mk-more{margin-top:auto;border:0;background:none;text-align:start;padding:8px 6px}
 /* "1 down" under All sites opens what happened: its own button, laid exactly over the row's red words (hidden under it). */
 .mk .all-wrap{position:relative}
 .mk .all-wrap .all-problems .down{visibility:hidden}

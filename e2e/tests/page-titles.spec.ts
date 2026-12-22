@@ -32,14 +32,14 @@ test('Pages shows each page title with its path under it', async ({ page, contex
   expect((await visit('/about', 'aaaa3')).ok()).toBe(true) // no title: the path alone
   expect((await visit('/blog', 'aaaa4', 'Notes for jane@example.com')).ok()).toBe(true) // an email never stays
 
-  for (let i = 0; i < 30; i++) await visit('/pricing', `bbbb${i}`, 'Plans and pricing | Acme') // enough people for What changed to list
+  for (let i = 0; i < 30; i++) await visit('/pricing', `bbbb${i}`, 'Plans and pricing | Acme') // enough people for the cards to list
 
   const report = async () => {
     const day = (ago: number) => new Date(Date.now() - ago * 86_400_000).toISOString().slice(0, 10)
     const res = await page.request.get(`${API}/api/v1/sites/${site}/report?from=${day(1)}&to=${day(0)}`, { headers: H })
     return ((await res.json()) as { current: { dims: { page?: { value: string; title?: string; visitors: number }[] } } }).current.dims.page ?? []
   }
-  // The title shows with the first batch the writer commits; What changed needs every view of /pricing written (20 people is its floor).
+  // The title shows with the first batch the writer commits; the page needs every view of /pricing written (20 people is its floor).
   await expect.poll(async () => (await report()).find((r) => r.value === '/pricing'), { timeout: 30_000 }).toMatchObject({ title: 'Plans and pricing | Acme', visitors: 32 })
   expect((await report()).find((r) => r.value === '/about')?.title).toBeUndefined()
   expect((await report()).find((r) => r.value === '/blog')?.title).toBe('Notes for')
@@ -60,12 +60,5 @@ test('Pages shows each page title with its path under it', async ({ page, contex
     await expect(about).toBeVisible()
     await expect(about.locator('small')).toHaveCount(0)
     if (SHOTS) await page.locator('.modal.xdw').screenshot({ path: `${SHOTS}/pages-${width}-${theme}.png` })
-
-    // What changed: the same title above the path in the Top list.
-    await page.goto(`${API}/${domain}?view=briefing&period=7d&x=changed`)
-    const trend = page.locator('#xp [data-briefing="pages"]')
-    await expect(trend.locator('.xtr-row', { hasText: '/pricing' }).locator('b').first()).toHaveText('Plans and pricing | Acme')
-    await expect(trend.locator('.xtr-row', { hasText: '/about' }).locator('small')).toHaveCount(0)
-    if (SHOTS) await trend.screenshot({ path: `${SHOTS}/changed-${width}-${theme}.png` })
   }
 })

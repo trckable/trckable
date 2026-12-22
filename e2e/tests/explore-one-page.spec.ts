@@ -129,6 +129,8 @@ test('the chart is one clean line; what else it can show is ticked from one menu
   await expect(plot).toHaveAttribute('data-layers', '')
   await expect(plot.locator('.chface, .chusual, .chbefore')).toHaveCount(0)
   // Nothing of payments here, so only what this site has: no Revenue, no Payments.
+  // Its icon keeps its size whichever stylesheet loads first.
+  expect((await page.getByRole('button', { name: 'Show on chart' }).locator('svg').boundingBox())?.width).toBe(16)
   await page.getByRole('button', { name: 'Show on chart' }).click()
   const menu = page.getByRole('menu', { name: 'Show on chart' })
   await expect(menu.getByRole('menuitemcheckbox', { name: 'Revenue' })).toHaveCount(0)
@@ -173,11 +175,12 @@ test('the Explore button opens the one page, and New note in search opens its di
   await expect(page.getByRole('dialog', { name: 'Add a note' })).toBeVisible()
 })
 
-test('the Briefing address keeps the Briefing', async ({ page }) => {
+test('the old What changed address opens the one page, and the address says so', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])
   await page.goto(`${URL}&x=changed`)
-  await expect(page.locator('#xpBody')).toBeVisible({ timeout: 30_000 })
-  await expect(page.locator('.xop-card')).toHaveCount(0)
-  await expect(page.locator('.xop')).toHaveCount(0)
+  await expect(page.locator('.xop')).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('.xop-card')).toHaveCount(4)
+  await expect(page).toHaveURL(/[?&]x=overview/)
+  await expect(page).not.toHaveURL(/x=changed/)
 })

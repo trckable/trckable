@@ -24,6 +24,8 @@ export interface Clean {
   payments: boolean
   usual: boolean
   notes: boolean
+  /** A busy moment is named by the address: the lane its marker stands on is kept, though the notes are off. */
+  moment?: boolean
   /** The date of each bucket ("2026-09-17T09:00"), for the axis. */
   dates: string[]
   /** What the hover says of a bucket (the page writes the card; it is only read from what is loaded). */

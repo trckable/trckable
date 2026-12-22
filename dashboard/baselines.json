@@ -1,5 +1,5 @@
 {
-  "literals": 245,
+  "literals": 244,
   "components": {
     "src/charts/TimeChart.tsx": 264,
     "src/views/Account.tsx": 319,

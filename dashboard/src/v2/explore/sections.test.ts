@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as me from '../../lib/me'
 import { readView, writeView } from '../../lib/url'
 import { askOf } from './open'
-import { ALL_TABS, isTab, listedSections, movedTo, onPageWith, pageOf, sectionNamed, sectionOf, seeMoney, seeNetworks, TABS } from './sections'
+import { ALL_TABS, isTab, listedSections, movedTo, sectionNamed, sectionOf, seeMoney, seeNetworks, TABS } from './sections'
 
 describe('the Sources section', () => {
   it('has one UTM tab, not a second pair for source and medium', () => {
@@ -29,6 +29,7 @@ describe('the sections', () => {
     expect(movedTo('referrers')).toEqual({ tab: 'sources' })
     expect(movedTo('quality')).toEqual({ tab: 'sources' })
     expect(movedTo('bots')).toEqual({ tab: 'ai' })
+    expect(movedTo('changed')).toEqual({ tab: 'overview' })
     expect(movedTo('pages')).toBeUndefined()
     const old = { search: 'sources', places: 'audience', tech: 'audience', results: 'goals', sales: 'goals', speed: 'health', mentions: 'web', links: 'web', ai: 'web', answers: 'web', pages: 'pages', overview: 'overview' }
     for (const [from, to] of Object.entries(old)) expect(sectionNamed(from)).toBe(to)
@@ -90,23 +91,7 @@ describe('a shared link and payments', () => {
   })
 })
 
-describe('Goals & sales is four pages', () => {
-  it('puts every table on the page it belongs to, and leads each page with its first', () => {
-    expect(pageOf('payments')).toBe('sales')
-    expect(pageOf('customers')).toBe('sales')
-    expect(pageOf('vsale')).toBe('sales')
-    expect(pageOf('toconvert')).toBe('funnels')
-    expect(pageOf('flow')).toBe('funnels')
-    expect(pageOf('retention')).toBe('retention')
-    expect(pageOf('goals')).toBe('goals')
-    expect(onPageWith('earners')).toEqual(['sales', 'vsale', 'earners', 'sells', 'revmap', 'payments', 'customers'])
-    expect(onPageWith('pages')).toEqual(['pages'])
-  })
-  it('keeps every table on exactly one page', () => {
-    const every = ['goals', 'funnels', 'toconvert', 'flow', 'sales', 'vsale', 'earners', 'sells', 'revmap', 'payments', 'customers', 'retention'] as const
-    for (const t of every) expect(onPageWith(t)).toContain(t)
-    expect(new Set(every.flatMap((t) => onPageWith(t))).size).toBe(every.length)
-  })
+describe('the goal a Goals address names', () => {
   it('opens on the goals tab by its address, with the goal it names', () => {
     expect(askOf({ xp: 'goals', xg: 'signup', xf: undefined, xs: undefined, filters: [] })).toMatchObject({ tab: 'goals', goal: 'signup' })
     expect(askOf({ xp: 'goals', xf: undefined, xs: undefined, filters: [] })?.goal).toBeUndefined()

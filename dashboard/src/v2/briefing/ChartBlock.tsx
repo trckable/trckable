@@ -9,6 +9,7 @@ import type { Bucket, Point, Site } from '../../lib/api'
 import type { Range } from '../../lib/dates'
 import { copy } from './copy'
 import { HeroChart, type ChartIn, type Clean } from '../ui/DayChart'
+import type { ChartGeo } from '../../features/moments/marks'
 import { UsualRange } from '../ui/UsualRange'
 import { capital } from './compare'
 import './compareLine.css'
@@ -17,6 +18,7 @@ import './briefHead.css'
 // The moments, the sources' pills and the busy band over the chart: their own chunk, drawn when the chart is.
 const MentionsChip = lazyLoad(() => import('../../features/mentions/MentionsChip'))
 const MomentLayer = lazyLoad(() => import('../../features/moments/MomentLayer'))
+const SurgeBand = lazyLoad(() => import('../../features/signals/SurgeBand').then((m) => ({ default: m.SurgeBand })))
 
 const TONE = { up: { color: 'var(--mk-green)' }, dn: { color: 'var(--mk-red)' }, none: undefined }
 
@@ -43,24 +45,31 @@ interface ChartBlockProps {
 }
 
 export function ChartBlock(p: ChartBlockProps) {
-  const query = queryOf(readView(new URLSearchParams(location.search)), p.range)
+  const view = readView(new URLSearchParams(location.search))
+  const query = queryOf(view, p.range)
   const labels = p.series.map((x) => x.t)
   const block = useRef<HTMLDivElement>(null)
+  // The clean chart carries the notes' layer (which holds the busy moment too) only when notes are ticked; with a moment in the address and no notes, the moment alone.
+  const busy = p.clean?.moment ? view.surge : undefined
+  const layer =
+    isShared() || (p.clean && !p.clean.notes && !busy)
+      ? undefined
+      : (g: ChartGeo) => (
+          <Suspense fallback={null}>
+            {p.clean && !p.clean.notes && busy ? (
+              <SurgeBand site={p.site.id} tz={p.site.timezone} started={busy} g={g} labels={labels} filters={query.filters ?? []} taken={[]} />
+            ) : (
+              <MomentLayer g={g} site={p.site} query={query} labels={labels} series={p.series} bucket={p.bucket} money={p.money ?? (() => '')} record={p.record ?? null} />
+            )}
+          </Suspense>
+        )
   const hero = (
     <HeroChart
       c={p.chart}
       at={p.at}
       onAt={p.onAt}
       clean={p.clean}
-      layer={
-        isShared() || (p.clean && !p.clean.notes)
-          ? undefined
-          : (g) => (
-              <Suspense fallback={null}>
-                <MomentLayer g={g} site={p.site} query={query} labels={labels} series={p.series} bucket={p.bucket} money={p.money ?? (() => '')} record={p.record ?? null} />
-              </Suspense>
-            )
-      }
+      layer={layer}
     />
   )
   return (
