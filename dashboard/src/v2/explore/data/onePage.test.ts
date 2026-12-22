@@ -20,6 +20,13 @@ describe('mapNumbers', () => {
     expect(nums.find((n) => n.key === 'money')?.val).toBe('$50')
     expect(mapNumbers(r, {}).map((n) => n.key)).not.toContain('money')
   })
+  it('draws Signed up per day, and the period before, from the report', () => {
+    const per = (n: number) => [0, 1, 2].map((i) => ({ ...series[i], signups: n + i }))
+    const r = report({ signup: { goal: 'signup', visitors: 7 }, series: per(2) }, { signup: { goal: 'signup', visitors: 5 }, series: per(1) })
+    const n = mapNumbers(r, { money }).find((x) => x.key === 'signups')
+    expect(n?.series).toEqual([2, 3, 4])
+    expect(n?.was).toEqual([1, 2, 3])
+  })
   it('says no signup number when the site counts none, never a zero', () => {
     expect(mapNumbers(report({ signup: undefined }), { money }).some((n) => n.key === 'signups')).toBe(false)
   })
@@ -77,5 +84,13 @@ describe('funnelRows', () => {
   })
   it('has none for fewer than two steps', () => {
     expect(funnelRows({ steps: [{ name: 'Home', v: 200, c: 0 }] } as Parameters<typeof funnelRows>[0])).toEqual([])
+  })
+})
+
+describe('the Goals card', () => {
+  it('lists goals by count, highest first, whatever order the report has them in', () => {
+    const goals = [{ value: 'signup', label: 'Signed up', visitors: 12 }, { value: 'pricing', label: 'Pricing', visitors: 102 }, { value: 'buy', label: 'Buy', visitors: 40 }]
+    const rows = reportRows('goals', report({ goals }), money)
+    expect(rows.map((r) => r.name)).toEqual(['Pricing', 'Buy', 'Signed up'])
   })
 })

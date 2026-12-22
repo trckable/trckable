@@ -2,7 +2,7 @@
 // else it can show (revenue, payments, the usual range, notes and mentions) is ticked from one small menu, off until then.
 import { useEffect, useRef, useState } from 'react'
 import { Layers as LayersIcon } from 'lucide-react'
-import type { Report } from '../../../lib/api'
+import type { Point, Report } from '../../../lib/api'
 import { fmtPct } from '../../../lib/format'
 import { isShared } from '../../../lib/me'
 import { ChartBlock } from '../../briefing/ChartBlock'
@@ -28,6 +28,13 @@ function lineOf(c: ChartIn, vals: number[]): ChartIn {
   }
 }
 
+/** A bucket's value of the chosen number. */
+function valueOf(metric: NumberKey, p: Point): number {
+  if (metric === 'money') return p.revenue ?? 0
+  if (metric === 'signups') return p.signups ?? 0
+  return (p.bounce_rate ?? 0) * 100
+}
+
 export default function OneChart({ x, report, metric, notes }: { x: XCtx; report: Report; metric: NumberKey; notes: { day: string; text: string }[] }) {
   const [layers, setLayers] = useState<Layers>(recallLayers)
   const [open, setOpen] = useState(false)
@@ -50,7 +57,7 @@ export default function OneChart({ x, report, metric, notes }: { x: XCtx; report
   const b = useBriefingChart({ site, report, period: view.period, compare: view.compare, range: { from: query.from, to: query.to }, bucket: view.bucket, ask, notes, money: x.money, on: true, plain: x.filters.length > 0 })
   if (!b || !b.ready) return null
   const people = metric === 'people'
-  const chart = people ? b.chart : lineOf(b.chart, b.series.map((p) => (metric === 'money' ? (p.revenue ?? 0) : (p.bounce_rate ?? 0) * 100)))
+  const chart = people ? b.chart : lineOf(b.chart, b.series.map((p) => valueOf(metric, p)))
   const offered = offeredLayers({ shared: isShared(), money: b.chart.bars?.kind === 'revenue', payments: b.chart.bars?.kind === 'revenue' && !!b.chart.faces?.length, usual: people && b.chart.band, notes: notes.length > 0 || !!site.mentions, moneyLine: !people })
   const toggle = (l: (typeof LAYERS)[number]) => {
     const next = { ...layers, [l]: !layers[l] }
@@ -64,6 +71,7 @@ export default function OneChart({ x, report, metric, notes }: { x: XCtx; report
   })()
   return (
     <div className="xop-plot" data-layers={LAYERS.filter((l) => on[l]).join(' ')}>
+      <div className="xop-plotmain">
       <ChartBlock
         site={site}
         range={{ from: query.from, to: query.to }}
@@ -77,6 +85,7 @@ export default function OneChart({ x, report, metric, notes }: { x: XCtx; report
         down={b.down}
         clean={{ ...on, dates: b.series.map((p) => p.t), read }}
       />
+      </div>
       {offered.length > 0 && (
         <div className="xop-opts" ref={box}>
           <XMenu

@@ -529,12 +529,6 @@
 .mk .xop-chartsk {
   height: 280px;
 }
-.mk .xop-noline {
-  display: grid;
-  place-items: center;
-  min-height: 160px;
-  margin: 0;
-}
 .mk .xop-card .xcp-b {
   min-height: 304px;
   box-sizing: border-box;
@@ -606,11 +600,18 @@
 /* The chart's one menu of what else to show, at its top right corner. */
 .mk .xop-plot {
   position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mk-s1);
 }
+.mk .xop-plotmain {
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* The button has its own column beside the plot, so it never covers the axis, the line or a badge. */
 .mk .xop-opts {
-  position: absolute;
-  top: 0;
-  right: 0;
+  position: relative;
+  flex: none;
   z-index: 3;
 }
 .mk .xop-optbtn {
@@ -655,4 +656,10 @@
     order: 1;
     margin-left: auto;
   }
+}
+
+/* The tabs of a card are a line with an underline in both themes: the light theme's field fill is not wanted here. */
+:root .mk .xp.xpage .xop-card .xsub {
+  border: 0;
+  background: linear-gradient(90deg, var(--mk-line), transparent) bottom / 100% 1px no-repeat;
 }

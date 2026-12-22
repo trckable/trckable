@@ -20,6 +20,7 @@ import { NOTES_EVENT } from './views/NotesHost'
 import { PeriodNote, Updated } from './PeriodsLine'
 import { PillNote } from '../ui/pillNote'
 import { OnePage } from './OnePage'
+import { SectionPage } from './SectionPage'
 import { Toolbar } from './Toolbar'
 import { copy } from './copy'
 import type { XCtx } from './ctx'
@@ -115,7 +116,7 @@ export default function PanelContent(p: ContentProps) {
         <Toolbar
           period={p.period}
           noTabs
-          bare
+          bare={tab !== 'changed'}
           updated={isShared() ? updated : undefined}
           verified={isShared() ? p.site.verified : undefined}
           section={section}
@@ -181,7 +182,12 @@ export default function PanelContent(p: ContentProps) {
         />
         {mail && <MailPreview site={p.site} c={c} onClose={() => setMail(false)} />}
         <PeriodNote site={p.site} view={p.view} range={p.range} compares />
-        <OnePage key={p.site.id} x={x} c={c} tab={tab} source={p.ask.source} onRead={() => setReads((n) => n + 1)} />
+        {tab === 'changed' ? (
+          // The Briefing's own address keeps its own content: the deeper link opens it.
+          <SectionPage section={section} tab={tab} x={x} c={c} onRead={() => setReads((n) => n + 1)} />
+        ) : (
+          <OnePage key={p.site.id} x={x} c={c} tab={tab} source={p.ask.source} onRead={() => setReads((n) => n + 1)} />
+        )}
       </>
     </PillNote.Provider>
   )
