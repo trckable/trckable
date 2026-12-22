@@ -14,7 +14,7 @@ export function SourceChip({ verified, slot }: { verified?: Verified; slot: Slot
   // Only the source's mark; its name is in the tooltip.
   const label = copy.badge(TEXT[slot])
   return (
-    <span className="vf-mark" role="img" aria-label={label} title={label}>
+    <span className="vf-mark" data-verified-source={s.provider ?? s.kind} role="img" aria-label={label} title={label}>
       <SourceMark s={s} size={13} />
     </span>
   )

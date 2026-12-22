@@ -118,7 +118,6 @@ export default function PanelContent(p: ContentProps) {
           noTabs
           bare={tab !== 'changed'}
           updated={isShared() ? updated : undefined}
-          verified={isShared() ? p.site.verified : undefined}
           section={section}
           tab={tab}
           filters={filters}

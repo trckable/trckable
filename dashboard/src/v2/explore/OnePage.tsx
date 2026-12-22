@@ -4,6 +4,9 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useNotes } from '../../features/notes/useNotes'
 import { NotesSheet } from '../ui/BriefingSheets'
+import { SourceChip } from '../../features/verified/SourceChip'
+import { proofFor } from '../../features/verified/model'
+import type { Verified } from '../../lib/api'
 import { isShared } from '../../lib/me'
 import { Waiting } from '../ui/Waiting'
 import { XError } from '../ui/XBits'
@@ -22,11 +25,13 @@ import { windowTab } from './detailsOpen'
 
 const DetailsWindow = lazy(() => import('./DetailsWindow').then((m) => ({ default: m.DetailsWindow })))
 
-function Numbers({ nums, on, onPick }: { nums: Num[]; on: NumberKey; onPick: (k: NumberKey) => void }) {
+function Numbers({ nums, on, onPick, verified }: { nums: Num[]; on: NumberKey; onPick: (k: NumberKey) => void; verified?: Verified }) {
+  // On a shared link the money says who vouches for it, right where the sum stands.
+  const label = (n: Num) => (n.key === 'money' && proofFor(verified, 'revenue') ? <>{n.label}<SourceChip verified={verified} slot="revenue" /></> : n.label)
   return (
     <SummaryCards
       plain
-      items={nums.map((n) => ({ key: n.key, data: n.key, icon: n.icon, label: n.label, val: n.val, tag: n.tag, tone: n.tone, on: n.key === on, onClick: () => onPick(n.key) }))}
+      items={nums.map((n) => ({ key: n.key, data: n.key, icon: n.icon, label: label(n), val: n.val, tag: n.tag, tone: n.tone, on: n.key === on, onClick: () => onPick(n.key) }))}
     />
   )
 }
@@ -78,7 +83,7 @@ export function OnePage({ x, c, tab, source, onRead }: { x: XCtx; c: DataCtx; ta
       ) : (
         <section className="xop-top">
           <TopLine x={x} report={data} />
-          {data ? <Numbers nums={nums} on={sel.key} onPick={setNumber} /> : <div className="xop-numsk"><i className="sk" /><i className="sk" /><i className="sk" /><i className="sk" /></div>}
+          {data ? <Numbers verified={isShared() ? x.site.verified : undefined} nums={nums} on={sel.key} onPick={setNumber} /> : <div className="xop-numsk"><i className="sk" /><i className="sk" /><i className="sk" /><i className="sk" /></div>}
           <div className="xop-chart" data-xchart={sel?.key}>
             {data && sel && (
               <Suspense fallback={<i className="sk xop-chartsk" />}>
