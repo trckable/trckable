@@ -49,3 +49,53 @@ describe('the day chart while the usual is still being learned', () => {
     expect(lit(chart(Array<{ lo: number; hi: number }>(5).fill({ lo: 2, hi: 6 })))).toBeGreaterThan(0)
   })
 })
+
+describe('the hover of the day chart', () => {
+  const draw = (c: ChartIn, at: number, clean?: Parameters<typeof HeroChart>[0]['clean']) => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+    const host = document.createElement('div')
+    document.body.append(host)
+    const root = createRoot(host)
+    act(() => root.render(<HeroChart c={c} at={at} onAt={() => {}} clean={clean} />))
+    const tip = host.querySelector('.chart-tip')?.textContent ?? null
+    act(() => root.unmount())
+    host.remove()
+    vi.unstubAllGlobals()
+    return tip
+  }
+  const none = { revenue: false, payments: false, usual: false, notes: false, dates: ['2026-09-30T00:00', '2026-09-30T01:00', '2026-09-30T02:00', '2026-09-30T03:00', '2026-09-30T04:00'] }
+
+  it('keeps the old one line for every chart without a card (Live, the Briefing)', () => {
+    expect(draw(chart([null, null, null, null, null]), 2)).toBe('2:00 · 9 people')
+    expect(draw(chart([null, null, null, null, null]), 2, none)).toBe('2:00 · 9 people')
+  })
+  it('says what the page wrote when the clean chart is given a card', () => {
+    expect(draw(chart([null, null, null, null, null]), 2, { ...none, card: (i) => `card ${i}` })).toBe('card 2')
+  })
+})
+
+describe('a finger on the clean chart', () => {
+  it('reads the point it touched and keeps it after the finger lifts', () => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+    const host = document.createElement('div')
+    document.body.append(host)
+    const root = createRoot(host)
+    const seen: (number | null)[] = []
+    const clean = { revenue: false, payments: false, usual: false, notes: false, dates: ['a', 'b', 'c', 'd', 'e'].map((x) => `2026-09-30T0${x.charCodeAt(0) - 97}:00`) }
+    act(() => root.render(<HeroChart c={chart([null, null, null, null, null])} at={null} onAt={(i) => seen.push(i)} clean={clean} />))
+    const svg = host.querySelector('svg') as SVGSVGElement
+    svg.getBoundingClientRect = () => ({ left: 0, top: 0, width: 900, height: 260, right: 900, bottom: 260, x: 0, y: 0, toJSON: () => '' })
+    const fire = (type: string) => {
+      const e = new MouseEvent(type, { bubbles: true, clientX: 450, clientY: 100 })
+      Object.defineProperty(e, 'pointerType', { value: 'touch' })
+      act(() => { svg.dispatchEvent(e) })
+    }
+    fire('pointerdown')
+    fire('pointerleave')
+    act(() => root.unmount())
+    host.remove()
+    vi.unstubAllGlobals()
+    expect(seen).toHaveLength(1)
+    expect(seen[0]).not.toBeNull()
+  })
+})

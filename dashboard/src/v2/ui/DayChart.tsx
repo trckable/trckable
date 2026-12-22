@@ -46,12 +46,14 @@ export interface Clean {
   notes: boolean
   /** The date of each bucket ("2026-09-17T09:00"), for the axis. */
   dates: string[]
-  /** Writes a value for the readout when it is not a number of people. */
-  read?: (v: number) => string
+  /** What the hover says of a bucket (the page writes the card; it is only read from what is loaded). */
+  card?: (i: number, how: { touch: boolean }) => ReactNode
+  /** Picking a bucket: whether it can be opened, and opening it. A mouse clicks, a finger taps then presses the card's button, a key presses Enter. */
+  pick?: { can: (i: number) => boolean; open: (i: number) => void }
 }
 
 /** "17 Sep": the day first, as the page says its dates. */
-function dayMonth(date: string): string {
+export function dayMonth(date: string): string {
   const d = new Date(`${date.slice(0, 10)}T12:00:00Z`)
   const parts = dateFmt(tag ?? 'en-US', { day: 'numeric', month: 'short', timeZone: 'UTC' }).formatToParts(d)
   return `${parts.find((x) => x.type === 'day')?.value ?? ''} ${parts.find((x) => x.type === 'month')?.value ?? ''}`.trim()
@@ -70,6 +72,16 @@ export function HeroChart({ c, at, onAt, layer, clean }: { c: ChartIn; at: numbe
     return () => ro.disconnect()
   }, [])
   const { W, H } = size
+  const pick = clean?.pick
+  const how = useRef<'mouse' | 'touch' | 'key'>('mouse')
+  const [touch, setTouch] = useState(false)
+  // A finger's pick stays until the next tap away from the chart and its card.
+  useEffect(() => {
+    if (!clean || at === null) return
+    const away = (e: Event) => !(e.target as Element).closest('.xmo-card') && !box.current?.contains(e.target as Node) && onAt(null)
+    document.addEventListener('pointerdown', away)
+    return () => document.removeEventListener('pointerdown', away)
+  }, [clean, at, onAt])
   const ph = W < 500
   const bars = clean && !clean.revenue ? undefined : c.bars
   const faces = clean && !clean.payments ? undefined : c.faces
@@ -117,6 +129,12 @@ export function HeroChart({ c, at, onAt, layer, clean }: { c: ChartIn; at: numbe
   const ticks = clean
     ? c.points.filter((p) => p.i % each === 0 && clean.dates[p.i]).map((p) => ({ i: p.i, tick: c.bucket === 'hour' && c.points.length <= 24 ? p.name : dayMonth(clean.dates[p.i]) }))
     : c.axis.filter((p) => p.i < span && p.tick && p.i % every === 0)
+  const indexAt = (e: { clientX: number; currentTarget: Element }) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    const x = ((e.clientX - r.left) / r.width) * W
+    const i = Math.floor(((x - L) / (W - L - Rr)) * span)
+    return i >= 0 && i < pts.length ? i : null
+  }
   const geo: Pt[] = drawn.map((p) => [X(p.i), Y(p.v)])
   const segs = segments(geo)
   const line = geo.length ? stretch(geo, segs, 0, geo.length - 1) : ''
@@ -138,13 +156,32 @@ export function HeroChart({ c, at, onAt, layer, clean }: { c: ChartIn; at: numbe
       id="chart"
       preserveAspectRatio="none"
       viewBox={`0 0 ${W} ${H}`}
+      tabIndex={pick ? 0 : undefined}
+      data-open={pick && at !== null && pick.can(at) ? '' : undefined}
       onPointerMove={(e) => {
-        const r = e.currentTarget.getBoundingClientRect()
-        const x = ((e.clientX - r.left) / r.width) * W
-        const i = Math.floor(((x - L) / (W - L - Rr)) * span)
-        onAt(i >= 0 && i < pts.length ? i : null)
+        if (clean) how.current = e.pointerType === 'touch' ? 'touch' : 'mouse'
+        onAt(indexAt(e))
       }}
-      onPointerLeave={() => onAt(null)}
+      onPointerDown={clean ? (e) => {
+        how.current = e.pointerType === 'touch' ? 'touch' : 'mouse'
+        setTouch(how.current === 'touch')
+        onAt(indexAt(e))
+      } : undefined}
+      onPointerLeave={(e) => {
+        if (clean && e.pointerType === 'touch') return // a finger lifted: the point stays until the next tap elsewhere
+        onAt(null)
+      }}
+      onClick={pick ? () => at !== null && how.current === 'mouse' && pick.can(at) && pick.open(at) : undefined}
+      onKeyDown={pick ? (e) => {
+        how.current = 'key'
+        const to = ({ ArrowLeft: -1, ArrowRight: 1 } as Record<string, number | undefined>)[e.key] ?? 0
+        if (to) {
+          e.preventDefault()
+          onAt(Math.max(0, Math.min(pts.length - 1, (at ?? (to > 0 ? -1 : pts.length)) + to)))
+        } else if (e.key === 'Enter' && at !== null && pick.can(at)) pick.open(at)
+        else if (e.key === 'Escape') onAt(null)
+      } : undefined}
+      onBlur={pick ? () => how.current === 'key' && onAt(null) : undefined}
     >
       {grid.map((g) => (
         <g key={g}>
@@ -255,7 +292,7 @@ export function HeroChart({ c, at, onAt, layer, clean }: { c: ChartIn; at: numbe
   )
   // The point under the pointer, read out next to it: "13:00 · 42 people · yesterday 31 · +35%".
   const hover = at !== null ? pts[at] : undefined
-  const tip = <Tip width={W} at={hover ? { x: X(hover.i), y: Y(hover.v), body: clean?.read ? `${hover.name} · ${clean.read(hover.raw)}` : readOf(hover.name, hover.raw, c.compare?.name ?? null, hover.was, hover.delta) + (bars && bars.kind !== 'views' && bars.vals[hover.i] ? ` · ${bars.read(bars.vals[hover.i])}` : '') } : null} />
+  const tip = <Tip width={W} under={clean?.card ? H : undefined} at={hover ? { x: X(hover.i), y: Y(hover.v), body: clean?.card && at !== null ? clean.card(at, { touch }) : readOf(hover.name, hover.raw, c.compare?.name ?? null, hover.was, hover.delta) + (bars && bars.kind !== 'views' && bars.vals[hover.i] ? ` · ${bars.read(bars.vals[hover.i])}` : '') } : null} />
   const key = clean ? null : <OutcomeKey c={c} />
   if (!layer) return <>{chart}{tip}{key}</>
   return (

@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Layers as LayersIcon } from 'lucide-react'
 import type { Point, Report } from '../../../lib/api'
-import { fmtPct } from '../../../lib/format'
 import { isShared } from '../../../lib/me'
 import { ChartBlock } from '../../briefing/ChartBlock'
 import { useBriefingChart } from '../../briefing/useBriefingChart'
 import type { ChartIn } from '../../ui/DayChart'
+import { MomentCard } from '../MomentCard'
+import { labelOf, pointOf, type Facts, type MomentPoint } from '../momentPoint'
+import { clicks } from '../pointer'
 import { XMenu, XMi } from '../../ui/XMenu'
 import type { XCtx } from '../ctx'
 import type { NumberKey } from '../data/onePage'
@@ -35,7 +37,8 @@ function valueOf(metric: NumberKey, p: Point): number {
   return (p.bounce_rate ?? 0) * 100
 }
 
-export default function OneChart({ x, report, metric, notes }: { x: XCtx; report: Report; metric: NumberKey; notes: { day: string; text: string }[] }) {
+/** Picking a point (a click, a tap then its button, Enter) hands over `onOpen`; without it the hover only reads. */
+export default function OneChart({ x, report, metric, notes, onOpen }: { x: XCtx; report: Report; metric: NumberKey; notes: { day: string; text: string }[]; onOpen?: (p: MomentPoint) => void }) {
   const [layers, setLayers] = useState<Layers>(recallLayers)
   const [open, setOpen] = useState(false)
   const [at, setAt] = useState<number | null>(null)
@@ -65,27 +68,31 @@ export default function OneChart({ x, report, metric, notes }: { x: XCtx; report
     rememberLayers(next)
   }
   const on = Object.fromEntries(LAYERS.map((l) => [l, layers[l] && offered.includes(l)])) as Layers
-  const read = (() => {
-    if (metric === 'money') return (v: number) => x.money(v)
-    return metric === 'leave' ? (v: number) => fmtPct(v / 100) : undefined
-  })()
+  // The card reads what is loaded: never a request. Money is left out for a share link.
+  const money = isShared() ? null : x.money
+  const facts = (i: number): Facts => {
+    const p = b.series[i]
+    const c = b.chart.points[i]
+    const compare = b.chart.compare
+    const u = b.chart.usual[i]
+    return {
+      label: labelOf(b.bucket, p.t, b.series.length),
+      people: c.raw,
+      before: compare && c.was !== null ? { name: compare.name, was: c.was, delta: c.delta } : null,
+      usual: !compare && b.chart.band && u && u.hi >= 1 ? u : null,
+      signups: p.signups ?? 0,
+      money: p.revenue ?? 0,
+      lead: metric,
+      leave: p.bounce_rate ?? 0,
+    }
+  }
+  const can = (i: number) => !!b.series[i] && (b.chart.points[i]?.raw ?? 0) > 0
+  const openPoint = (i: number) => onOpen?.(pointOf(b.bucket, b.series[i], labelOf(b.bucket, b.series[i].t, b.series.length)))
+  const card = (i: number, how: { touch: boolean }) => (
+    <MomentCard facts={facts(i)} money={money} open={onOpen && can(i) && (how.touch || clicks()) ? { touch: how.touch, run: () => openPoint(i) } : null} />
+  )
   return (
     <div className="xop-plot" data-layers={LAYERS.filter((l) => on[l]).join(' ')}>
-      <div className="xop-plotmain">
-      <ChartBlock
-        site={site}
-        range={{ from: query.from, to: query.to }}
-        chart={chart}
-        at={at}
-        onAt={setAt}
-        series={b.series}
-        bucket={b.bucket}
-        money={x.money}
-        record={null}
-        down={b.down}
-        clean={{ ...on, dates: b.series.map((p) => p.t), read }}
-      />
-      </div>
       {offered.length > 0 && (
         <div className="xop-opts" ref={box}>
           <XMenu
@@ -105,6 +112,21 @@ export default function OneChart({ x, report, metric, notes }: { x: XCtx; report
           </XMenu>
         </div>
       )}
+      <div className="xop-plotmain">
+      <ChartBlock
+        site={site}
+        range={{ from: query.from, to: query.to }}
+        chart={chart}
+        at={at}
+        onAt={setAt}
+        series={b.series}
+        bucket={b.bucket}
+        money={x.money}
+        record={null}
+        down={b.down}
+        clean={{ ...on, dates: b.series.map((p) => p.t), card, pick: onOpen ? { can, open: openPoint } : undefined }}
+      />
+      </div>
     </div>
   )
 }
