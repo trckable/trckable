@@ -60,8 +60,8 @@ test('the goals card tells what stands out, a goal’s times, and leads to the g
 
   await expect(page).toHaveURL(/x=goals/, { timeout: 5000 })
   await expect(page).toHaveURL(/xg=buy_click/)
-  await expect(page.locator('#xp .gp-head h2')).toHaveText('Buy click')
-  await expect(page.locator('#xp .gs-time')).toHaveCount(1)
-  await page.locator('#xp .gp-back').click()
+  await expect(page.locator('.modal.xdw .gp-head h2')).toHaveText('Buy click')
+  await expect(page.locator('.modal.xdw .gs-time')).toHaveCount(1)
+  await page.locator('.modal.xdw .gp-back').click()
   await expect(page).not.toHaveURL(/xg=/)
 })

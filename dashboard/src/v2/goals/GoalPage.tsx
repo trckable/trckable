@@ -9,7 +9,7 @@ import { QuietButton } from './QuietButton'
 import { stand } from './standCopy'
 import { nameOf } from './standing'
 
-const back = () => setView({ xg: undefined })
+const back = () => setView({ xg: undefined, xw: true })
 
 export function GoalPage({ x, goal }: { x: XCtx; goal: string }) {
   const { from, to } = x.query

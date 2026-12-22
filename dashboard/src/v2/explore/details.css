@@ -86,6 +86,14 @@
 .xdw-mk.mk .xsec {
   padding-inline: 0;
 }
+/* A page by its title, its path beside it in grey. */
+.xdw-rows .xop-t {
+  font-weight: 500;
+}
+.xdw-rows .xop-row small {
+  margin-left: 4px;
+  color: var(--mk-muted);
+}
 /* The app count is the window's first thing: its heading starts at the top. */
 .xdw-mk.mk .xhow > .xsec {
   margin-top: 0;

@@ -27,14 +27,15 @@ export function windowTab(ask: Ask, xw: boolean | undefined): Tab | null {
 function wanted(ask: Ask, xw: boolean | undefined): Tab | null {
   const where = landing(ask.tab, ask.source)
   if (where === 'window') return ask.tab
-  if (where === 'card' && xw) return ask.tab === 'sources' && ask.source === 'google' ? 'search' : ask.tab
+  // A goal named in the address opens on its own page there, in links from before the window too.
+  if (where === 'card' && (xw || ask.goal)) return ask.tab === 'sources' && ask.source === 'google' ? 'search' : ask.tab
   return null
 }
 
 /** The address of the page behind the window: the table it stood on if it is a card's, else the page. */
 export function pageAddress(tab: Tab): Partial<ViewState> {
-  if (tab === 'search') return { xp: 'sources', xs: 'google', xw: undefined }
-  return { xp: landing(tab) === 'card' ? tab : 'overview', xs: undefined, xw: undefined }
+  if (tab === 'search') return { xp: 'sources', xs: 'google', xg: undefined, xw: undefined }
+  return { xp: landing(tab) === 'card' ? tab : 'overview', xs: undefined, xg: undefined, xw: undefined }
 }
 
 // The address the window was opened at, while it is the one we pushed: closing then goes Back, so Back and ✕ are the same step.

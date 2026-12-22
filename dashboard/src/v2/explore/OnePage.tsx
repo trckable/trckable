@@ -67,7 +67,7 @@ export function OnePage({ x, c, tab, source, onRead }: { x: XCtx; c: DataCtx; ta
     setNamed(want ? { [want.card]: want.tab } : {})
   }
   const data = report.state === 'ok' ? report.data : null
-  const open = windowTab({ tab, filters: x.filters, source }, x.view.xw)
+  const open = windowTab({ tab, filters: x.filters, source, goal: tab === 'goals' ? x.view.xg : undefined }, x.view.xw)
   useEffect(() => {
     if (data) onRead()
     // Each answer moves the time the page says it was read.

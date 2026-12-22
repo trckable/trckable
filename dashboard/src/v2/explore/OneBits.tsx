@@ -10,11 +10,12 @@ import type { OneTab } from './onePageCards'
 import { rowMark } from './rowMarks'
 import type { Tab } from './types'
 
-/** The rows of a table; `after` adds quiet columns behind the number (the details window's change and extra columns), `open` makes a row with no filter of its own a button (a customer). */
-export function Rows({ rows, tab, x, after, open }: { rows: OneRow[]; tab: OneTab; x: XCtx; after?: (r: OneRow) => ReactNode; open?: (r: OneRow) => void }) {
+/** The rows of a table; `after` adds quiet columns behind the number (the details window's change and extra columns), `open` makes a row with no filter of its own a button (a customer), `titled` says a page by its title, the path beside it (without it the title shows on hover). */
+export function Rows({ rows, tab, x, after, open, titled }: { titled?: boolean; rows: OneRow[]; tab: OneTab; x: XCtx; after?: (r: OneRow) => ReactNode; open?: (r: OneRow) => void }) {
   return (
     <>
       {rows.map((r) => {
+        const title = r.row?.title
         const on = !!r.pick && valueOf(x.filters, r.pick.dim) === r.pick.value
         const inner = (
           <>
@@ -23,7 +24,7 @@ export function Rows({ rows, tab, x, after, open }: { rows: OneRow[]; tab: OneTa
               <span>
                 {r.row?.code && <><Flag code={r.row.code} />{' '}</>}
                 {r.row && rowMark(tab as Tab, r.row)}
-                {r.name}
+                {titled && title ? <><b className="xop-t">{title}</b> <small>{r.name}</small></> : r.name}
               </span>
             </span>
             <span className="mk-n">{r.shown}</span>
@@ -33,7 +34,7 @@ export function Rows({ rows, tab, x, after, open }: { rows: OneRow[]; tab: OneTa
         const pick = r.pick
         if (pick)
           return (
-            <button key={r.key} type="button" className={`xrw xop-row${on ? ' sel' : ''}`} data-xd={pick.dim} data-xv={pick.value} title={r.name} onClick={() => x.pick(pick.dim, pick.value)}>
+            <button key={r.key} type="button" className={`xrw xop-row${on ? ' sel' : ''}`} data-xd={pick.dim} data-xv={pick.value} title={title ? `${title} · ${r.name}` : r.name} onClick={() => x.pick(pick.dim, pick.value)}>
               {inner}
             </button>
           )

@@ -52,6 +52,12 @@ describe('the window', () => {
     expect(windowTab({ tab: 'sources', filters: [], source: 'google' }, true)).toBe('search')
   })
 
+  it("opens on a goal's own page for an address that names one, and shutting it drops the goal", () => {
+    expect(windowTab({ tab: 'goals', filters: [], goal: 'signup' }, undefined)).toBe('goals')
+    expect(windowTab({ tab: 'goals', filters: [] }, undefined)).toBeNull()
+    expect(pageAddress('goals')).toMatchObject({ xp: 'goals', xg: undefined, xw: undefined })
+  })
+
   it('opens the customers list from the Details of its tab, and the tab alone shuts it', () => {
     expect(detailsAddress('customers')).toMatchObject({ xp: 'customers', xw: true })
     expect(windowTab({ tab: 'customers', filters: [] }, true)).toBe('customers')

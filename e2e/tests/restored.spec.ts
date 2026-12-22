@@ -65,18 +65,18 @@ test('a card that rests on a source wears its seal in Explore', async ({ page })
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.goto(`${API}/${site.domain}?view=briefing&period=30d&x=sales`)
   // The seal is a small mark by the number; its name is its label.
-  await expect(page.locator('#xp .vf-mark').first()).toHaveAttribute('aria-label', /Payments verified/, { timeout: 20_000 })
+  await expect(page.locator('.modal.xdw .vf-mark').first()).toHaveAttribute('aria-label', /Payments verified/, { timeout: 20_000 })
 })
 
-test('Google lives in Sources, beside the sources; AI & web has the assistants and the crawlers', async ({ page }) => {
+test('Google\'s searches are the Sources card\'s Keyword tab; AI & web has the assistants and the crawlers', async ({ page }) => {
   await page.route('**/api/v1/sites/*/search-console', (r) => r.fulfill({ json: { connected: true, connection: { property: `sc-domain:${HISTORY_DOMAIN}` } } }))
   await page.route(/\/report\/search\?/, (r) => r.fulfill({ json: { property: `sc-domain:${HISTORY_DOMAIN}`, dim: 'query', rows: [{ key: 'privacy analytics', clicks: 42, impressions: 900, ctr: 0.047, position: 5.1 }, { key: 'trckable', clicks: 30, impressions: 300, ctr: 0.1, position: 1.2 }], from: day(30), to: day(0), clicks: 72, impressions: 1200 } }))
   await open(page, '?view=briefing&period=30d&x=search')
   const sources = page.locator('#xp.on')
   await expect(sources.getByText('privacy analytics')).toBeVisible({ timeout: 20_000 })
-  await expect(sources.locator('[data-xpanel="google"]')).toBeVisible()
+  await expect(sources.locator('.xop-card[data-xone="sources"] [role=tab][aria-selected=true]')).toHaveText('Keyword')
   await open(page, '?view=briefing&period=30d&x=ai')
-  const panel = page.locator('#xp.on')
+  const panel = page.locator('.modal.xdw')
   await expect(panel).toContainText('AI assistants', { timeout: 20_000 })
   await expect(panel.getByText('privacy analytics')).toHaveCount(0)
 })

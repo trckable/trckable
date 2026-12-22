@@ -138,7 +138,7 @@ describe('a goal’s page', () => {
     act(() => root.render(<GoalsPage x={ctx('app_download')} />))
     await settle()
     act(() => (host.querySelector('.gp-back') as HTMLButtonElement).click())
-    expect(setView).toHaveBeenCalledWith({ xg: undefined })
+    expect(setView).toHaveBeenCalledWith({ xg: undefined, xw: true })
   })
 
   it('keeps a goal to the bell only when it stands out, on a tap', async () => {

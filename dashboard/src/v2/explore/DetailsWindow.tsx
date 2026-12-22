@@ -66,7 +66,7 @@ function Plain({ tab, x, c, q }: { tab: Tab; x: XCtx; c: DataCtx; q: string }) {
   if (r.state !== 'ok') return <div className="xop-sk" aria-busy="true" aria-label={copy.loading}>{Array.from({ length: 8 }, (_, i) => <i key={i} className="sk" />)}</div>
   const all = detailRows(tab, r.data, x.money)
   const w = q.trim().toLowerCase()
-  const rows = w ? all.filter((row) => row.name.toLowerCase().includes(w)) : all
+  const rows = w ? all.filter((row) => `${row.name} ${row.row?.title ?? ''}`.toLowerCase().includes(w)) : all
   const cols = columnsOf(tab)
   const how = howOf(tab, r.data)
   const extra = all.some((row) => row.cols.some((v) => v !== '–')) ? cols : []
@@ -90,6 +90,7 @@ function Plain({ tab, x, c, q }: { tab: Tab; x: XCtx; c: DataCtx; q: string }) {
         rows={rows}
         tab={tab as never}
         x={x}
+        titled
         after={(row) => {
           const d = all.find((a) => a.key === row.key)
           return (

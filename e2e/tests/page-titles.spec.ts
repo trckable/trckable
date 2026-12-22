@@ -51,15 +51,15 @@ test('Pages shows each page title with its path under it', async ({ page, contex
   ] as const) {
     await page.emulateMedia({ colorScheme: theme })
     await page.setViewportSize({ width, height })
-    await page.goto(`${API}/${domain}?view=briefing&period=7d&x=pages`)
-    const rows = page.locator('#xp [data-xcard="pages"] .xt .xrw')
+    await page.goto(`${API}/${domain}?view=briefing&period=7d&x=pages&xw=1`)
+    const rows = page.locator('.modal.xdw .xdw-rows .xop-row')
     const pricing = rows.filter({ hasText: '/pricing' })
     await expect(pricing.locator('b')).toHaveText('Plans and pricing | Acme')
     await expect(pricing.locator('small')).toHaveText('/pricing')
     const about = rows.filter({ hasText: '/about' })
     await expect(about).toBeVisible()
     await expect(about.locator('small')).toHaveCount(0)
-    if (SHOTS) await page.locator('#xp [data-xcard="pages"]').screenshot({ path: `${SHOTS}/pages-${width}-${theme}.png` })
+    if (SHOTS) await page.locator('.modal.xdw').screenshot({ path: `${SHOTS}/pages-${width}-${theme}.png` })
 
     // What changed: the same title above the path in the Top list.
     await page.goto(`${API}/${domain}?view=briefing&period=7d&x=changed`)
