@@ -51,7 +51,7 @@ export function HeroChart({ c, at, onAt, layer, clean }: { c: ChartIn; at: numbe
   // The plot starts under the pill that says where the run outside the usual began, and ends over the lane of markers.
   let T = ph ? 28 : 34
   if (clean) T = 12
-  const lanePx = clean && !clean.notes ? 0 : LANE
+  const lanePx = clean && !clean.notes && !clean.moment ? 0 : LANE
   const B = H - 22 - lanePx
   const lane = B + lanePx / 2
   const span = Math.max(1, ph ? c.full : c.span)

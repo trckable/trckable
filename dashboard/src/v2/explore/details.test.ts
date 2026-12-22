@@ -8,7 +8,7 @@ import type { Tab } from './types'
 
 describe('where every table lives', () => {
   it('is reachable exactly once: a card tab, a More, the chart More, or the page itself', () => {
-    const homes = [...CARDS.flatMap((c) => c.tabs as string[]), ...Object.values(MORE).flat(), ...CHART_MORE, 'overview', 'changed']
+    const homes = [...CARDS.flatMap((c) => c.tabs as string[]), ...Object.values(MORE).flat(), ...CHART_MORE, 'overview']
     for (const t of ALL_TABS) expect(homes.filter((h) => h === t), t).toHaveLength(1)
   })
 
@@ -21,7 +21,6 @@ describe('where every table lives', () => {
 describe('an address lands on the right thing', () => {
   it.each([
     ['overview', 'page'],
-    ['changed', 'page'],
     ['pages', 'card'],
     ['funnels', 'card'],
     ['earners', 'card'],
@@ -73,7 +72,6 @@ describe('the window', () => {
     expect(windowTab({ tab: 'pages', filters: [] }, undefined)).toBeNull()
     expect(windowTab({ tab: 'pages', filters: [] }, true)).toBe('pages')
     expect(windowTab({ tab: 'overview', filters: [] }, true)).toBeNull()
-    expect(windowTab({ tab: 'changed', filters: [] }, true)).toBeNull()
   })
 
   it("shows Google's whole table for Keyword", () => {

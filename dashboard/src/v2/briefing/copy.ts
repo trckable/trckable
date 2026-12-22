@@ -62,8 +62,6 @@ export const copy = defineCopy('briefing', {
   from: 'From',
   subject: 'Subject',
   openFor: (site: string) => `Open the Briefing for ${site}`,
-  quietSite: 'A quiet site: counts, not percentages',
-  learningNormal: (day: number) => `Learning your normal · day ${day} of 7`,
   topic: (key: string) => ({ uptime: 'Uptime', sales: 'Sales', sources: 'Sources', funnel: 'The signup path', countries: 'Countries', devices: 'Devices', pages: 'Pages', goals: 'Goals', search: 'Search', mentions: 'Mentions', speed: 'Speed', crawlers: 'AI crawlers' })[key] ?? key,
   ofPeople: (n: string) => `of ${n} people`,
   mailTime: 'Change time',
@@ -93,7 +91,6 @@ export const copy = defineCopy('briefing', {
   /** The point under the pointer against the same one before: "Oct 6 · 2,480 people · last month 1,910 · +30%" (the change is left out when there is none to tell). */
   chartReadVs: (when: string, v: string, name: string, was: string, pct: string) => `${when} · ${v} people · ${name} ${was}${pct ? ` · ${pct}` : ''}`,
   /** The line over the chart: how the period stands against the one before. */
-  vsLine: (pct: string, name: string) => `${pct} vs ${name}`,
   legendNow: 'This period',
   // What the plot shows besides the line, named in its corner.
   outcomePeople: 'People',
@@ -106,7 +103,6 @@ export const copy = defineCopy('briefing', {
   /** The controls over a period chart: the periods, the Compare switch and what it is set against. */
   compareStarts: (date: string, needs: string) => `Comparison starts ${date}, once there's ${needs} of data`,
   needs: { today: 'a day', yesterday: 'a day', week: 'a week', month: 'a month', range: 'a full period' },
-  downRightNow: 'down right now',
   rangeBuilding: (have: number, need: number) => `Usual range ${have}/${need} days`,
   rangeSoon: (date: string) => `Usual range · ready ${date}`,
   downShort: (span: string, now: boolean) => (now ? 'down now' : `down ${span}`),

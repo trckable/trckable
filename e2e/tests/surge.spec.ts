@@ -120,20 +120,24 @@ test('on a phone the story is a sheet that fills the screen; See it in Explore l
   await expect(card(page)).toHaveCount(0)
 })
 
-test('See it in Explore on the card opens What changed for the moment, by the hour against a week earlier, with numbers from that range', async ({ page }) => {
+test('See it in Explore on the card opens the one page for the moment, by the hour against a week earlier, with numbers from that range', async ({ page }) => {
   await open(page, 'live', 1280)
   await expect(card(page)).toBeVisible({ timeout: 30_000 })
   await card(page).getByRole('button', { name: 'See it in Explore' }).click()
-  await expect(page).toHaveURL(/[?&]x=changed/)
+  await expect(page).toHaveURL(/[?&]x=overview/)
+  await expect(page.locator('.xop')).toBeVisible({ timeout: 20_000 })
   await expect(page).toHaveURL(new RegExp(`[?&]sg=${surge.started}`))
   await expect(page).toHaveURL(/[?&]bucket=hour/)
   await expect(page).toHaveURL(/[?&]compare=custom/)
   await expect(page).toHaveURL(/[?&]cfrom=/)
   await expect(page).not.toHaveURL(/[?&]xf=/)
-  // No line over the page: the moment is on the chart, a band behind the line, a marker on the lane and its tip, open once.
+  await expect(page).not.toHaveURL(/x=changed/)
+  // No line over the page: the moment is on the chart, a band behind the line and a marker on the lane; its tip is shut, so the chart is clear, and a click opens it.
   await expect(page.locator('.surge-banner')).toHaveCount(0)
   await expect(page.locator('.surge-band').first()).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.surge-mark').first()).toHaveText(/Busy/)
+  await expect(page.locator('.surge-tip')).toHaveCount(0)
+  await page.locator('.surge-mark').first().click()
   const tip = page.locator('.surge-tip').first()
   await expect(tip).toBeVisible()
   await tip.getByRole('button', { name: 'Close' }).click()
@@ -143,6 +147,27 @@ test('See it in Explore on the card opens What changed for the moment, by the ho
   await page.locator('.surge-tip').getByRole('button', { name: /Facebook/ }).click()
   await expect(page).toHaveURL(/[?&]xf=/)
   await expect(page).not.toHaveURL(/[?&]f=/)
+})
+
+test('an old What changed address with a moment opens the one page, marked, and one Back leaves', async ({ page }) => {
+  await open(page, 'live', 1280)
+  await expect(card(page)).toBeVisible({ timeout: 30_000 })
+  await card(page).getByRole('button', { name: 'See it in Explore' }).click()
+  await expect(page.locator('.surge-band').first()).toBeVisible({ timeout: 20_000 })
+  const old = page.url().replace(/([?&])x=overview/, '$1x=changed')
+  expect(old).toContain('x=changed')
+  await page.goto(`${API}/${DOMAIN}?view=live`)
+  await page.goto(old)
+  await expect(page.locator('.xop')).toBeVisible({ timeout: 30_000 })
+  await expect(page).toHaveURL(/[?&]x=overview/)
+  await expect(page).not.toHaveURL(/x=changed/)
+  await expect(page).toHaveURL(new RegExp(`[?&]sg=${surge.started}`))
+  await expect(page).toHaveURL(/[?&]bucket=hour/)
+  await expect(page.locator('.surge-band').first()).toBeVisible({ timeout: 20_000 })
+  await expect(page.locator('.surge-mark').first()).toHaveText(/Busy/)
+  await page.goBack()
+  await expect(page).toHaveURL(/view=live/)
+  await expect(page).not.toHaveURL(/x=(changed|overview)/)
 })
 
 test('opened from a notification the story is one opaque card, at most 600px wide', async ({ page }) => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Point, Result } from '../../lib/api'
 import { chartOf, siteNow } from './chart'
-import { chartNote, chartTone, downLabel } from '../ui/chartNote'
+import { downLabel } from '../ui/chartNote'
 
 const pts = (xs: number[]): Point[] => xs.map((visitors, h) => ({ t: `2026-10-16T${String(h).padStart(2, '0')}:00`, visitors, pageviews: visitors }))
 const res = (xs: number[]): Result => ({ approximate: false, kpis: { visitors: 0, sessions: 0, pageviews: 0, bounce_rate: 0, avg_session_s: 0, views_per_session: 0, new_visitor_share: 0 }, series: pts(xs), dims: {}, goals: null })
@@ -87,21 +87,10 @@ describe('the period before on the chart', () => {
     expect(c.points.map((p) => p.was)).toEqual(before)
     expect(c.points[3].delta).toBe(50)
   })
-  it('reads one point as the number, the one before and the change, and says nothing about a usual range', () => {
-    const c = chartOf({ cur: result(cur), prev: result([1910, 100, 100, 100]), bucket: 'day', unit: 'month', against: 'last month' })
-    const at = chartNote(c, 0)
-    expect(at).toContain('120 people')
-    expect(at).toContain('last month 1,910')
-    expect(at).toContain('-94%')
-    expect(at).not.toMatch(/usual|0–0/)
-  })
-  it('says how the period stands over the line, from the buckets that are over', () => {
+  it('works out how the period stands against the one before, from the buckets that are over', () => {
     const c = chartOf({ cur: result(cur), prev: result(before), bucket: 'day', unit: 'month', against: 'last month' })
     expect(c.compare?.pct).toBe(23)
-    expect(chartNote(c, null)).toBe('+23% vs last month')
-    expect(chartTone(c, null)).toBe('up')
-    expect(chartTone(c, 0)).toBeUndefined()
-    expect(chartTone(chartOf({ cur: result([50, 50]), prev: result([100, 100]), bucket: 'day', unit: 'month', against: 'last month' }), null)).toBe('dn')
+    expect(chartOf({ cur: result([50, 50]), prev: result([100, 100]), bucket: 'day', unit: 'month', against: 'last month' }).compare?.pct).toBe(-50)
   })
   it('leaves out the bucket still going', () => {
     const c = chartOf({ cur: result([100, 100, 10]), prev: result([100, 100, 100]), bucket: 'day', unit: 'month', against: 'last month', nowT: '2026-10-03T09:00' })
@@ -112,9 +101,6 @@ describe('the period before on the chart', () => {
     const c = chartOf({ cur: result([0, 0, 0, 40, 50, 60]), prev: result([0, 0, 0, 0, 0, 0]), bucket: 'day', unit: 'month', against: 'last month' })
     expect(c.compare).toBeNull()
     expect(c.noCompare).toBe('Comparison starts Oct 10, once there’s a month of data'.replace('’', "'"))
-    // Said once, beside the Compare menu: the line over the chart does not repeat it.
-    expect(chartNote(c, null)).not.toContain('Comparison starts')
-    expect(chartNote(c, 4)).not.toMatch(/usual|0–0/)
   })
   it('asks for nothing when no comparison is asked for', () => {
     const c = chartOf({ cur: result(cur), prev: result(before), bucket: 'day', unit: 'month' })
@@ -160,11 +146,10 @@ describe('the usual range being built', () => {
   // Thirty days, the site's first visit on the 16th: fifteen days of history, a month needed.
   const cur = Array.from({ length: 30 }, (_, i) => (i < 15 ? 0 : 100))
 
-  it('says how many of the needed days there are, and when it is ready, and the line over the chart counts nothing outside a range that is not there', () => {
+  it('says how many of the needed days there are, and when it is ready', () => {
     const c = chartOf({ cur: result(cur), prev: result(cur.map(() => 0)), bucket: 'day', unit: 'month', against: 'last month', bands: cur.map(() => ({ c: 15, lo: 10, hi: 20 })), overall: '' })
     expect(c.learn).toEqual({ have: 15, need: 30 })
     expect(c.startsOn).not.toBeNull()
-    expect(chartNote(c, null)).toBe('')
   })
   it('has nothing to build once the comparison is there', () => {
     const c = chartOf({ cur: result(cur.map(() => 100)), prev: result(cur.map(() => 100)), bucket: 'day', unit: 'month', against: 'last month' })

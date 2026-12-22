@@ -1,4 +1,4 @@
-// What Explore keeps from the old Data page, each in its place on the new one: the chart of What changed with its moments'
+// What Explore keeps from the old Data page, each in its place on the new one: the chart of the one page with its moments'
 // markers, mentions' dots, busy band and note flags, the guide to leaving after one page, the card seals, and Google's
 // lines in AI & web. The server's own findings are given through the routes.
 import { expect, test, type Page } from './fixtures'
@@ -18,8 +18,11 @@ test.beforeAll(async () => {
   cookie = await session('restored')
 })
 
-async function open(page: Page, query: string, width = 1440) {
+async function open(page: Page, query: string, width = 1440, given = true) {
   await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])
+  // The markers over the chart are the notes layer of the one page's chart: ticked here, as a person would, and offered where the site has a note (one is given; the note test makes its own).
+  await page.addInitScript(() => localStorage.setItem('trckable:explore:chart', JSON.stringify({ notes: true })))
+  if (given) await page.route(/\/annotations\?/, (r) => r.fulfill({ json: { annotations: [{ id: 'n1', day: day(1), text: 'A note', created_at: 0 }] } }))
   await page.setViewportSize({ width, height: 1000 })
   await page.goto(`${API}/${HISTORY_DOMAIN}${query}`)
 }
@@ -46,7 +49,7 @@ test('visitors who leave after one page: the search list opens the guide', async
     causes: [{ kind: 'page', label: '/blog/launch-post', rate: 0.93, share_of_visits: 0.42, was: 0.55 }],
   }
   await page.route(/\/report\/bounce-guide/, (r) => r.fulfill({ json: guide }))
-  await open(page, '?view=briefing&x=changed&period=30d')
+  await open(page, '?view=briefing&x=overview&period=30d')
   const dialog = page.getByRole('dialog', { name: 'Why people leave' })
   await expect(async () => {
     if (!(await page.locator('.pal.on .palbox input').isVisible())) await page.keyboard.press('ControlOrMeta+k')
@@ -83,7 +86,7 @@ test('Google\'s searches are the Sources card\'s Keyword tab; AI & web has the a
 
 test('a moment is a marker over the chart: it says itself on pointing and opens its card on a click', async ({ page }) => {
   await page.route(/\/moments\?/, (r) => r.fulfill({ json: { moments: [{ t: `${day(3)}T00:00`, kind: 'spike', factor: 3.2, referrer: 'news.ycombinator.com', visitors: 120 }] } }))
-  await open(page, '?view=briefing&x=changed&period=30d')
+  await open(page, '?view=briefing&x=overview&period=30d')
   const mark = page.locator('.chlay .moment-mark').first()
   await expect(mark).toBeVisible({ timeout: 20_000 })
   await mark.hover()
@@ -96,7 +99,7 @@ test('a moment is a marker over the chart: it says itself on pointing and opens 
 })
 
 test('the search list puts the sources and links markers away, and brings them back', async ({ page }) => {
-  await open(page, '?view=briefing&x=changed&period=30d')
+  await open(page, '?view=briefing&x=overview&period=30d')
   await expect(page.locator('.chlay')).toBeVisible({ timeout: 20_000 })
   await page.keyboard.press('ControlOrMeta+k')
   const find = page.locator('.pal.on .palbox input')
@@ -114,7 +117,7 @@ test('a mention is a dot over the chart, with its source and what it brought', a
   const mention = { id: 7, source: 'hn', url: 'https://news.ycombinator.com/item?id=41000001', title: 'Show HN: Acme Metrics', author: 'maker1', host: 'news.ycombinator.com', points: 212, comments: 87, snippet: 'It just works.', front: true, posted_at: posted, found_at: posted + 600, visitors: 1212, peak_hour: posted + 3600, driving: false }
   await page.route('**/api/v1/sites/*/mentions?*', (r) => r.fulfill({ json: { mentions: [mention], sources: ['hn'], words: { default: [HISTORY_DOMAIN], added: [], max: 10 }, driving: null } }))
   await told(page, { mentions: true })
-  await open(page, '?view=briefing&x=changed&period=7d')
+  await open(page, '?view=briefing&x=overview&period=7d')
   const dot = page.locator('.chlay .mp-pin').first()
   await expect(dot).toBeVisible({ timeout: 20_000 })
   await dot.hover()
@@ -122,24 +125,11 @@ test('a mention is a dot over the chart, with its source and what it brought', a
   await expect(dot.locator('.mention-mark')).toHaveAttribute('data-source', 'hn')
 })
 
-test('the chart header says how many mentions the period has, lights their dots, and opens the Mentions page', async ({ page }) => {
-  const posted = Math.floor(Date.now() / 86400_000) * 86400 - 2 * 86400 + 12 * 3600
-  const mention = { id: 8, source: 'hn', url: 'https://news.ycombinator.com/item?id=41000002', title: 'Show HN: Acme Metrics', author: 'maker1', host: 'news.ycombinator.com', points: 90, comments: 12, snippet: 'It just works.', front: false, posted_at: posted, found_at: posted + 600, visitors: 300, peak_hour: posted + 3600, driving: false }
-  await page.route('**/api/v1/sites/*/mentions?*', (r) => r.fulfill({ json: { mentions: [mention], sources: ['hn'], words: { default: [HISTORY_DOMAIN], added: [], max: 10 }, driving: null } }))
-  await told(page, { mentions: true })
-  await open(page, '?view=briefing&x=changed&period=7d')
-  const chip = page.locator('.mp-chip')
-  await expect(chip).toBeVisible({ timeout: 20_000 })
-  await expect(chip).toContainText('1')
-  await chip.click()
-  await expect(page).toHaveURL(new RegExp(`/${HISTORY_DOMAIN.replace('.', '\\.')}/mentions`))
-})
-
-test('the busy moment band is on the chart of What changed', async ({ page }) => {
+test('the busy moment band is on the chart of the one page', async ({ page }) => {
   const started = NOW - 3 * 86400
   const surge = { id: 'sg_1', started, ended: started + 1500, online: 60, usual: 8, times: 7, why: { source: 'Hacker News', source_dim: 'referrer', source_value: 'news.ycombinator.com', source_n: 40, source_usual: 1, page: '/blog/launch', page_n: 31, before: 4, minutes: 25 } }
   await page.route(/\/surges\/near/, (r) => r.fulfill({ json: { surge } }))
-  await open(page, `?view=briefing&x=changed&period=7d&sg=${started}`)
+  await open(page, `?view=briefing&x=overview&period=7d&sg=${started}`)
   await expect(page.locator('.chlay .surge-band, .chlay [class*="surge"]').first()).toBeVisible({ timeout: 20_000 })
 })
 
@@ -150,6 +140,6 @@ test('a note is a flag on the chart, with its words', async ({ page }) => {
   const text = `Launch post ${Date.now()}`
   const made = await page.request.post(`${API}/api/v1/sites/${id}/annotations`, { headers: H, data: { day: day(2), text } })
   expect(made.status()).toBe(201)
-  await open(page, '?view=briefing&x=changed&period=7d')
+  await open(page, '?view=briefing&x=overview&period=7d', 1440, false)
   await expect(page.locator(`svg#chart g:has(> circle[fill="var(--mk-amber)"]) > title`).filter({ hasText: text })).toHaveCount(1, { timeout: 20_000 })
 })

@@ -1,7 +1,7 @@
 // The busy moment on the hourly chart: a soft lime band behind the line from the hour it began to the hour it ended
 // (or now), and one marker on the lane with its name ("Busy · 56 at peak", "Busy now · 53"). Pointing at the marker
-// says the moment in a small tip; a click (or a tap) keeps it open, with "Only <source>" and a close. When the page was
-// opened from the busy card the tip starts open, once. On a phone the tip is a small sheet under the chart's top.
+// says the moment in a small tip; a click (or a tap) keeps it open, with "Only <source>" and a close. The tip starts shut,
+// so the chart is clear when the page opens. On a phone the tip is a small sheet under the chart's top.
 // Drawn in the moments' layer, over the plot.
 import { X } from 'lucide-react'
 import { useId, useState } from 'react'
@@ -30,7 +30,7 @@ export function SurgeBand({ site, tz, started, g, labels, filters, taken }: { si
 }
 
 function Moment({ surge, tz, g, labels, i0, filters, taken }: { surge: Surge; tz: string; g: ChartGeo; labels: string[]; i0: number; filters: Filter[]; taken: number[] }) {
-  const [kept, keep] = useState(true) // open once when the page was opened on it, then as any other tip
+  const [kept, keep] = useState(false)
   const [near, setNear] = useState(false)
   const id = useId()
   const end = surge.ended ? labels.indexOf(localHour(surge.ended, tz).hour) : labels.length - 1

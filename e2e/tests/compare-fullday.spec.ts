@@ -41,16 +41,17 @@ test('with the comparison on, the usual band runs past now and the solid line st
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])
-  await page.goto(`${API}/${STEADY_DOMAIN}?view=briefing&x=changed&period=today&compare=previous&v=`)
+  await page.addInitScript(() => localStorage.setItem('trckable:explore:chart', JSON.stringify({ usual: true })))
+  await page.goto(`${API}/${STEADY_DOMAIN}?view=briefing&x=overview&period=today&compare=previous&v=`)
   // The usual is a band over the whole day, the hours still to come too.
   const band = page.locator('svg#chart .chusual')
   await expect(band).toHaveCount(1)
   await page.evaluate(() => document.fonts.ready)
   await page.waitForTimeout(1500)
-  // It runs on past the hour it is (the dot), where the solid line stops.
-  const dot = (await page.locator('svg#chart circle[r="4.5"]').boundingBox())!
+  // It runs on past the hour it is, where the line stops.
+  const line = (await page.locator('svg#chart path[fill="none"][stroke="var(--mk-lime)"]').first().boundingBox())!
   const range = (await band.boundingBox())!
-  expect(range.x + range.width).toBeGreaterThan(dot.x + dot.width + 20)
+  expect(range.x + range.width).toBeGreaterThan(line.x + line.width + 20)
   await expect.poll(() => asked.some((a) => a.sofar && a.whole === 24 && a.cut < 24)).toBe(true)
   await page.screenshot({ path: info.outputPath('fullday-dark-1280.png') })
 })

@@ -22,7 +22,7 @@ import { HOSTED } from './sections'
 import { copy as one } from './onePageCopy'
 import { Rows } from './OneBits'
 import { PLAIN_TABS } from './onePageCards'
-import { Card } from './SectionPage'
+import { Card } from './Card'
 import { copy as places } from './placesCopy'
 import type { Table, Tab } from './types'
 import { DbIp } from './views/DbIp'
@@ -125,7 +125,7 @@ function Body({ tab, x, c, q }: { tab: Tab; x: XCtx; c: DataCtx; q: string }) {
   if (isPlain(tab)) return <Plain tab={tab} x={x} c={c} q={q} />
   if (tab === 'reading') return <Reading x={x} c={c} />
   if (isPlaceTab(tab)) return <PlacesCard x={x} c={c} tab={tab} onRead={() => undefined} onSay={() => undefined} />
-  return <Card tab={tab} x={x} c={c} open onRead={() => undefined} onSay={() => undefined} q={q} first={25} plain />
+  return <Card tab={tab} x={x} c={c} open q={q} first={25} plain />
 }
 
 /** The window's title: a card's tab is called by its tab's name, Google's by Keyword, the rest by the table's own. */

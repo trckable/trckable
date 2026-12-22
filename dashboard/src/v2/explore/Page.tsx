@@ -6,7 +6,7 @@ import { QUERY } from '../../kit/breakpoints'
 import { copy } from './copy'
 import { askOf } from './open'
 import { pageDetails } from './pageStore'
-import { ChangedChart, OneChart, OverviewChart } from './views/chartChunk'
+import { OneChart } from './views/chartChunk'
 import type { ContentProps } from './PanelContent'
 
 const PanelContent = lazy(() => import('./PanelContent'))
@@ -21,10 +21,8 @@ export function ExplorePage(p: Omit<ContentProps, 'ask' | 'full'>) {
     m.addEventListener('change', on)
     return () => m.removeEventListener('change', on)
   }, [])
-  // The What changed chart's code comes down beside the page's own, not after the cards.
+  // The chart's code comes down beside the page's own, not after the cards.
   useEffect(() => {
-    ChangedChart.preload()
-    OverviewChart.preload()
     OneChart.preload()
   }, [])
   const { xp, xf, xs, filters } = p.view

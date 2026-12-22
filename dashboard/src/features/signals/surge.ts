@@ -156,7 +156,7 @@ export function localHour(unix: number, tz: string): { day: ISODate; hour: strin
 
 /**
  * What "See it in Explore" does to the address: the day or days around the moment (half an hour before
- * it began to half an hour after it ended, or now while it lasts), by the hour, against the same days a week earlier (the usual is the same hour of the same weekday), opened on What changed, whose chart carries the moment. No filter is
+ * it began to half an hour after it ended, or now while it lasts), by the hour, against the same days a week earlier (the usual is the same hour of the same weekday), opened on the one page, whose chart carries the moment. No filter is
  * applied: the other traffic stays in view.
  */
 export function seeInData(s: Surge, tz: string, now = new Date()): Partial<ViewState> {
@@ -165,14 +165,14 @@ export function seeInData(s: Surge, tz: string, now = new Date()): Partial<ViewS
   const end = s.ended ? Math.min(s.ended + HALF_HOUR, Math.floor(now.getTime() / 1000)) : Math.floor(now.getTime() / 1000)
   const to = localHour(end, tz).day
   const last = to > today ? today : to
-  return { live: false, period: 'custom', from, to: last, bucket: 'hour', compare: 'custom', cfrom: addDays(from, -7), cto: addDays(last, -7), filters: [], xf: [], xp: 'changed', day: undefined, v: undefined, story: undefined, surge: s.started }
+  return { live: false, period: 'custom', from, to: last, bucket: 'hour', compare: 'custom', cfrom: addDays(from, -7), cto: addDays(last, -7), filters: [], xf: [], xp: 'overview', day: undefined, v: undefined, story: undefined, surge: s.started }
 }
 
-/** What the bell's "See it in Explore" does: the moment's days opened in Explore's panel, narrowed to what was asked for (the source that sent them). */
-export const seeInExplore = (s: Surge, tz: string, filters: Filter[], now = new Date()): Partial<ViewState> => ({ ...seeInData(s, tz, now), surge: undefined, xf: filters, ...(filters.length ? { xp: 'overview' } : {}) })
+/** What the bell's "See it in Explore" does: the moment's days opened in Explore, narrowed to what was asked for (the source that sent them), the moment marked on the chart. */
+export const seeInExplore = (s: Surge, tz: string, filters: Filter[], now = new Date()): Partial<ViewState> => ({ ...seeInData(s, tz, now), xf: filters })
 
-/** What "Only Google" does from the card: the same moment, narrowed to the source that sent most of them, on the report that tells about that source. */
-export const seeSourceData = (s: Surge, tz: string, only: Filter, now = new Date()): Partial<ViewState> => ({ ...seeInData(s, tz, now), xp: 'overview', xf: [only] })
+/** What "Only Google" does from the card: the same moment, narrowed to the source that sent most of them. */
+export const seeSourceData = (s: Surge, tz: string, only: Filter, now = new Date()): Partial<ViewState> => ({ ...seeInData(s, tz, now), xf: [only] })
 
 /** When the moment was: "since 16:38", or "16:38–17:20" once it is over. */
 export const busySpan = (s: Surge, tz: string): string => (s.ended ? t.spanBetween(clock(s.started, tz), clock(s.ended, tz)) : t.spanSince(clock(s.started, tz)))
