@@ -58,7 +58,7 @@ test('a click on a day opens its window with the same people, four lists, one re
   await expect(win(page).locator('.xmo-sk')).toHaveCount(0)
   expect(list).toHaveLength(1)
   // The window's people is the point's.
-  await expect(win(page).locator('.modal-head-text .faint')).toContainText(`${peopleOf(at.text)} people`)
+  await expect(win(page).locator('[data-sum="people"]')).toContainText(peopleOf(at.text).toLocaleString('en-US'))
   await expect(win(page).locator('.modal-title')).toHaveText(/^\d{1,2} [A-Z][a-z]{2}$/)
   await expect(win(page).getByRole('button', { name: /Show only this day/ })).toBeVisible()
   await page.keyboard.press('Escape')
@@ -114,7 +114,7 @@ test('a step while one read is loading ignores its late answer', async ({ page }
   await page.keyboard.press('ArrowRight')
   await expect(win(page).locator('.xmo-sk')).toHaveCount(0, { timeout: 10_000 })
   await page.waitForTimeout(1200)
-  await expect(win(page).locator('.modal-head-text .faint')).toContainText(`${peopleOf(at.text)} people`)
+  await expect(win(page).locator('[data-sum="people"]')).toContainText(peopleOf(at.text).toLocaleString('en-US'))
 })
 
 test('the address reopens it after a reload, and a wrong or old value opens nothing', async ({ page }) => {
@@ -155,7 +155,7 @@ test('an hour: its window reads that hour, its total is the point, and it has no
   await expect(page).toHaveURL(/xm=\d{4}-\d{2}-\d{2}T\d{2}%3A00/)
   await expect(win(page).locator('.xmo-sk')).toHaveCount(0)
   await expect(win(page).locator('.modal-title')).toHaveText(/^\d{1,2} [A-Z][a-z]{2}, \d{2}:00$/)
-  await expect(win(page).locator('.modal-head-text .faint')).toContainText(`${peopleOf(at.text)} people`)
+  await expect(win(page).locator('[data-sum="people"]')).toContainText(peopleOf(at.text).toLocaleString('en-US'))
   expect(list.filter((u) => u.includes('hour='))).toHaveLength(1)
   await expect(win(page).getByRole('button', { name: /Show only/ })).toHaveCount(0)
 })

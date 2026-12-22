@@ -10,6 +10,7 @@ export const copy = defineCopy('v2moment', {
   before: (name: string, was: string, pct: string) => `${name} ${was}${pct ? ` · ${pct}` : ''}`,
   usual: (lo: string, hi: string) => `usually ${lo} to ${hi}`,
   more: 'More',
+  nums: { people: 'People', signups: 'Signed up', money: 'Money' },
   lists: { sources: 'Came from', countries: 'Countries', pages: 'Pages', devices: 'Devices' },
   none: 'Nobody in this list.',
   loading: 'Loading',

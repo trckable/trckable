@@ -10,6 +10,7 @@ import { DetailsShell } from './DetailsWindow'
 import type { XCtx } from './ctx'
 import { keyOf, nameOf } from './filters'
 import { useLoad, type Loaded } from './data/useLoad'
+import { SummaryCards, type SumItem } from '../ui/SummaryCards'
 import { MomentLists, type MomentState } from './MomentLists'
 import { copy } from './momentCopy'
 import { closeMoment, momentQuery, narrowToMoment, spanOf, titleOfMoment } from './momentOpen'
@@ -61,10 +62,9 @@ export function MomentWindow({ x, bucket, series, at, before, after, onStep }: P
     return () => document.removeEventListener('keydown', key)
   }, [before, after, onStep])
 
-  const people = got.state === 'ok' ? copy.people(fmtInt(got.data.current.kpis.visitors)) : null
-  const signed = (p.signups ?? 0) > 0 ? copy.signed(fmtInt(p.signups ?? 0)) : null
-  const sales = (p.revenue ?? 0) > 0 && x.money ? copy.sales(x.money(p.revenue ?? 0)) : null
-  const sub = [people, signed, sales].filter(Boolean).join(' · ')
+  const numbers: SumItem[] = [{ key: 'people', data: 'people', label: copy.nums.people, val: got.state === 'ok' ? fmtInt(got.data.current.kpis.visitors) : '–' }]
+  if ((p.signups ?? 0) > 0) numbers.push({ key: 'signups', data: 'signups', label: copy.nums.signups, val: fmtInt(p.signups ?? 0) })
+  if ((p.revenue ?? 0) > 0) numbers.push({ key: 'money', data: 'money', label: copy.nums.money, val: x.money(p.revenue ?? 0) })
   const step = (dir: 'prev' | 'next', to: number) => (
     <button key={dir} type="button" className="xb xmo-step" data-xmo-step={dir} aria-label={copy[dir]} title={copy[dir]} disabled={to < 0} onClick={() => onStep(to)}>
       {dir === 'prev' ? <ChevronLeft size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
@@ -73,7 +73,6 @@ export function MomentWindow({ x, bucket, series, at, before, after, onStep }: P
   return (
     <DetailsShell
       title={titleOfMoment(bucket, p.t)}
-      sub={sub || undefined}
       onClose={closeMoment}
       tab="moment"
       tools={<div className="xmo-steps">{step('prev', before)}{step('next', after)}</div>}
@@ -83,6 +82,7 @@ export function MomentWindow({ x, bucket, series, at, before, after, onStep }: P
           {words.filtered(nameOf(x.filters, x.options))}
         </p>
       )}
+      <div className="xmo-nums"><SummaryCards items={numbers} plain /></div>
       <MomentLists of={state} money={x.money} />
       {bucket !== 'hour' && (
         <button type="button" className="xb xmo-only" data-xmo-only onClick={() => narrowToMoment(span)}>

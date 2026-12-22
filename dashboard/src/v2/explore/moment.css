@@ -47,7 +47,7 @@
 .mk .xmo-lists {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--mk-s2, 12px);
+  gap: 24px 32px;
 }
 .mk .xmo-list h4 {
   margin: 0 0 6px;
@@ -87,6 +87,16 @@
 @media (--xs) {
   .mk .xmo-lists {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .mk .xmo-nums {
+    margin-left: -10px;
+  }
+  .mk .xmo-nums .sumrow.plain .sum {
+    padding-right: 10px;
+  }
+  .mk .xmo-only {
+    width: 100%;
+    min-height: 44px;
   }
 }
 /* A row of a list: the name over a bar as long as its share, the count on the right (as the page's cards draw it). */
@@ -147,21 +157,39 @@
 }
 .mk .xmo-only {
   display: block;
-  margin: var(--mk-s3, 16px) 0 0;
-  padding: 0;
+  margin: 20px 0 0;
+  padding: 0 14px;
   min-height: 36px;
   border: 0;
-  background: none;
-  color: var(--mk-muted);
+  border-radius: 10px;
+  background: var(--mk-band);
+  color: var(--mk-text);
   font: inherit;
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
 }
 .mk .xmo-only:hover {
-  color: var(--mk-text);
+  background: var(--mk-hover);
 }
-/* In this window the line under the title may take a second line (a phone has little room beside the arrows). */
-.xdw:has([data-xwtab='moment']) .modal-head-text .faint {
-  white-space: normal;
+/* The moment's numbers, as the page's own row: as wide as they need, in line with the lists below. */
+.mk .xmo-nums {
+  margin: 0 0 20px -14px;
+}
+.mk .xmo-nums .xkw .sumrow.plain {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--mk-s2);
+}
+.mk .xmo-nums .sum {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding-right: 20px;
+}
+.mk .xmo-nums .sumrow.plain .sum-v {
+  font-size: 24px;
+}
+/* As tall as its four lists; loading holds the same height, so a step moves nothing. */
+.modal.framed.xdw:has([data-xwtab='moment']) {
+  --modal-h: 672px;
 }
