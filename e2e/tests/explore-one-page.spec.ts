@@ -129,6 +129,8 @@ test('the chart is one clean line; what else it can show is ticked from one menu
   await expect(plot).toHaveAttribute('data-layers', '')
   await expect(plot.locator('.chface, .chusual, .chbefore')).toHaveCount(0)
   // Nothing of payments here, so only what this site has: no Revenue, no Payments.
+  // Its icon keeps its size whichever stylesheet loads first.
+  expect((await page.getByRole('button', { name: 'Show on chart' }).locator('svg').boundingBox())?.width).toBe(16)
   await page.getByRole('button', { name: 'Show on chart' }).click()
   const menu = page.getByRole('menu', { name: 'Show on chart' })
   await expect(menu.getByRole('menuitemcheckbox', { name: 'Revenue' })).toHaveCount(0)

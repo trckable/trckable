@@ -618,7 +618,7 @@
   /* The button sits in the plot's empty top margin, so the plot starts right under the numbers. */
   margin-bottom: -26px;
 }
-.mk .xop-optbtn {
+.mk .xb.xop-optbtn {
   width: 28px;
   height: 28px;
   padding: 0;
