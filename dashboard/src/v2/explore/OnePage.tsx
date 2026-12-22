@@ -1,7 +1,7 @@
 // Explore as one page: the filters on top, four numbers (tap one and the chart shows it), the chart, and four cards with
 // tabs. One deep report feeds the numbers, the chart and the cards that read it; the cards that read their own (Google's
 // searches, the funnel) ask when their tab is opened.
-import { Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useNotes } from '../../features/notes/useNotes'
 import { NotesSheet } from '../ui/BriefingSheets'
 import { isShared } from '../../lib/me'
@@ -18,6 +18,9 @@ import { OneCard } from './OneCard'
 import type { Tab } from './types'
 import { NOTES_EVENT } from './views/NotesHost'
 import { OneChart } from './views/chartChunk'
+import { windowTab } from './detailsOpen'
+
+const DetailsWindow = lazy(() => import('./DetailsWindow').then((m) => ({ default: m.DetailsWindow })))
 
 function Numbers({ nums, on, onPick }: { nums: Num[]; on: NumberKey; onPick: (k: NumberKey) => void }) {
   return (
@@ -63,6 +66,7 @@ export function OnePage({ x, c, tab, source, onRead }: { x: XCtx; c: DataCtx; ta
     setNamed(want ? { [want.card]: want.tab } : {})
   }
   const data = report.state === 'ok' ? report.data : null
+  const open = windowTab({ tab, filters: x.filters, source }, x.view.xw)
   useEffect(() => {
     if (data) onRead()
     // Each answer moves the time the page says it was read.
@@ -96,6 +100,7 @@ export function OnePage({ x, c, tab, source, onRead }: { x: XCtx; c: DataCtx; ta
           return t && tabsOf(card.id).length > 0 ? <OneCard key={card.id} id={card.id} tab={t} report={data} x={x} c={c} onTab={(n) => choose(card.id, n)} /> : null
         })}
       </div>}
+      {open && <Suspense fallback={null}><DetailsWindow tab={open} x={x} c={c} /></Suspense>}
       {sheet && !isShared() && <NotesSheet site={x.site.domain} siteId={x.site.id} notes={notes.notes} onChanged={notes.load} onClose={() => setSheet(false)} />}
     </div>
   )

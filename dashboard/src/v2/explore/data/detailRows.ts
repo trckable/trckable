@@ -1,0 +1,37 @@
+// The rows of a card's tab in full, for the details window: every row (not five), each with the change against the period
+// before and, where the table has one, up to two quiet columns. Pure: detailRows.test.ts.
+import type { Report } from '../../../lib/api'
+import { fmtInt, fmtPct } from '../../../lib/format'
+import { copy } from '../copy'
+import { copy as words } from '../detailsCopy'
+import type { Row, Tab, Tone } from '../types'
+import { changeOf } from './stats'
+import { reportRows, type OneRow } from './onePage'
+
+export interface DetailRow extends OneRow {
+  /** The change against the period before ("+12%"), empty where there is nothing to say. */
+  change: { tag: string; tone: Tone }
+  /** The extra columns, in order. */
+  cols: string[]
+}
+
+/** The extra columns a table can show beside its people, and what each is called. */
+export function columnsOf(tab: Tab): string[] {
+  if (tab === 'sources' || tab === 'utm' || tab === 'channel') return [copy.signedUp]
+  if (tab === 'entries' || tab === 'exits') return [words.leftAtOnce]
+  return []
+}
+
+function colsOf(tab: Tab, row: Row): string[] {
+  if (columnsOf(tab).length === 0) return []
+  if (tab === 'entries' || tab === 'exits') return [row.br === undefined ? '–' : fmtPct(row.br)]
+  return [row.su === undefined ? '–' : fmtInt(row.su)]
+}
+
+export function detailRows(tab: Tab, report: Report, money: (minor: number) => string): DetailRow[] {
+  return reportRows(tab, report, money, 100_000).map((r) => {
+    const row = r.row
+    const change = row && row.c > 0 ? changeOf(row.v, row.c, words.same) : { tag: '', tone: '' as Tone }
+    return { ...r, change, cols: row ? colsOf(tab, row) : [] }
+  })
+}

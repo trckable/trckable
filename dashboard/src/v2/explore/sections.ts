@@ -26,7 +26,7 @@ export const onPageWith = (t: Tab): Tab[] => GOAL_PAGES.find((p) => p.includes(t
 const EVERY: Record<Section, Tab[]> = {
   changed: ['changed'],
   overview: ['overview', 'highlights', 'overtime', 'hours'],
-  pages: ['pages', 'paths', 'entries', 'exits', 'groups'],
+  pages: ['pages', 'paths', 'entries', 'exits', 'groups', 'reading'],
   sources: ['sources', 'utm'],
   audience: ['countries', 'regions', 'cities', 'timezones', 'languages', 'people', 'devices', 'browsers', 'networks', 'bversion', 'screens'],
   goals: ['goals', 'funnels', 'toconvert', 'flow', 'sales', 'vsale', 'earners', 'sells', 'revmap', 'payments', 'customers', 'retention'],

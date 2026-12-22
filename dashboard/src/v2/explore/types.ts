@@ -285,7 +285,7 @@ export type HostedTab = 'goals' | 'highlights' | 'overtime' | 'hours' | 'revmap'
 /** The breakdowns only the deep report has: where people left, regions and cities, the parts of a campaign, language, browser version, screen width, page groups. */
 export type DeepTab = 'channel' | 'paths' | 'entries' | 'exits' | 'groups' | 'regions' | 'cities' | 'utmsource' | 'medium' | 'bversion' | 'screens' | 'languages' | 'timezones'
 
-export type Tab = HostedTab | DeepTab | 'changed' | 'overview' | 'pages' | 'sources' | 'quality' | 'utm' | 'search' | 'countries' | 'devices' | 'browsers' | 'funnels' | 'sales' | 'speed' | 'mentions' | 'outbound' | 'networks'
+export type Tab = HostedTab | 'reading' | DeepTab | 'changed' | 'overview' | 'pages' | 'sources' | 'quality' | 'utm' | 'search' | 'countries' | 'devices' | 'browsers' | 'funnels' | 'sales' | 'speed' | 'mentions' | 'outbound' | 'networks'
 
 /** The seven sections Explore lists, and the Briefing (`changed`), which is its own view and is not listed. */
 export type Section = 'changed' | 'overview' | 'pages' | 'sources' | 'audience' | 'goals' | 'health' | 'web'
@@ -298,6 +298,8 @@ export interface Tabs {
   changed: Briefing
   overview: Overview & { report: import('../../lib/api').Report }
   pages: Table
+  /** Pages' reading numbers: read with the pages table, shown on their own. */
+  reading: Table
   sources: Table
   channel: Table
   quality: Quality

@@ -81,6 +81,8 @@ export interface ViewState {
   xs?: string
   /** The goal whose own page Explore's Goals tab shows ("xg=signup"). Absent = the list. */
   xg?: string
+  /** Explore's details window is open on the table ("xw=1"): the table named by x, as a window over the page. Tables that stand under a card's More open it without this. */
+  xw?: boolean
 }
 
 /** Funnel steps from the address; anything but a page or a goal is dropped. */
@@ -169,6 +171,7 @@ function readAddress(params: URLSearchParams): ViewState {
     xp: params.get('x')?.match(/^[a-z]{2,12}$/)?.[0],
     xs: params.get('xs')?.match(/^[a-z]{2,12}$/)?.[0],
     xg: params.get('xg')?.slice(0, 200) || undefined,
+    xw: params.get('xw') === '1' || undefined,
     xf: params.has('xf') ? params.getAll('xf').flatMap((f) => parseFilterParam(f) ?? []) : undefined,
   }
 }
@@ -201,6 +204,7 @@ export function writeView(v: ViewState): string {
   if (v.xp) p.set('x', v.xp)
   if (v.xs) p.set('xs', v.xs)
   if (v.xg) p.set('xg', v.xg)
+  if (v.xw) p.set('xw', '1')
   for (const f of v.xf ?? []) p.append('xf', filterParam(f))
   // Data says so only when nothing else in the address does: a bare address
   // opens Live on a site with visits.
@@ -238,7 +242,7 @@ export function setView(patch: Partial<ViewState>, opts: { replace?: boolean } =
 
 /** The period, comparison, filters and panel put back to what a fresh page has: what Live is shown with, since it has none of them. */
 export function plainView(): Partial<ViewState> {
-  return { period: defaultPeriod, from: undefined, to: undefined, compare: compareOf(null, defaultPeriod), cfrom: undefined, cto: undefined, bucket: undefined, day: undefined, filters: [], xp: undefined, xf: undefined }
+  return { period: defaultPeriod, from: undefined, to: undefined, compare: compareOf(null, defaultPeriod), cfrom: undefined, cto: undefined, bucket: undefined, day: undefined, filters: [], xp: undefined, xf: undefined, xw: undefined }
 }
 
 /** Where an address the old Data page made (?v=story, ?v=explore, Full) goes: the Briefing, and Explore for the ones that were its numbers. Null for any other address. */

@@ -8,6 +8,9 @@ import { copy as shareCopy } from '../../features/share/copy'
 import { copy } from './copy'
 import { copy as words } from './onePageCopy'
 import { listedSections } from './sections'
+import { chartMore } from './onePageCards'
+import { openDetails } from './detailsOpen'
+import { copy as detailsWords } from './detailsCopy'
 import { can } from '../../lib/permissions'
 import type { Connected, SavedView, Section } from './types'
 
@@ -75,6 +78,15 @@ export function MoreMenu({ views, details, onDetails, onCsv, onCopy, onMail, onS
         <ViewTail {...views} />
         <XSep />
       </div>
+      {chartMore().length > 0 && (
+        <div>
+          <XGl>{detailsWords.chartTables}</XGl>
+          {chartMore().map((t) => (
+            <XMi key={t} data={{ 'data-xmore': t }} name={copy.sub[t]} onClick={() => openDetails(t)} />
+          ))}
+          <XSep />
+        </div>
+      )}
       {details && <XMi data={{ 'data-pgd': '1' }} name={copy.pageDetails} desc={copy.pageDetailsHint} onClick={onDetails} />}
       <XMi id="xCsv" name={copy.exportCsv} desc={copy.exportHint} disabled={!can('data.export')} title={can('data.export') ? undefined : copy.exportDenied} onClick={onCsv} />
       {onNotes && <XMi data={{ 'data-notes': '1' }} name={copy.notes} onClick={onNotes} />}

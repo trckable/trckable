@@ -1,5 +1,5 @@
 // A section as one page: all its tables as cards, read as they come into view, so nothing hides behind a tab.
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Sparkles } from 'lucide-react'
 import { fmtInt } from '../../lib/format'
 import { whenIdle } from '../../lib/lazyLoad'
@@ -7,7 +7,7 @@ import { isShared } from '../../lib/me'
 import { useV2Extras } from '../slots'
 import { copy } from './copy'
 import type { XCtx } from './ctx'
-import { readAhead, useTab, type DataCtx } from './data/useExplore'
+import { readAhead, useTab, type DataCtx, type TabData } from './data/useExplore'
 import { SectionBody } from './SectionBody'
 import { isPlaceTab, PlacesCard } from './views/Places'
 import { HOSTED, onPageWith, relatedTo, TABS } from './sections'
@@ -18,17 +18,29 @@ import { TopTiles } from './views/TopTiles'
 import { TAB_ICONS } from './tabIcons'
 import { biggestMover, whyContext } from './whyLine'
 
+const plainHead = (why: ReactNode) => (why ? <h3 className="xcp-h xcp-plain">{why}</h3> : null)
+
+/** A table with only the rows whose name has what was typed. */
+function found(d: TabData, q: string): TabData {
+  const rows = (d as Table).rows
+  if (!Array.isArray(rows)) return d
+  const w = q.trim().toLowerCase()
+  return Object.assign({}, d, { rows: rows.filter((r) => `${r.name} ${r.title ?? ''}`.toLowerCase().includes(w)) })
+}
+
 /** Tables that already are cards with their own headings. */
 const BARE: Tab[] = ['changed', 'overview', 'goals', 'funnels', 'speed', 'search', 'ai', 'sales']
 /** Charts and long rows that need the whole width. */
 const WIDE: Tab[] = ['pages', 'paths', 'devices', 'sources', 'earners', 'highlights', 'overtime', 'hours', 'revmap', 'people', 'flow', 'vsale', 'retention', 'toconvert', 'networks', 'mentions', 'answers', 'payments', 'customers']
 const ROWS = 5
 
-function Card({ tab, x, c, open, onRead, onSay }: { tab: Tab; x: XCtx; c: DataCtx; open: boolean; onRead: () => void; onSay: (s: string | null) => void }) {
+/** A table's card; the details window shows one with the rows it was asked to find (q), as many as it has room for (first), and no title of its own (plain: the window has one). */
+export function Card({ tab, x, c, open, onRead, onSay, q, first = ROWS, plain }: { tab: Tab; x: XCtx; c: DataCtx; open: boolean; onRead: () => void; onSay: (s: string | null) => void; q?: string; first?: number; plain?: boolean }) {
   const box = useRef<HTMLDivElement>(null)
   const [seen, setSeen] = useState(open)
-  const [n, setN] = useState(ROWS)
-  const r = useTab(tab, c, seen && !HOSTED.includes(tab))
+  const [n, setN] = useState(first)
+  const got = useTab(tab, c, seen && !HOSTED.includes(tab))
+  const r = q && got.state === 'ok' ? { ...got, data: found(got.data, q) } : got
   const ok = r.state === 'ok'
   const said = ok ? ((r.data as { say?: string | null }).say ?? null) : null
   useEffect(() => {
@@ -72,6 +84,9 @@ function Card({ tab, x, c, open, onRead, onSay }: { tab: Tab; x: XCtx; c: DataCt
   )
   const Ico = TAB_ICONS[tab]
   const cx: XCtx = { ...x, slim: true, tabName: copy.sub[tab], limit: bare ? x.limit : n, showAll: bare ? x.showAll : () => setN(9999) }
+  // The details window names the table itself: a plain card keeps only Peek's question.
+  const title = Ico ? <span className="xcp-t"><i className="xcp-chip"><Ico size={14} aria-hidden="true" /></i>{copy.sub[tab]}</span> : copy.sub[tab]
+  const head = plain ? plainHead(why) : !bare && <h3 className="xcp-h">{title}{why}</h3>
   const lead = ok && !bare ? (r.data as Table) : null
   return (
     <>
@@ -79,7 +94,7 @@ function Card({ tab, x, c, open, onRead, onSay }: { tab: Tab; x: XCtx; c: DataCt
     {lead?.engage && <XKcsPlain items={lead.engage} />}
     {tab === 'paths' && ok && <PathsTiles d={r.data as unknown as PathsModel} />}
     <section ref={box} id={`xc-${tab}`} data-xcard={tab} className={`${bare ? 'xcp-bare' : 'xcp'}${bare || WIDE.includes(tab) ? ' wide' : ''}${seen ? ' xcp-in' : ''}`}>
-      {!bare && <h3 className="xcp-h">{Ico ? <span className="xcp-t"><i className="xcp-chip"><Ico size={14} aria-hidden="true" /></i>{copy.sub[tab]}</span> : copy.sub[tab]}{why}</h3>}
+      {head}
       {strip}
       {seen ? <div className="xcp-b"><SectionBody tab={tab} x={cx} r={r} still /></div> : <div className="xcp-wait" />}
       {bare && why && <div className="xcp-foot">{why}</div>}
