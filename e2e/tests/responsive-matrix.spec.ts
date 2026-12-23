@@ -132,9 +132,10 @@ async function audit(page: Page, chart: { min: number; max: number } | null): Pr
     }
     probe.remove()
 
-    // A row of cards fills its row: from the first card's edge to the last one's, on every row.
+    // A row of cards fills its row: from the first card's edge to the last one's, on every row. Explore's numbers do not:
+    // two of them keep the size they have among four (explore-one-page.spec.ts).
     for (const grid of document.querySelectorAll<HTMLElement>('.lcards, .sumrow, .mk-fit')) {
-      if (!shown(grid)) continue
+      if (!shown(grid) || grid.closest('.xop-top')) continue
       const kids = [...grid.children].filter((c) => shown(c) && getComputedStyle(c).position !== 'absolute' && c.getBoundingClientRect().width > 0)
       if (kids.length < 2) continue
       const g = grid.getBoundingClientRect()
