@@ -17,7 +17,7 @@ export const copy = defineCopy('v2', {
   liveTitle: 'Live (L)',
   briefing: 'Briefing',
   loading: 'Reading the numbers',
-  briefingTitle: 'Briefing (B)',
+  briefingTitle: 'Explore (B)',
   explore: 'Explore all data',
   exploreTab: 'Explore',
   allSites: 'All sites',

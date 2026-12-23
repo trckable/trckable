@@ -46,15 +46,6 @@
   margin-left: 0;
 }
 
-/* The switcher's seal, beside a site that has a source that works */
-.vf-seal-dot {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  margin: 0 2px;
-  color: var(--accent);
-}
-
 @media (max-width: 640px) {
   /* A finger target is 44 px: the pill stays 28 px to the eye, and the rest is
      transparent border that still takes the press. */

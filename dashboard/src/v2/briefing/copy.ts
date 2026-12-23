@@ -45,11 +45,6 @@ export const copy = defineCopy('briefing', {
   since: (when: string) => `Since ${when}`,
   quietSince: (when: string) => `Quiet since ${when}, nothing to report`,
   siteDown: (min: number, ongoing: boolean) => `site down ${min} min${ongoing ? ' and counting' : ''}`,
-  beforeFirst: 'Before the first visit',
-  /** The pill at the top of the chart where the current run outside the usual began: "Started Mon 09:00". */
-  started: (when: string) => `Started ${when}`,
-  /** The pill where an outage that is still going began: "Down since Sun 20:00". */
-  downSince: (when: string) => `Down since ${when}`,
   /** The band's name at its right end. */
   usualTag: 'usual',
   // Sheets, the quiet states.
@@ -70,8 +65,6 @@ export const copy = defineCopy('briefing', {
   nthDay: (n: number) => `${n}${['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th'} day in a row above usual`,
   daysAbove: (n: number) => `${n} days above usual`,
   meet: (who: string) => `Meet one of them: ${who}.`,
-  replay: 'Replay',
-  replayTitle: 'Play the day back as a short story',
   stop: 'Stop',
   engagement: 'Engagement',
   uptime: 'Uptime',
@@ -84,31 +77,11 @@ export const copy = defineCopy('briefing', {
   clear: 'no downtime',
   downNow: 'not answering now',
   downFor: (span: string) => `down ${span}`,
-  // The chart.
-  hours: 'hours',
-  days: 'days',
-  chartRead: (when: string, v: string) => `${when} · ${v} people`,
-  /** The point under the pointer against the same one before: "Oct 6 · 2,480 people · last month 1,910 · +30%" (the change is left out when there is none to tell). */
-  chartReadVs: (when: string, v: string, name: string, was: string, pct: string) => `${when} · ${v} people · ${name} ${was}${pct ? ` · ${pct}` : ''}`,
-  /** The line over the chart: how the period stands against the one before. */
-  legendNow: 'This period',
   // What the plot shows besides the line, named in its corner.
-  outcomePeople: 'People',
-  outcomePeopleOnce: 'People · counted once per day',
-  outcomeRevenue: 'Revenue',
-  outcomePayments: 'Payments',
-  outcomeSignups: 'Sign-ups',
-  outcomeViews: 'Pageviews',
   outcomeSignedUp: 'Signed up',
   /** The controls over a period chart: the periods, the Compare switch and what it is set against. */
   compareStarts: (date: string, needs: string) => `Comparison starts ${date}, once there's ${needs} of data`,
-  needs: { today: 'a day', yesterday: 'a day', week: 'a week', month: 'a month', range: 'a full period' },
-  rangeBuilding: (have: number, need: number) => `Usual range ${have}/${need} days`,
-  rangeSoon: (date: string) => `Usual range · ready ${date}`,
-  downShort: (span: string, now: boolean) => (now ? 'down now' : `down ${span}`),
-  downLabel: (span: string, now: boolean) => (now ? `down now · ${span}` : `down ${span}`),
-  downMany: (n: number, span: string) => `down ${n}× · ${span}`,
-  noteBtn: (n: number) => (n > 0 ? `Notes (${n})` : 'Notes'),
+  needs: { range: 'a full period' },
   // The four numbers.
   people: 'People',
   left: 'Left after one page',

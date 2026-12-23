@@ -63,7 +63,7 @@ describe('keymap', () => {
     // Esc closes what is open, [ and ] set Replay's speed, Tab and Enter belong to the page's own controls.
     for (const reserved of ['escape', '[', ']', 'tab', 'enter', 'space']) expect(seen.has(reserved)).toBe(false)
     // The ones this round added, and the periods they sit beside.
-    expect(['site', 'user', 'settings', 'filter', 'share', 'replay'].map(keyFor)).toEqual(['s', 'u', ',', '/', 'shift+s', 'r'])
+    expect(['site', 'user', 'settings', 'filter', 'share'].map(keyFor)).toEqual(['s', 'u', ',', '/', 'shift+s'])
     expect(keyFor('period.now')).toBe('n')
     expect(keyFor('period.mtd')).toBe('m')
   })

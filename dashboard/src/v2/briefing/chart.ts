@@ -1,15 +1,11 @@
-// The chart's numbers from the report: which points are drawn, where the hours still to come begin, the band, the
-// outages and the label over the biggest rise. Pure: chart.test.ts.
+// The chart's numbers from the report: which points are drawn, where the hours still to come begin, the band and the
+// outages. Pure: chart.test.ts.
 import type { Bucket, Point, Result } from '../../lib/api'
-import { tag } from '../../i18n'
 import { fmtDay } from '../../lib/dates'
-import { isShared } from '../../lib/me'
-import { copy } from './copy'
 import type { ChartIn, Down } from '../ui/DayChart'
-import type { Unit } from './model'
-import { judge, type Band, type Judged } from './usual'
+import type { Band } from './usual'
 import { dateFmt } from '../../lib/format'
-import { compareOf, learnOf, pairAt, sameGrain, startsOn } from './compare'
+import { compareOf, pairAt, sameGrain } from './compare'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -23,79 +19,18 @@ export function siteNow(tz: string, now = new Date()): string {
   }
 }
 
-/** An axis label: the hour for a day, the weekday at each midnight for longer stretches by the hour, the date for days. */
-function tickOf(hourly: boolean, n: number, h: number, date: string): string {
-  if (!hourly) return String(Number(date.slice(8, 10)))
-  if (n <= 48) return `${pad(h)}:00`
-  return h === 0 ? dateFmt(tag ?? 'en-US', { weekday: 'short', timeZone: 'UTC' }).format(new Date(date + 'T12:00:00Z')) : ''
-}
-
 interface ChartArgs {
   cur: Result
   prev?: Result
   bucket: Bucket
-  unit: Unit
   /** The site's clock now, when the period includes it. */
   nowT?: string
   downs?: Down[]
   notes?: { i: number; text: string }[]
   /** The usual band of each bucket of the period, when the site's own history says it (else the period before, a quarter either way). */
   bands?: (Band | null)[]
-  /** What the period before is called ("last month"): the dashed line and the line over the chart. Absent: no comparison is asked for. */
+  /** What the period before is called ("last month"). Absent: no comparison is asked for. */
   against?: string
-  /** The whole period against its usual, for the standing note. */
-  overall?: Judged
-}
-
-/** A bucket's time as the axis writes it: the weekday and hour for a long hourly chart, the hour for a day, the date for days. */
-function whenOf(series: Point[], i: number, hourly: boolean): string {
-  const t = series[i].t
-  if (!hourly) return fmtDay(t.slice(0, 10))
-  if (series.length <= 24) return t.slice(11, 16)
-  return `${dateFmt(tag ?? 'en-US', { weekday: 'short', timeZone: 'UTC' }).format(new Date(t.slice(0, 10) + 'T12:00:00Z'))} ${t.slice(11, 16)}`
-}
-
-/**
- * Where the run that is outside its usual right now began, for the pill. A site that is down says when the outage began.
- * Otherwise it is the first bucket of the last stretch of the same verdict that reaches the end (a bucket barely begun
- * does not count): buckets with no verdict because the usual there is next to nothing (night hours) do not break it, a
- * bucket of the other verdict or one back inside a real usual does. A period that is over and ends inside its usual has
- * the point of its biggest rise instead.
- */
-export function startOf(points: ChartIn['points'], hourly: boolean, live: boolean, e: number, series: Point[], downs: Down[] = []): ChartIn['started'] {
-  const out = downs.find((d) => d.now)
-  if (out) {
-    const i = Math.min(Math.max(0, Math.floor(out.a)), series.length - 1)
-    return { i, when: whenOf(series, i, hourly), dir: 'dn', down: true }
-  }
-  const n = points.length - 1
-  const end = live && hourly && e - n < 0.25 ? n - 1 : n
-  const dir = points[end]?.st
-  if (!dir) {
-    const i = live ? -1 : biggestRise(points)
-    return i < 0 ? undefined : { i, when: whenOf(series, i, hourly), dir: 'up' }
-  }
-  let i = end
-  for (let k = end - 1; k >= 0; k--) {
-    const p = points[k]
-    if (p.st === dir) i = k
-    else if (p.st || p.hi >= 1) break
-  }
-  return { i, when: whenOf(series, i, hourly), dir }
-}
-
-/** The bucket furthest above its usual, as a share of it; -1 when none is above. */
-function biggestRise(points: ChartIn['points']): number {
-  let best = -1
-  let bv = 0
-  points.forEach((p, i) => {
-    const x = (p.v - p.hi) / Math.max(p.hi, 1)
-    if (p.st === 'up' && x > bv) {
-      bv = x
-      best = i
-    }
-  })
-  return best
 }
 
 const bandFrom = (was: number[], i: number): Band => {
@@ -121,50 +56,30 @@ export function chartOf(a: ChartArgs): ChartIn {
   }
   const was = sameGrain(a.cur.series, a.prev?.series) ? (a.prev?.series ?? []).map((p) => p.visitors) : []
   const band = (a.bands ? a.bands.filter(Boolean).length >= a.cur.series.length / 2 : was.length >= pts.length / 2) && pts.length > 1
-  const bandAt = (i: number): Band => a.bands?.[i] ?? bandFrom(was, i)
-  const unitWord = hourly ? copy.hours : copy.days
   // The buckets that are over count in the change over the chart; the one still going does not.
   const done = live && pts.length > 1 ? pts.length - 1 : pts.length
   const cmp = a.against ? compareOf(a.cur.series, a.prev?.series, done, a.against) : null
   const points = pts.map((p, i) => {
     const h = Number(p.t.slice(11, 13))
     const fr = live && hourly && i === pts.length - 1 ? Math.min(1, Math.max(0, e - i)) : 1
-    const full = bandAt(i)
-    const sofar = { lo: full.lo * fr, hi: full.hi * fr }
     const v = fr >= 0.25 ? Math.round(p.visitors / fr) : p.visitors
-    const st: Judged = !band || fr < 0.25 ? '' : judge(p.visitors, { c: full.c * fr, ...sofar })
     const day = fmtDay(p.t.slice(0, 10))
     const days = a.cur.series.length > 24
     const name = hourly ? `${days ? `${day} ` : ''}${pad(h)}:00` : day
-    const tick = tickOf(hourly, a.cur.series.length, h, p.t.slice(0, 10))
     // The same bucket of the period before, as the report has it; a bucket still going has no change to tell yet.
     const { was: before, delta } = pairAt(cmp, p.visitors, i, done)
-    return { i, name, tick, v, lo: full.lo, hi: full.hi, st, raw: p.visitors, was: before, delta }
+    return { i, name, v, raw: p.visitors, was: before, delta }
   })
-  const started = startOf(points, hourly, live, e, a.cur.series, a.downs)
-  // The axis names every bucket of the period, the hours still to come too (a phone draws the whole day).
-  const axis = a.cur.series.map((p, i) => ({ i, tick: tickOf(hourly, a.cur.series.length, Number(p.t.slice(11, 13)), p.t.slice(0, 10)) }))
-  // A comparison that is asked for but has too little before it says when it begins, never a made-up line.
-  const starts = a.against && a.prev && !cmp ? startsOn(a.cur.series, a.prev.series) : null
-  const noCompare = starts && !isShared() ? copy.compareStarts(starts, copy.needs[a.unit]) : null
   return {
     points,
-    axis,
     full: a.cur.series.length,
     span,
     live,
     band,
     usual: a.cur.series.map((_, i) => (a.bands ? a.bands[i] ?? null : bandFrom(was, i))).map((b) => (b ? { lo: b.lo, hi: b.hi } : null)),
     compare: cmp,
-    noCompare,
-    startsOn: starts,
-    learn: starts && !hourly ? learnOf(a.cur.series, a.prev?.series) : null,
-    overall: a.overall ?? '',
-    elapsed: live ? e : 0,
-    unit: unitWord,
     bucket: a.bucket,
     downs: a.downs ?? [],
     notes: a.notes ?? [],
-    started,
   }
 }

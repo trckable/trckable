@@ -39,7 +39,7 @@
  "features/journey/Journey.css": 3,
  "features/links/links.css": 1,
  "features/markers/markers.css": 1,
- "features/mentions/page.css": 2,
+ "features/mentions/page.css": 1,
  "features/milestones/MilestonesDialogs.css": 1,
  "features/milestones/Moment.css": 1,
  "features/milestones/Timeline.css": 3,

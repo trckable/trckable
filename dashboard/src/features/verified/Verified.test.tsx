@@ -3,7 +3,6 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Verified } from '../../lib/api'
-import { SiteSeal } from './SiteSeal'
 import { SourceChip } from './SourceChip'
 import { VerifiedPill } from './VerifiedPill'
 
@@ -94,12 +93,5 @@ describe('the badges', () => {
     expect(host.querySelector('.vf-mark')?.getAttribute('aria-label')).toContain('Search verified')
     draw(<SourceChip verified={off} slot="revenue" />)
     expect(host.querySelector('.vf-mark')).toBeNull()
-  })
-
-  it('puts a small seal beside a site only while one of its sources works', () => {
-    draw(<SiteSeal verified={on} />)
-    expect(host.querySelector('.vf-seal-dot')).not.toBeNull()
-    draw(<SiteSeal verified={off} />)
-    expect(host.querySelector('.vf-seal-dot')).toBeNull()
   })
 })

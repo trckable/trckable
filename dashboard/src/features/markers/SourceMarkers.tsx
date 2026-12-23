@@ -7,7 +7,6 @@
 // chart's layer and the day-by-day chart's, from one setting (settings.ts).
 import { Link2 } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import type { ReactNode } from 'react'
 import type { Bucket, Site } from '../../lib/api'
 import { fmtDay } from '../../lib/dates'
@@ -48,10 +47,8 @@ export interface SourceMarkersProps {
   explore?: boolean
 }
 
-/** The biggest jump's line goes in the chart's header row when it has one (the slot Briefing's chart leaves), else on the plot's own top-left. */
+/** The biggest jump's line, on the plot's own top-left. */
 function callout(text: ReactNode, left: number, top: number, width: number) {
-  const slot = document.getElementById('chCall')
-  if (slot) return createPortal(text, slot)
   return (
     <p className="sm-line" style={{ left, top: top + 2, maxWidth: width }}>
       {text}

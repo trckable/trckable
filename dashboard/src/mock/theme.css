@@ -48,7 +48,6 @@
   --mk-scrim2: rgba(0,0,0,.55);
   --mk-heroL: rgba(198,255,58,.055);
   --mk-heroR: rgba(255,107,107,.08);
-  --mk-nowshade: rgba(10,11,12,.4);
   --mk-areafill: rgba(255,255,255,.03);
   --mk-areafill2: rgba(255,255,255,.04);
   --mk-redP: #3a1a1a;
@@ -121,7 +120,6 @@
     --mk-scrim2: rgba(20,24,30,.4);
     --mk-heroL: rgba(67,120,0,.06);
     --mk-heroR: rgba(198,40,40,.06);
-    --mk-nowshade: rgba(20,24,30,.07);
     --mk-areafill: rgba(0,0,0,.03);
     --mk-areafill2: rgba(0,0,0,.04);
     --mk-redP: #fbe6e6;
@@ -189,7 +187,6 @@
   --mk-scrim2: rgba(20,24,30,.4);
   --mk-heroL: rgba(67,120,0,.06);
   --mk-heroR: rgba(198,40,40,.06);
-  --mk-nowshade: rgba(20,24,30,.07);
   --mk-areafill: rgba(0,0,0,.03);
   --mk-areafill2: rgba(0,0,0,.04);
   --mk-redP: #fbe6e6;

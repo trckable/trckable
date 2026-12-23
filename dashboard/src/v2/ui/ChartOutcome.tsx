@@ -94,17 +94,3 @@ export function OutcomeFaces({ faces, id, X, Y, top, gap, keep }: { faces: Face[
     </>
   )
 }
-
-/** What the plot shows, named once: the people line, the bars, and the faces when there are any. Over the plot's corner. */
-export function OutcomeKey({ c }: { c: ChartIn }) {
-  const bars = c.bars
-  if (!bars) return null
-  const faces = !!c.faces?.length && !!bars.faceLabel
-  return (
-    <span className="chout" aria-hidden="true">
-      <span data-mark="line">{bars.people}</span>
-      <span data-mark="bar" data-kind={bars.kind}>{bars.label}</span>
-      {faces && <span data-mark="face">{bars.faceLabel}</span>}
-    </span>
-  )
-}

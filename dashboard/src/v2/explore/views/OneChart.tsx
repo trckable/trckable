@@ -24,11 +24,10 @@ const MomentWindow = lazy(() => import('../MomentWindow').then((m) => ({ default
 function lineOf(c: ChartIn, vals: number[]): ChartIn {
   return {
     ...c,
-    points: c.points.map((p, i) => ({ ...p, v: vals[i] ?? 0, raw: vals[i] ?? 0, lo: 0, hi: 0, st: '', was: null, delta: null })),
+    points: c.points.map((p, i) => ({ ...p, v: vals[i] ?? 0, raw: vals[i] ?? 0, was: null, delta: null })),
     compare: null,
     band: false,
     usual: [],
-    started: undefined,
     bars: undefined,
     faces: undefined,
   }
@@ -131,7 +130,6 @@ export default function OneChart({ x, report, metric, notes }: { x: XCtx; report
         bucket={b.bucket}
         money={x.money}
         record={null}
-        down={b.down}
         clean={{ ...on, axis: axisOf(metric, report.current.money), moment: !!view.surge, dates: b.series.map((p) => p.t), people: b.series.map((p) => p.visitors), card, pick: offer ? { can, open: openPoint } : undefined }}
       />
       </div>
