@@ -114,7 +114,8 @@ export const FIGURE_PATHS = ['README.md', '.github/images/readme']
 export function dirtyBeyondFigures(porcelain) {
   return porcelain.split('\n').filter((line) => {
     if (!line.trim()) return false
-    const path = line.slice(3).replace(/^"|"$/g, '')
+    // The status letters, then the path. Not a fixed cut: the output arrives trimmed, so its first line can miss its leading space.
+    const path = line.replace(/^\s?\S{1,2}\s+/, '').replace(/^"|"$/g, '')
     return !(path === 'README.md' || (path.startsWith('.github/images/readme/') && path.endsWith('.svg')))
   })
 }
