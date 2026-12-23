@@ -20,6 +20,7 @@ import { laterCopy } from '../../../../features/cards/copyLater'
 import { can } from '../../../../lib/permissions'
 import { copy } from '../../copy'
 import type { XCtx } from '../../ctx'
+import { NoSales } from './NoSales'
 import { XChart } from './XChart'
 import '../../../../charts/charts.css'
 
@@ -77,17 +78,19 @@ function Hours({ x, query }: { x: XCtx; query: ReportQuery }) {
   )
 }
 
-function RevMap({ x, rows }: { x: XCtx; rows: Row[] }) {
+function RevMap({ x, report }: { x: XCtx; report: Report }) {
+  const rows = report.current.revenue_dims?.country ?? []
   const c = chartCopy.map
   const m = moneyMapModel(rows, x.money)
   const metric = useMemo(() => ({ get: (r: Row) => r.revenue ?? 0, fmt: x.money, label: c.label, foot: c.countries, color: 'var(--money)' }), [x.money, c])
-  return (
+  const map = (
     <XChart id="money-map" title={c.title} question={c.question} table={m.table} empty={m.rows.length === 0}>
       <Suspense fallback={<Loading height={190} />}>
         <WorldMap rows={m.rows} onPick={(code) => x.pick('country', code)} metric={metric} />
       </Suspense>
     </XChart>
   )
+  return m.rows.length === 0 ? <NoSales x={x} report={report}>{map}</NoSales> : map
 }
 
 function OverTime({ x, report, query }: { x: XCtx; report: Report; query: ReportQuery }) {
@@ -146,7 +149,7 @@ function Steps({ x, report, query, tab }: { x: XCtx; report: Report; query: Repo
     )
   }
   const spans = charts.to_convert
-  if (!spans || !spans.some((s) => s.sales > 0)) return <NoneYet x={x} />
+  if (!spans || !spans.some((s) => s.sales > 0)) return <NoSales x={x} report={report}><NoneYet x={x} /></NoSales>
   const m = convertModel(spans)
   const c = chartCopy.convert
   return (
@@ -167,6 +170,6 @@ function Steps({ x, report, query, tab }: { x: XCtx; report: Report; query: Repo
 export default function XCharts({ tab, x, report, query }: { tab: ChartTab; x: XCtx; report: Report; query: ReportQuery }) {
   if (tab === 'over-time') return <OverTime x={x} report={report} query={query} />
   if (tab === 'hours') return <Hours x={x} query={query} />
-  if (tab === 'revenue-map') return <RevMap x={x} rows={report.current.revenue_dims?.country ?? []} />
+  if (tab === 'revenue-map') return <RevMap x={x} report={report} />
   return <Steps x={x} report={report} query={query} tab={tab} />
 }

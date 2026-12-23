@@ -17,6 +17,7 @@ import { copy } from '../../copy'
 import { pageIcon } from '../../pageIcon'
 import { plain } from '../../rowMarks'
 import type { XCtx } from '../../ctx'
+import { NoSales } from './NoSales'
 
 const DIMS = ['channel', 'referrer', 'campaign', 'entry_page'] as const
 const COLS = [{ h: laterCopy.customers, hm: true }, { h: copy.heads.revenue }, { h: laterCopy.perVisitor, hm: true }]
@@ -46,13 +47,13 @@ export function Earners({ x, report, first, onAttr }: { x: XCtx; report: Report;
       <XSub label={laterCopy.credit} attr="xcredit" value={first ? 'first' : 'last'} items={[{ key: 'last', label: laterCopy.closedIt }, { key: 'first', label: laterCopy.foundThem }]} onPick={(k) => onAttr(k === 'first')} />
       <XSub label={copy.heads.source} attr="xearn" value={asked} items={DIMS.map((d) => ({ key: d, label: dimName(d) }))} onPick={setAsked} />
       {rows.length === 0 ? (
-        <XEmpty title={laterCopy.noRevenue} hint={copy.emptyEarnersHint}>
+        <NoSales x={x} report={report}><XEmpty title={laterCopy.noRevenue} hint={copy.emptyEarnersHint}>
           {!x.conn.rev && can('payment.manage') && (
             <button type="button" className="xb" onClick={() => x.connect('rev')}>
               {laterCopy.noRevenueAction}
             </button>
           )}
-        </XEmpty>
+        </XEmpty></NoSales>
       ) : (
         <XCols first={dimName(asked)} cols={COLS} rows={rows} xc={XC} xcm={XCM} limit={x.limit} onAll={x.showAll} />
       )}
@@ -60,13 +61,13 @@ export function Earners({ x, report, first, onAttr }: { x: XCtx; report: Report;
   )
 }
 
-export function SalePages({ x, query }: { x: XCtx; query: ReportQuery }) {
+export function SalePages({ x, report, query }: { x: XCtx; report: Report; query: ReportQuery }) {
   const key = `${x.site.id}|${query.from}|${query.to}|${query.attr ?? ''}|${query.testPayments ? 'test' : ''}|${JSON.stringify(query.filters ?? [])}`
   const here = useLoad(key, () => extrasApi.pagesSell(x.site.id, query).then((d) => d.pages ?? []), true)
   if (here.state === 'loading') return <Loading height={164} />
   if (here.state === 'error') return <XError title={extrasCopy.sells.failed} onRetry={here.retry} />
   const list = here.data
-  if (list.length === 0) return <XEmpty title={extrasCopy.sells.none} hint={extrasCopy.sells.note} />
+  if (list.length === 0) return <NoSales x={x} report={report}><XEmpty title={extrasCopy.sells.none} hint={extrasCopy.sells.note} /></NoSales>
   const top = Math.max(1, ...list.map((r) => r.revenue ?? 0))
   const rows: CRow[] = list.map((r) => ({ key: r.value, a: <>{plain(pageIcon(r.value))}{!r.value || r.value === '/' ? copy.homePage : r.value}</>, bar: (r.revenue ?? 0) / top, mono: true, onPick: () => x.pick('page', r.value), c: [fmtInt(r.customers ?? 0), x.money(r.revenue ?? 0)] }))
   return (

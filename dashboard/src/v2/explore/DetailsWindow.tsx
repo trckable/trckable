@@ -29,6 +29,7 @@ import type { Table, Tab } from './types'
 import { DbIp } from './views/DbIp'
 import { HowBar } from './views/HowBar'
 import { isPlaceTab, PlacesCard } from './views/Places'
+import { NoSales } from './views/hosted/NoSales'
 import { TopTiles } from './views/TopTiles'
 import { XKcsPlain } from '../ui/XKcs'
 import './details.css'
@@ -71,6 +72,7 @@ function Plain({ tab, x, c, q }: { tab: Tab; x: XCtx; c: DataCtx; q: string }) {
   const cols = columnsOf(tab)
   const how = howOf(tab, r.data)
   const extra = all.some((row) => row.cols.some((v) => v !== '–')) ? cols : []
+  if (tab === 'earners' && all.length === 0) return <NoSales x={x} report={r.data}><p className="mk-quiet xdw-none">{words.empty}</p></NoSales>
   if (rows.length === 0) return <p className="mk-quiet xdw-none">{w ? words.nothing : words.empty}</p>
   return (
     <>
