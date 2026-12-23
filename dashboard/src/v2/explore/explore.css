@@ -502,6 +502,8 @@
   background: var(--mk-card);
 }
 .mk .xop-top .xkw .sumrow.plain {
+  /* A number keeps the size it has among four: a site with two leaves the rest of the row free. */
+  grid-template-columns: repeat(auto-fill, minmax(max(150px, (100% - 3 * var(--mk-s2)) / 4 - 0.5px), 1fr));
   margin: 0 0 var(--mk-s3);
 }
 .mk .xop-numsk {
@@ -588,7 +590,8 @@
   .mk .xop-card .xcp-b {
     min-height: 344px;
   }
-  .mk .xop-numsk {
+  .mk .xop-numsk,
+  .mk .xop-top .xkw .sumrow.plain {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .mk .xop-chart {
