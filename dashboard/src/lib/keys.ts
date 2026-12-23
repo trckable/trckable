@@ -21,7 +21,6 @@ const DEFAULTS: Record<string, string> = {
   settings: ',',
   filter: '/',
   share: 'shift+s',
-  replay: 'r',
   back: 'arrowleft',
   forward: 'arrowright',
   compare: 'c',

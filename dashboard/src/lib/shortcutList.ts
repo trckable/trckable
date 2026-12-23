@@ -16,8 +16,8 @@ export const ACTIONS: Action[] = [
   named('shortcuts', 'This list', 'around'),
   named('ask', 'Peek and the palette', 'around'),
   named('live', 'Live', 'around'),
-  named('briefing', 'Briefing', 'around'),
-  named('explore', 'Explore', 'around'),
+  named('briefing', 'Explore', 'around'),
+  named('explore', 'Explore all data', 'around'),
   named('site', 'Switch site', 'around'),
   named('user', 'Your menu', 'around'),
   named('settings', 'Settings', 'around'),
@@ -25,7 +25,6 @@ export const ACTIONS: Action[] = [
   named('filter', 'Find (the palette)', 'page'),
   named('share', 'Share', 'page'),
   named('create', 'Create a goal, funnel or note', 'page'),
-  named('replay', 'Replay: play or pause', 'page'),
   // The Briefing's menu offers these (v2/usePeriodKeys.ts).
   ...PRESETS.flatMap((p) => (p.key && KEYED.includes(p.id) ? [named('period.' + p.id, p.label, 'period')] : [])),
   named('back', 'Step back', 'period'),

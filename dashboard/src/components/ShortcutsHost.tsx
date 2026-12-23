@@ -1,7 +1,7 @@
 // Listens for the shortcuts key everywhere and opens the list (its own chunk: the key costs nothing until somebody
 // presses it). The keys that
 // open a menu or press a button on the page (Switch site, Your menu, Settings,
-// Filter, Share, Replay) click the control that carries their name in
+// Filter, Share) click the control that carries their name in
 // data-key, so a key does exactly what its button does, and nothing when the
 // page has no such button.
 import { lazy, Suspense, useEffect, useState } from 'react'
@@ -9,7 +9,7 @@ import { openFeatures } from '../features/hub/openFeatures'
 import { pressed } from '../lib/keys'
 
 const Shortcuts = lazy(() => import('../views/Shortcuts'))
-const CLICKS = ['site', 'user', 'settings', 'filter', 'share', 'replay', 'create']
+const CLICKS = ['site', 'user', 'settings', 'filter', 'share', 'create']
 
 /** The control a shortcut stands for, when it is on the page, on screen and enabled. */
 function control(id: string): HTMLElement | undefined {
