@@ -59,7 +59,7 @@ export function Hosted({ tab, x }: { tab: HostedTab; x: XCtx }) {
     <Suspense fallback={<Loading height={180} />}>
       {chart && <XCharts tab={chart} x={x} report={report} query={q} />}
       {tab === 'earners' && <Earners x={x} report={report} first={first} onAttr={setFirst} />}
-      {tab === 'sells' && <SalePages x={x} query={q} />}
+      {tab === 'sells' && <SalePages x={x} report={report} query={q} />}
       {tab === 'payments' && <Payments x={x} query={q} onPick={setVisitor} />}
       {tab === 'customers' && <Customers x={x} query={q} onPick={setVisitor} />}
       {tab === 'retention' && <Retention x={x} query={q} />}

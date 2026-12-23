@@ -14,6 +14,7 @@ import { CardFoot } from './CardFoot'
 import { CustomersTab } from './CustomersTab'
 import { Empty, Rows, Skeleton } from './OneBits'
 import type { Funnel, Search } from './types'
+import { unlinkedWords } from './unlinked'
 
 /** What Google says of the searches, or the line that asks to connect it; read when the tab is opened. */
 function Keyword({ x, c }: { x: XCtx; c: DataCtx }) {
@@ -40,8 +41,10 @@ function Funnels({ x, c }: { x: XCtx; c: DataCtx }) {
   return rows.length ? <Rows rows={rows} tab="funnels" x={x} /> : <Empty text={words.fewSteps} />
 }
 
-function emptyOf(tab: OneTab, x: XCtx): { text: string; action?: { label: string; run: () => void } | null } {
+function emptyOf(tab: OneTab, x: XCtx, report: Report): { text: string; action?: { label: string; run: () => void } | null } {
   if (tab === 'goals') return { text: words.none.goals, action: can('goal.create') ? { label: words.setUpGoal, run: () => x.connect('goals') } : null }
+  const unlinked = tab === 'earners' ? unlinkedWords(report, x) : null
+  if (unlinked) return { text: unlinked.title, action: unlinked.action }
   if (tab === 'earners') return { text: words.none.earners, action: !x.conn.rev && can('payment.manage') ? { label: words.connectPay, run: () => x.connect('rev') } : null }
   if (tab === 'utm') return { text: words.none.utm }
   return { text: words.none.rows }
@@ -54,7 +57,7 @@ function Body({ tab, report, x, c }: { tab: OneTab; report: Report | null; x: XC
   if (!report) return <Skeleton />
   const rows = reportRows(tab, report, x.money)
   if (rows.length === 0) {
-    const e = emptyOf(tab, x)
+    const e = emptyOf(tab, x, report)
     return <Empty text={e.text} action={e.action} />
   }
   return <Rows rows={rows} tab={tab} x={x} />
