@@ -9,7 +9,7 @@ import type { XCtx } from './ctx'
 import { useTab, type DataCtx, type TabData } from './data/useExplore'
 import { SectionBody } from './SectionBody'
 import { HOSTED } from './sections'
-import type { Paths as PathsModel, Row, Tab, Table } from './types'
+import type { Paths as PathsModel, Row, Search as SearchModel, Tab, Table } from './types'
 import { XKcsPlain } from '../ui/XKcs'
 import { PathsTiles } from './views/Paths'
 import { TopTiles } from './views/TopTiles'
@@ -18,12 +18,16 @@ import { biggestMover, whyContext } from './whyLine'
 
 const plainHead = (why: ReactNode) => (why ? <h3 className="xcp-h xcp-plain">{why}</h3> : null)
 
-/** A table with only the rows whose name has what was typed. */
-function found(d: TabData, q: string): TabData {
-  const rows = (d as Table).rows
-  if (!Array.isArray(rows)) return d
+/** A table with only the rows whose name has what was typed; Google's has two lists, its searches and its pages. */
+function found(tab: Tab, d: TabData, q: string): TabData {
   const w = q.trim().toLowerCase()
-  return Object.assign({}, d, { rows: rows.filter((r) => `${r.name} ${r.title ?? ''}`.toLowerCase().includes(w)) })
+  const has = (r: { name: string; title?: string }) => `${r.name} ${r.title ?? ''}`.toLowerCase().includes(w)
+  if (tab === 'search') {
+    const s = d as SearchModel
+    return { ...s, queries: s.queries.filter(has), pages: s.pages.filter(has) }
+  }
+  const rows = (d as Table).rows
+  return Array.isArray(rows) ? Object.assign({}, d, { rows: rows.filter(has) }) : d
 }
 
 /** Tables that already are cards with their own headings. */
@@ -38,7 +42,7 @@ export function Card({ tab, x, c, open, q, first = ROWS, plain }: { tab: Tab; x:
   const [seen, setSeen] = useState(open)
   const [n, setN] = useState(first)
   const got = useTab(tab, c, seen && !HOSTED.includes(tab))
-  const r = q && got.state === 'ok' ? { ...got, data: found(got.data, q) } : got
+  const r = q && got.state === 'ok' ? { ...got, data: found(tab, got.data, q) } : got
   const ok = r.state === 'ok'
   useEffect(() => {
     const el = box.current

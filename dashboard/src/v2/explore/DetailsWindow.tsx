@@ -10,6 +10,7 @@ import { rangeWords } from '../dayWords'
 import { copy as v2 } from '../copy'
 import { setView } from '../../lib/url'
 import { XError, XNote } from '../ui/XBits'
+import { Boundary } from '../../components/Boundary'
 import { Loading } from '../../components/loading/Loading'
 import { copy } from './copy'
 import type { XCtx } from './ctx'
@@ -53,7 +54,7 @@ export function DetailsShell({ title, sub, onClose, search, list, tab, tools: ow
   )
   return (
     <Modal label={title} className={`xdw${list ? ' xdw-list' : ''}`} frame={{ title, subtitle: sub, size: 'lg', cancel: false, tools: own ?? tools }} focus="box" onClose={onClose}>
-      <div className="mk xdw-mk" data-xwtab={tab}>{children}</div>
+      <div className="mk xdw-mk" data-xwtab={tab}><Boundary reset={children}>{children}</Boundary></div>
     </Modal>
   )
 }

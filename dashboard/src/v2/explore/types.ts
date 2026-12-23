@@ -345,6 +345,9 @@ export interface Tabs {
   answers: null
 }
 
+/** The tabs whose answer is one table of rows: the only ones the plain table view (views/Tables.tsx) can draw. */
+export type TableTab = { [K in Tab]: Tabs[K] extends Table ? K : never }[Tab]
+
 export interface SavedView {
   id?: string
   name: string
