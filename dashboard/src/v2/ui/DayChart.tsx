@@ -77,7 +77,7 @@ export function HeroChart({ c, at, onAt, layer, clean }: { c: ChartIn; at: numbe
   const Y = (v: number) => B - ((B - T) * v) / mx
   const step = niceStep(mx)
   const grid: number[] = []
-  for (let g = 0; g < mx; g += step) grid.push(g)
+  for (let g = 0; g < mx; g += step) if (!g || write(g) !== write(0)) grid.push(g) // no sale at all: one $0, not a second for a cent
   const fill = `chf${useId().replace(/\W/g, '')}`
   const last = pts[pts.length - 1]
   const nowEdge = c.live ? edge(Math.min(c.elapsed, span)) : edge(span)
