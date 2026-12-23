@@ -91,6 +91,12 @@ test('checksState waits until checks are registered', () => {
   assert.equal(checksState([{ name: 'ci', bucket: 'pass' }], ['ci']), 'pass')
 })
 
+test('dirtyBeyondFigures knows a figure picture on the first line, which arrives without its leading space', () => {
+  assert.deepEqual(dirtyBeyondFigures(' M .github/images/readme/script-size.svg\n'.trim()), [])
+  assert.deepEqual(dirtyBeyondFigures(' M README.md\n M server/main.go'.trim()), [' M server/main.go'])
+  assert.deepEqual(dirtyBeyondFigures(' M server/main.go\n?? notes.md'.trim()), ['M server/main.go', '?? notes.md'])
+})
+
 test('dirtyBeyondFigures ignores the README and its figure pictures only', () => {
   const figures = ' M README.md\n M .github/images/readme/hero.svg\n?? .github/images/readme/new.svg\n'
   assert.deepEqual(dirtyBeyondFigures(figures), [])
