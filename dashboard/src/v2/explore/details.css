@@ -114,6 +114,18 @@
   background: none;
   box-shadow: none;
 }
+
+/* A table with columns of its own (Google's searches, the networks): the window stands outside the panel, whose rules give the table its tracks. */
+.xdw .mk.xdw-mk .xt.xc .xth,
+.xdw .mk.xdw-mk .xt.xc .xrw {
+  grid-template-columns: var(--xcn);
+}
+@media (--xs) {
+  .xdw .mk.xdw-mk .xt.xc .xth,
+  .xdw .mk.xdw-mk .xt.xc .xrw {
+    grid-template-columns: var(--xcm);
+  }
+}
 .xdw .xcp-plain {
   display: flex;
   justify-content: flex-end;

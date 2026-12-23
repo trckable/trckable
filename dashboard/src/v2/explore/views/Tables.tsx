@@ -7,7 +7,7 @@ import { copy } from '../copy'
 import type { XCtx } from '../ctx'
 import { valueOf } from '../filters'
 import { ROW_DIM } from '../sections'
-import type { Tab, Table } from '../types'
+import type { Tab, Table, TableTab } from '../types'
 import { HowBar } from './HowBar'
 import { PeopleTable } from './PeopleTable'
 import { rowWords } from '../pointer'
@@ -61,7 +61,7 @@ function Note({ tab, x }: { tab: Tab; x: XCtx }) {
   return null
 }
 
-export function Tables({ tab, x, d }: { tab: Tab; x: XCtx; d: Table }) {
+export function Tables({ tab, x, d }: { tab: TableTab; x: XCtx; d: Table }) {
   const c = CFG[tab] ?? CFG.pages ?? { head: '' }
   const dim = d.dim ?? ROW_DIM[tab]
   return (

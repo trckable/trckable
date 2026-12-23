@@ -2,6 +2,7 @@
 // tabs. One deep report feeds the numbers, the chart and the cards that read it; the cards that read their own (Google's
 // searches, the funnel) ask when their tab is opened.
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { Boundary } from '../../components/Boundary'
 import { useNotes } from '../../features/notes/useNotes'
 import { SourceChip } from '../../features/verified/SourceChip'
 import { proofFor } from '../../features/verified/model'
@@ -82,9 +83,11 @@ export function OnePage({ x, c, tab, source, onRead }: { x: XCtx; c: DataCtx; ta
           {data ? <Numbers verified={isShared() ? x.site.verified : undefined} nums={nums} on={sel.key} onPick={setNumber} /> : <div className="xop-numsk"><i className="sk" /><i className="sk" /><i className="sk" /><i className="sk" /></div>}
           <div className="xop-chart" data-xchart={sel?.key}>
             {data && sel && (
-              <Suspense fallback={<i className="sk xop-chartsk" />}>
-                <OneChart x={x} report={data} metric={sel.key} notes={notes.notes} />
-              </Suspense>
+              <Boundary reset={x}>
+                <Suspense fallback={<i className="sk xop-chartsk" />}>
+                  <OneChart x={x} report={data} metric={sel.key} notes={notes.notes} />
+                </Suspense>
+              </Boundary>
             )}
             {!data && <i className="sk xop-chartsk" />}
           </div>
@@ -93,7 +96,7 @@ export function OnePage({ x, c, tab, source, onRead }: { x: XCtx; c: DataCtx; ta
       {report.state !== 'error' && <div className="xcards xop-cards">
         {CARDS.map((card) => {
           const t = shownTab(card.id, { ...chosen, ...(named[card.id] ? { [card.id]: named[card.id] } : {}) }, x.conn.rev)
-          return t && tabsOf(card.id, x.conn.rev).length > 0 ? <OneCard key={card.id} id={card.id} tab={t} report={data} x={x} c={c} onTab={(n) => choose(card.id, n)} /> : null
+          return t && tabsOf(card.id, x.conn.rev).length > 0 ? <Boundary key={card.id} reset={x}><OneCard id={card.id} tab={t} report={data} x={x} c={c} onTab={(n) => choose(card.id, n)} /></Boundary> : null
         })}
       </div>}
     </div>

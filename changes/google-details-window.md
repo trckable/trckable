@@ -1,0 +1,1 @@
+Details on the Keyword tab opens Google's searches again: it blanked the whole dashboard. Its search box now finds a search or a page, and a table, card or chart that cannot be drawn says so in its own place and leaves the rest of the page alone.

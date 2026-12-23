@@ -7,13 +7,14 @@ import type { XCtx } from './ctx'
 import type { TabData } from './data/useExplore'
 import type { Loaded } from './data/useLoad'
 import { HOSTED } from './sections'
-import type { Networks as NetworksModel, Paths as PathsModel, HostedTab, Funnel, Mention, Sales as SalesModel, Speed as SpeedModel, Tab, Table } from './types'
+import type { Networks as NetworksModel, Paths as PathsModel, HostedTab, Funnel, Mention, Sales as SalesModel, Search as SearchModel, Speed as SpeedModel, Tab, Table } from './types'
 import { GoalsPage } from '../goals/GoalsPage'
 import { Hosted } from './views/Hosted'
 import { Networks } from './views/Networks'
 import { PathsView } from './views/Paths'
 import { Results } from './views/Results'
 import { Sales } from './views/Sales'
+import { Search } from './views/Search'
 import { SourcesView } from './views/Sources'
 import { Mentions, Speed } from './views/Site'
 import { Tables } from './views/Tables'
@@ -22,7 +23,8 @@ const isHosted = (t: Tab): t is HostedTab => HOSTED.includes(t)
 
 const CARDS: Partial<Record<Tab, number>> = { speed: 3 }
 
-function Shown({ tab, x, d }: { tab: Tab; x: XCtx; d: TabData }) {
+/** A tab whose answer is not one table of rows needs a case of its own: without one the default does not compile. */
+function Shown({ tab, x, d }: { tab: Exclude<Tab, HostedTab>; x: XCtx; d: TabData }) {
   switch (tab) {
     case 'paths':
       return <PathsView x={x} d={d as PathsModel} />
@@ -30,6 +32,8 @@ function Shown({ tab, x, d }: { tab: Tab; x: XCtx; d: TabData }) {
       return <Networks x={x} d={d as NetworksModel} />
     case 'sources':
       return <SourcesView x={x} d={d as Table} />
+    case 'search':
+      return <Search x={x} d={d as SearchModel} />
     case 'funnels':
       return <Results x={x} d={d as Funnel} />
     case 'sales':
@@ -38,6 +42,11 @@ function Shown({ tab, x, d }: { tab: Tab; x: XCtx; d: TabData }) {
       return <Speed x={x} d={d as SpeedModel} />
     case 'mentions':
       return <Mentions x={x} d={d as Mention[]} />
+    // Read by other parts of the page; no address opens them as a table.
+    case 'quality':
+    case 'overview':
+    case 'changed':
+      return null
     default:
       return <Tables tab={tab} x={x} d={d as Table} />
   }
