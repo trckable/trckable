@@ -133,6 +133,7 @@
 }
 .pay-group {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a long line in a row ends in …, it never widens the card */
   gap: 8px;
 }
 .pay-group-head {
