@@ -184,3 +184,12 @@ test('the old What changed address opens the one page, and the address says so',
   await expect(page).toHaveURL(/[?&]x=overview/)
   await expect(page).not.toHaveURL(/x=changed/)
 })
+
+test('a site with two numbers shows them at the size they have among four', async ({ page }) => {
+  const share = () => page.locator('.xop-top .sumrow').evaluate((row) => row.firstElementChild!.getBoundingClientRect().width / row.getBoundingClientRect().width)
+  await open(page, 1280)
+  expect(await share()).toBeGreaterThan(0.23)
+  expect(await share()).toBeLessThan(0.26)
+  await open(page, 390)
+  expect(await share()).toBeGreaterThan(0.45)
+})

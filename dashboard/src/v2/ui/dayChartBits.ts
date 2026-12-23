@@ -28,6 +28,8 @@ export interface Clean {
   moment?: boolean
   /** The date of each bucket ("2026-09-17T09:00"), for the axis. */
   dates: string[]
+  /** The people of each bucket, whatever number the line shows: the site had begun once somebody came. */
+  people?: number[]
   /** How the axis writes a value, where the line is not a count (money comes in cents, a share in hundredths). */
   axis?: (n: number) => string
   /** What the hover says of a bucket (the page writes the card; it is only read from what is loaded). */

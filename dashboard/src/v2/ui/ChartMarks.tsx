@@ -16,8 +16,8 @@ export function NoteMarks({ notes, X, cy }: { notes: ChartIn['notes']; X: (i: nu
   )
 }
 
-/** The leading buckets of a daily chart with nobody in them (the site had not begun): the index the data starts at, 0 when there is no such stretch. */
-export function firstData(bucket: string, vals: number[]): number {
-  const at = vals.findIndex((v) => v > 0)
+/** The leading buckets of a daily chart with nobody in them (the site had not begun): the index the data starts at, 0 when there is no such stretch. A line of another number than people (sales, signups) starts with the `people`: a day with visitors and no sale is a 0, not a gap. */
+export function firstData(bucket: string, vals: number[], people: number[] = []): number {
+  const at = vals.findIndex((v, i) => v > 0 || (people[i] ?? 0) > 0)
   return bucket === 'day' && at >= 2 ? at : 0
 }

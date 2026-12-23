@@ -66,7 +66,7 @@ export function HeroChart({ c, at, onAt, layer, clean }: { c: ChartIn; at: numbe
   const pts = c.points.map((p, i) => ({ ...p, v: gv[i] ?? p.v }))
   // A bucket is only called up or down where the site has a usual for it: while that is still being learned the line stays plain.
   const judged = (p: ChartPoint) => (!clean && c.band && (c.usual[p.i]?.hi ?? 0) >= 1 ? p.st : '')
-  const f0 = /* before the first visit: shade only, no line, no comparison */ firstData(c.bucket, pts.map((p) => p.v))
+  const f0 = /* before the first visit: shade only, no line, no comparison */ firstData(c.bucket, c.points.map((p) => p.v), clean?.people)
   const drawn = pts.slice(f0)
   // The usual of each bucket of the period (the hours still to come too) as a band; a bucket with no usual to speak of has none, and only a chart with no band at all draws the period before as a line.
   const usual = c.usual.flatMap((u, i) => (u && useBand && i >= f0 && i < span && u.hi >= 1 ? [{ i, lo: u.lo, hi: u.hi }] : []))
