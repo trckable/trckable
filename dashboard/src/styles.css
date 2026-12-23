@@ -283,13 +283,6 @@ h2 {
 .header .spacer {
   flex: 1;
 }
-.header-tools {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1;
-  min-width: 0;
-}
 @media (max-width: 760px) {
   /* Two tidy rows: identity on top, tools below, nothing wrapping oddly.
      Above 760 everything fits on one row (see "The header at every width"). */
@@ -298,14 +291,6 @@ h2 {
   }
   /* The period, Filter and Views have their own row now (the toolbar), so
      what is left here (Ask, the view, ⋯) stays on the first row, at its end. */
-  .header-tools {
-    flex: 0 0 auto;
-    margin-left: auto;
-    gap: 8px;
-  }
-  .header-tools .spacer {
-    display: none;
-  }
   .btn.ask .label {
     display: none;
   }
@@ -1055,15 +1040,6 @@ table.t td {
     gap: 8px;
     min-height: 0;
   }
-  
-  
-  .header-tools .btn,
-  .header-tools .btn.icon {
-    height: 40px;
-  }
-  .header-tools .btn.ask {
-    width: 40px;
-  }
 }
 
 /* ---- Less words on a phone --------------------------------------------------
@@ -1144,13 +1120,6 @@ table.t td {
 .pop.menu svg {
   color: var(--text-2);
   flex: none;
-}
-@media (max-width: 640px) {
-  .header-tools .btn.ask,
-  .header-tools .spin {
-    display: none;
-  }
-  
 }
 
 /* ---- Site picker -----------------------------------------------------------
@@ -1459,9 +1428,6 @@ ul.people button:hover {
   order: 1;
   margin-right: 4px;
 }
-.header-tools {
-  order: 2;
-}
 
 .avatar {
   display: grid;
@@ -1689,78 +1655,8 @@ body[data-mode] .card.overview {
 /* ---- Live | Data ------------------------------------------------------------
    Two choices and a pill that glides under the chosen one, with a little
    overshoot (the landing page's switch). Live itself is its own chunk. */
-.view-switch {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  padding: 3px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-}
-.view-pill {
-  position: absolute;
-  top: 3px;
-  bottom: 3px;
-  left: 3px;
-  width: calc(50% - 3px);
-  border-radius: 999px;
-  background: var(--surface-2);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), inset 0 0 0 1px var(--border-2);
-  transform: translateX(100%);
-  transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.view-switch.live .view-pill {
-  transform: none;
-}
-.view-switch button {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  height: 34px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  font: 600 13px var(--font);
-  color: var(--text-3);
-  cursor: pointer;
-}
-.view-switch button[aria-pressed='true'] {
-  color: var(--text);
-}
 /* "Live · 20": how many are on the site now, quieter than the word. */
-.view-switch .vs-count {
-  margin-left: -4px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-3);
-}
-.view-switch button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-.view-switch:not(.live) .pulse {
-  animation: none;
-  opacity: 0.55;
-}
-.view-switch.lost .pulse {
-  animation: none;
-  opacity: 0.3;
-}
 /* The site is not answering our checks: the dot is red, whichever side is chosen. */
-.view-switch.down .pulse {
-  background: var(--down);
-  animation: none;
-  opacity: 1;
-}
-@media (prefers-reduced-motion: reduce) {
-  .view-pill {
-    transition: none;
-  }
-}
 
 /* ---- Which site, and that site's settings ----------------------------------
    One control with a divider, not two buttons that happen to be adjacent: the
@@ -1927,17 +1823,6 @@ body[data-mode] .card.overview {
 @media (max-width: 960px) {
   /* Ask is its icon alone here, as Core/Full is, and no tool gives up its
      width: squeezed, the refresh button shrank and ⋯ ran off the edge. */
-  .header-tools .btn.ask .kbd {
-    display: none;
-  }
-  .header-tools .btn.ask {
-    width: 40px;
-    padding: 0;
-    justify-content: center;
-  }
-  .header-tools > :not(.spacer) {
-    flex: none;
-  }
 }
 /* A narrow tablet on one row: the ghost without its name leaves the tools
    room to sit inside the edge. */
@@ -1957,13 +1842,6 @@ body[data-mode] .card.overview {
   
   /* Only Ask, the view and ⋯ are left up here (the period, Filter and
      Views are in the toolbar), so they share the first row. */
-  .header-tools {
-    flex: 0 0 auto;
-    gap: 8px;
-  }
-  .header-tools > .spacer {
-    display: none;
-  }
 }
 
 /* ---- Live pulse -------------------------------------------------------------
@@ -2335,9 +2213,6 @@ body[data-mode] .card.overview {
 }
 /* The switch is shown live, not as a picture, so its pill slides as usual
    and stays under the label instead of floating above it. */
-.view-switch {
-  view-transition-name: view-switch;
-}
 .overview .chart-wrap {
   view-transition-name: main-chart;
 }
@@ -2350,12 +2225,6 @@ body[data-mode] .card.overview {
 }
 ::view-transition-new(root) {
   animation: view-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-::view-transition-old(view-switch) {
-  display: none;
-}
-::view-transition-new(view-switch) {
-  animation: none;
 }
 /* The header does not change between the two; it simply stays. */
 ::view-transition-old(dash-header),
@@ -2480,7 +2349,6 @@ body[data-mode] .card.overview {
 /* ---- One button language ---------------------------------------------------
    Live | Data and Story | Explore are plain text tabs: dim, the chosen one in
    the text colour on a soft fill. No borders; green is only the live dot. */
-.app .view-switch,
 .app .sv-switch {
   display: inline-flex;
   align-items: center;
@@ -2492,10 +2360,7 @@ body[data-mode] .card.overview {
   background: none;
   box-shadow: none;
 }
-.app .view-switch .view-pill {
-  display: none;
-}
-.app :is(.view-switch, .sv-switch) button {
+.app .sv-switch button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -2509,10 +2374,10 @@ body[data-mode] .card.overview {
   font: 500 13px var(--font);
   cursor: pointer;
 }
-.app :is(.view-switch, .sv-switch) button:hover {
+.app .sv-switch button:hover {
   color: var(--text);
 }
-.app :is(.view-switch, .sv-switch) button:is([aria-pressed='true'], .on) {
+.app .sv-switch button:is([aria-pressed='true'], .on) {
   background: var(--surface-2);
   color: var(--text);
 }
@@ -2672,7 +2537,7 @@ body {
    Story | Explore, Live | Data, 7/30/90 days and the other tab groups share it: a neutral glass
    track with a full hairline, and the chosen segment a lighter pill 3px inside it, as tall as
    the other segments, its text centred. */
-.app :is(.view-switch, .sv-switch, .seg, .kit-seg) {
+.app :is(.sv-switch, .seg, .kit-seg) {
   --track-r: 12px;
   --track-in: 3px; /* the same gap all round the chosen pill */
   display: inline-flex;
@@ -2685,7 +2550,7 @@ body {
   background: var(--glass-lite, var(--surface));
 }
 /* A button is as tall as its neighbours (⋯, the period): track = button + 2 x inset + hairlines = --hdr-h. */
-.app :is(.view-switch, .sv-switch, .seg, .kit-seg) button {
+.app :is(.sv-switch, .seg, .kit-seg) button {
   display: inline-flex;
   align-items: center;
   height: calc(var(--hdr-h) - 2 * var(--track-in) - 2px);
@@ -2696,7 +2561,7 @@ body {
   line-height: 1;
   justify-content: center;
 }
-.app :is(.view-switch, .sv-switch, .seg, .kit-seg) button:is([aria-pressed='true'], .on, [aria-selected='true']) {
+.app :is(.sv-switch, .seg, .kit-seg) button:is([aria-pressed='true'], .on, [aria-selected='true']) {
   background: var(--raised);
   box-shadow: 0 0 0 1px var(--raised-line), var(--shadow-soft);
   color: var(--text);
@@ -2717,19 +2582,17 @@ body {
 }
 /* A phone's track is the 44 px of its buttons exactly (a finger target, as tall as the buttons beside it): the chosen pill fills it, no inset to spill over the edge. */
 @media (max-width: 640px) {
-  :root .app :is(.view-switch, .sv-switch, .seg, .kit-seg) {
+  :root .app :is(.sv-switch, .seg, .kit-seg) {
     --track-in: 0px;
     box-sizing: border-box;
     overflow: hidden;
     border-color: transparent;
   }
-  :root .app :is(.view-switch, .sv-switch, .seg, .kit-seg) button,
-  :root .app :is(.view-switch, .sv-switch) {
+  :root .app :is(.sv-switch, .seg, .kit-seg) button, :root .app .sv-switch {
     height: 44px;
   }
 }
-.app :is(.sv-switch, .view-switch) ~ .btn.filter,
-.app .ctl-see .btn.filter {
+.app .sv-switch ~ .btn.filter, .app .ctl-see .btn.filter {
   align-self: center;
 }
 

@@ -188,9 +188,6 @@ export default {
   'crawlers.folded': (n: string) => `${n} hits geteld zonder hun pagina (redelijk gebruik)`,
 
   // header
-  'header.ask': 'Peek',
-  'header.askTitle': (key: string) => `Peek (${key})`,
-  'header.filter': 'Filter',
   'domains.label': 'Domein',
   'domains.all': 'Alle',
   'domains.allDomains': 'Alle domeinen',
@@ -198,15 +195,6 @@ export default {
   'domains.search': 'Domein zoeken',
   'domains.noMatch': (q: string) => `Geen domein past bij ‘${q}’.`,
   'domains.visitors': (host: string, n: string) => `${host}: ${n} mensen in deze periode`,
-  'header.settingsFor': (domain: string) => `Instellingen voor ${domain}`,
-  'header.previous': 'Vorige periode',
-  'header.next': 'Volgende periode',
-  'header.cmpTag.previous': 'vs eerder',
-  'header.cmpTag.year': 'vs vorig jaar',
-  'header.cmpTag.custom': 'vs eigen',
-  'header.collapse': 'Inklappen',
-  'header.expand': 'Uitklappen',
-  'header.filterNote': (n: number) => `· ${count(n, 'filter', 'filters')}`,
 
   // exclude
   'exclude.leave': 'Deze browser uitsluiten',
@@ -279,7 +267,6 @@ export default {
   // create
 
   // header
-  'header.filterCount': (n: number) => `Filter, ${n} actief`,
   'header.row.add': 'Filter toevoegen',
   'header.row.active': 'Actieve filters',
   'header.row.is': 'is',
@@ -301,11 +288,7 @@ export default {
   // create
 
   // live
-  'live.entry.switchLabel': 'Weergave',
   'live.entry.live': 'Live',
-  'live.entry.data': 'Data',
-  'live.entry.switchTitle': (key: string) => `Live toont de site op dit moment; Data toont de periode (${key})`,
-  'live.entry.liveOnline': (n: number) => (n === 1 ? 'Live, 1 persoon online' : `Live, ${n.toLocaleString()} online`),
   'live.entry.onlineNow': 'Nu online',
 
   // milestones
@@ -2308,7 +2291,6 @@ export default {
   'verified.mixedPayments': 'Niet meegeteld: bevat met de hand ingevoerde omzet of die van een tweede aanbieder',
   'badgelink.label': 'Badge linkt naar',
   'badgelink.home': 'trckable.com',
-  'live.entry.briefing': 'Briefing',
 
   // the walkthrough screens (v2)
   'v2.today': 'Vandaag',

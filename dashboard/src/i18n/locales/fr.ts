@@ -189,9 +189,6 @@ export default {
   'crawlers.folded': (n: string) => `${n} requêtes comptées sans leur page (usage raisonnable)`,
 
   // header
-  'header.ask': 'Peek',
-  'header.askTitle': (key: string) => `Peek (${key})`,
-  'header.filter': 'Filtre',
   'domains.label': 'Domaine',
   'domains.all': 'Tous',
   'domains.allDomains': 'Tous les domaines',
@@ -199,15 +196,6 @@ export default {
   'domains.search': 'Chercher un domaine',
   'domains.noMatch': (q: string) => `Aucun domaine ne correspond à « ${q} ».`,
   'domains.visitors': (host: string, n: string) => `${host}: ${n} personnes sur cette période`,
-  'header.settingsFor': (domain: string) => `Réglages de ${domain}`,
-  'header.previous': 'Période précédente',
-  'header.next': 'Période suivante',
-  'header.cmpTag.previous': 'vs avant',
-  'header.cmpTag.year': 'vs l’an dernier',
-  'header.cmpTag.custom': 'vs perso',
-  'header.collapse': 'Réduire',
-  'header.expand': 'Développer',
-  'header.filterNote': (n: number) => `· ${count(n, 'filtre', 'filtres')}`,
 
   // exclude
   'exclude.leave': 'Exclure ce navigateur',
@@ -280,7 +268,6 @@ export default {
   // create
 
   // header
-  'header.filterCount': (n: number) => `Filtre, ${n} actif(s)`,
   'header.row.add': 'Ajouter un filtre',
   'header.row.active': 'Filtres actifs',
   'header.row.is': 'est',
@@ -302,11 +289,7 @@ export default {
   // create
 
   // live
-  'live.entry.switchLabel': 'Vue',
   'live.entry.live': 'Live',
-  'live.entry.data': 'Données',
-  'live.entry.switchTitle': (key: string) => `Live montre le site à l’instant ; Données montre la période (${key})`,
-  'live.entry.liveOnline': (n: number) => (n === 1 ? 'En direct, 1 personne en ligne' : `En direct, ${n.toLocaleString()} en ligne`),
   'live.entry.onlineNow': 'En ligne maintenant',
 
   // milestones
@@ -2309,7 +2292,6 @@ export default {
   'verified.mixedPayments': 'Non compté : inclut des revenus saisis à la main ou d’un second prestataire',
   'badgelink.label': 'Le badge mène vers',
   'badgelink.home': 'trckable.com',
-  'live.entry.briefing': 'Briefing',
 
   // the walkthrough screens (v2)
   'v2.today': 'Aujourd’hui',

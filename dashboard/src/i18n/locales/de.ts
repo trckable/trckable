@@ -198,9 +198,6 @@ export default {
   'crawlers.folded': (n: string) => `${n} Zugriffe ohne ihre Seite gezählt (Fair Use)`,
 
   // header
-  'header.ask': 'Peek',
-  'header.askTitle': (key: string) => `Peek (${key})`,
-  'header.filter': 'Filter',
   'domains.label': 'Domain',
   'domains.all': 'Alle',
   'domains.allDomains': 'Alle Domains',
@@ -208,15 +205,6 @@ export default {
   'domains.search': 'Domains suchen',
   'domains.noMatch': (q: string) => `Keine Domain passt zu „${q}“.`,
   'domains.visitors': (host: string, n: string) => `${host}: ${n} Personen in diesem Zeitraum`,
-  'header.settingsFor': (domain: string) => `Einstellungen für ${domain}`,
-  'header.previous': 'Voriger Zeitraum',
-  'header.next': 'Nächster Zeitraum',
-  'header.cmpTag.previous': 'vs davor',
-  'header.cmpTag.year': 'vs Vorjahr',
-  'header.cmpTag.custom': 'vs eigen',
-  'header.collapse': 'Einklappen',
-  'header.expand': 'Ausklappen',
-  'header.filterNote': (n: number) => `· ${n} Filter`,
 
   // exclude
   'exclude.leave': 'Diesen Browser ausschließen',
@@ -289,7 +277,6 @@ export default {
   // create
 
   // header
-  'header.filterCount': (n: number) => `Filter, ${n} aktiv`,
   'header.row.add': 'Filter hinzufügen',
   'header.row.active': 'Aktive Filter',
   'header.row.is': 'ist',
@@ -311,11 +298,7 @@ export default {
   // create
 
   // live
-  'live.entry.switchLabel': 'Ansicht',
   'live.entry.live': 'Live',
-  'live.entry.data': 'Daten',
-  'live.entry.switchTitle': (key: string) => `Live zeigt die Website jetzt gerade; Daten zeigt den Zeitraum (${key})`,
-  'live.entry.liveOnline': (n: number) => (n === 1 ? 'Live, 1 Person online' : `Live, ${n.toLocaleString()} online`),
   'live.entry.onlineNow': 'Jetzt online',
 
   // milestones
@@ -2311,7 +2294,6 @@ export default {
   'verified.mixedPayments': 'Nicht gezählt: enthält von Hand eingetragene Einnahmen oder die eines zweiten Anbieters',
   'badgelink.label': 'Das Abzeichen führt zu',
   'badgelink.home': 'trckable.com',
-  'live.entry.briefing': 'Briefing',
 
   // the walkthrough screens (v2)
   'v2.today': 'Heute',
