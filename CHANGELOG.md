@@ -10,6 +10,11 @@ under Unreleased, into the release section.
 
 ## Unreleased
 
+## 0.12.1 (23 Dec 2026)
+
+- On a phone, a card's More menu no longer closes by itself while the page behind it is still loading.
+- A site's timezone can be set on a server that has no timezone list of its own, like a bare Linux install.
+
 ## 0.12.0 (23 Dec 2026)
 
 - The chart's hover card is easier to read: the change as a tag, a bar against the same day before, and icons for signups and sales.

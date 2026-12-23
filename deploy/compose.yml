@@ -10,7 +10,7 @@
 # and TRCKABLE_BASE_URL to the address people reach it at.
 services:
   trckable:
-    image: ghcr.io/trckable/trckable:0.12.0
+    image: ghcr.io/trckable/trckable:0.12.1
     build:
       context: ..
       dockerfile: deploy/Dockerfile
