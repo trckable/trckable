@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -212,11 +213,11 @@ func TestANewRuleRemovesWhatItRulesOut(t *testing.T) {
 
 type judged struct {
 	says  func(mentions.Item) (bool, error)
-	asked int
+	asked atomic.Int64 // the finders ask side by side
 }
 
 func (j *judged) About(_ context.Context, _ mentions.Subject, it mentions.Item) (bool, error) {
-	j.asked++
+	j.asked.Add(1)
 	return j.says(it)
 }
 
@@ -270,8 +271,8 @@ func TestTheJudgeIsNotAskedAboutWhatDidNotMatch(t *testing.T) {
 	j := &judged{says: func(mentions.Item) (bool, error) { return true, nil }}
 	r.f.judge = j
 	r.f.round(context.Background())
-	if j.asked != 0 || len(r.all(t)) != 0 {
-		t.Fatalf("asked %d, kept %d", j.asked, len(r.all(t)))
+	if j.asked.Load() != 0 || len(r.all(t)) != 0 {
+		t.Fatalf("asked %d, kept %d", j.asked.Load(), len(r.all(t)))
 	}
 }
 
