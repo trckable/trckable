@@ -128,4 +128,15 @@ describe('where a daily line begins', () => {
     expect(curves([9, 9, 9, 9, 9])).toBe(4)
     vi.unstubAllGlobals()
   })
+  it('writes $0 once when nothing was sold', () => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+    const c = { ...chart([null, null, null]), bucket: 'day', points: [0, 0, 0].map((v, i) => point(i, v)) } as ChartIn
+    const clean = { revenue: false, payments: false, usual: false, notes: false, axis: (n: number) => `$${Math.round(n / 100)}`, people: [9, 9, 9], dates: [1, 2, 3].map((d) => `2026-12-0${d}T00:00`) }
+    const host = document.createElement('div')
+    const root = createRoot(host)
+    act(() => root.render(<HeroChart c={c} at={null} onAt={() => {}} clean={clean} />))
+    expect([...host.querySelectorAll('text')].filter((t) => t.textContent === '$0')).toHaveLength(1)
+    act(() => root.unmount())
+    vi.unstubAllGlobals()
+  })
 })
