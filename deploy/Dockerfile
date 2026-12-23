@@ -33,8 +33,9 @@ COPY server/ ./server/
 COPY --from=web /src/server/internal/web/dist/ ./server/internal/web/dist/
 COPY VERSION ./
 ARG VERSION=
+# --gc-sections leaves out the parts of DuckDB nothing calls.
 RUN V=${VERSION:-$(cat VERSION)} && cd server && CGO_ENABLED=1 go build -trimpath -tags netgo,osusergo \
-      -ldflags="-s -w -linkmode external -extldflags=-static -X github.com/trckable/trckable/server/internal/server.Version=$V" \
+      -ldflags="-s -w -linkmode external '-extldflags=-static -Wl,--gc-sections' -X github.com/trckable/trckable/server/internal/server.Version=$V" \
       -o /out/trckabled ./cmd/trckabled \
  && mkdir -p /out/data
 
