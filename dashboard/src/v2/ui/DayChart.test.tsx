@@ -2,6 +2,7 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { describe, expect, it, vi } from 'vitest'
+import { firstData } from './ChartMarks'
 import { HeroChart, type ChartIn, type ChartPoint } from './DayChart'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -99,5 +100,32 @@ describe('a finger on the clean chart', () => {
     expect(seen).toHaveLength(2)
     expect(seen[0]).not.toBeNull()
     expect(seen[1]).toBe(4) // just past the end of the line: still the last point
+  })
+})
+
+describe('where a daily line begins', () => {
+  const sales = [0, 0, 0, 0, 110, 0]
+  it('starts with the first visitors, so a day without a sale is a 0', () => {
+    expect(firstData('day', sales, [30, 28, 31, 25, 40, 22])).toBe(0)
+    expect(firstData('day', sales, [0, 0, 31, 25, 40, 22])).toBe(2)
+  })
+  it('never hides a sale made before anybody was counted', () => {
+    expect(firstData('day', sales, [0, 0, 0, 0, 0, 22])).toBe(4)
+  })
+  it('draws the money line from there', () => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+    const c = { ...chart([null, null, null, null, null]), bucket: 'day', points: [0, 0, 0, 0, 110].map((v, i) => point(i, v)) } as ChartIn
+    const clean = { revenue: false, payments: false, usual: false, notes: false, dates: [1, 2, 3, 4, 5].map((d) => `2026-12-0${d}T00:00`) }
+    const curves = (people?: number[]) => {
+      const host = document.createElement('div')
+      const root = createRoot(host)
+      act(() => root.render(<HeroChart c={c} at={null} onAt={() => {}} clean={{ ...clean, people }} />))
+      const n = host.querySelector('path[stroke="var(--mk-lime)"]')?.getAttribute('d')?.match(/C/g)?.length ?? 0
+      act(() => root.unmount())
+      return n
+    }
+    expect(curves(undefined)).toBe(0)
+    expect(curves([9, 9, 9, 9, 9])).toBe(4)
+    vi.unstubAllGlobals()
   })
 })
