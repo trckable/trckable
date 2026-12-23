@@ -127,6 +127,13 @@ for (const p of PROVIDERS) {
     // Settings says so too, and the Revenue module is on.
     await openSettings(page, site, 'payments')
     await expect(page.locator('#payments')).toContainText(`1 provider connected · ${sc.expect.length} payment${sc.expect.length === 1 ? '' : 's'} recorded`, { timeout: 20_000 })
+    // On a phone the connected row stays inside the page, however long its line is.
+    await page.setViewportSize({ width: 390, height: 844 })
+    const line = page.locator('#payments .conn-text')
+    await expect(line).toBeVisible()
+    await line.evaluate((el) => el.append(' and a line that is far too long for a phone, to the very end'))
+    expect(await page.locator('#payments .pay-group').first().evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
+    expect(await page.locator('#payments .conn').evaluate((el) => el.getBoundingClientRect().right <= el.closest('#payments')!.getBoundingClientRect().right + 1)).toBe(true)
     const mods = (await (await page.request.get(`${API}/api/v1/sites/${site.id}/modules`, { headers: H })).json()) as { modules: { id: string; enabled: boolean }[] }
     expect(mods.modules.find((m) => m.id === 'revenue')?.enabled).toBe(true)
   })
