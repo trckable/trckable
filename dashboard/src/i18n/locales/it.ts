@@ -195,9 +195,6 @@ export default {
   'crawlers.folded': (n: string) => `${n} accessi contati senza la loro pagina (uso corretto)`,
 
   // header
-  'header.ask': 'Peek',
-  'header.askTitle': (key: string) => `Peek (${key})`,
-  'header.filter': 'Filtro',
   'domains.label': 'Dominio',
   'domains.all': 'Tutti',
   'domains.allDomains': 'Tutti i domini',
@@ -205,15 +202,6 @@ export default {
   'domains.search': 'Cerca dominio',
   'domains.noMatch': (q: string) => `Nessun dominio corrisponde a «${q}».`,
   'domains.visitors': (host: string, n: string) => `${host}: ${n} persone in questo periodo`,
-  'header.settingsFor': (domain: string) => `Impostazioni di ${domain}`,
-  'header.previous': 'Periodo precedente',
-  'header.next': 'Periodo successivo',
-  'header.cmpTag.previous': 'vs prima',
-  'header.cmpTag.year': 'vs anno scorso',
-  'header.cmpTag.custom': 'vs altro',
-  'header.collapse': 'Comprimi',
-  'header.expand': 'Espandi',
-  'header.filterNote': (n: number) => `· ${count(n, 'filtro', 'filtri')}`,
 
   // exclude
   'exclude.leave': 'Escludi questo browser',
@@ -286,7 +274,6 @@ export default {
   // create
 
   // header
-  'header.filterCount': (n: number) => `Filtro, ${n} attivo/i`,
   'header.row.add': 'Aggiungi un filtro',
   'header.row.active': 'Filtri attivi',
   'header.row.is': 'è',
@@ -308,11 +295,7 @@ export default {
   // create
 
   // live
-  'live.entry.switchLabel': 'Vista',
   'live.entry.live': 'Live',
-  'live.entry.data': 'Dati',
-  'live.entry.switchTitle': (key: string) => `Live mostra il sito in questo momento; Dati mostra il periodo (${key})`,
-  'live.entry.liveOnline': (n: number) => (n === 1 ? 'Live, 1 persona online' : `Live, ${n.toLocaleString()} online`),
   'live.entry.onlineNow': 'Online ora',
 
   // milestones
@@ -2308,7 +2291,6 @@ export default {
   'verified.mixedPayments': 'Non conteggiato: include ricavi inseriti a mano o di un secondo fornitore',
   'badgelink.label': 'Il badge porta a',
   'badgelink.home': 'trckable.com',
-  'live.entry.briefing': 'Briefing',
 
   // the walkthrough screens (v2)
   'v2.today': 'Oggi',

@@ -10,52 +10,6 @@
 }
 /* Squeezed, the site's name gives way first (it ends in …), never the
    period or the buttons. */
-
-.header.quiet > .header-tools.quiet {
-  flex: 1 1 0;
-  min-width: 0;
-  margin-left: 0;
-  gap: 4px;
-}
-.header-tools.quiet > * {
-  flex: none;
-}
-.header-tools.quiet > .spacer {
-  flex: 1 1 0;
-  min-width: 0;
-  display: block;
-}
-.header-tools.quiet .btn {
-  height: var(--hdr-h);
-}
-.header-tools.quiet .btn.ghost {
-  color: var(--text-2);
-  padding: 0 10px;
-  gap: 6px;
-}
-.header-tools.quiet .btn.ghost:hover,
-.header-tools.quiet .btn.ghost[aria-expanded='true'] {
-  color: var(--text);
-  background: var(--surface-2);
-}
-.header-tools.quiet .btn.icon.ghost {
-  width: var(--hdr-h);
-  padding: 0;
-}
-.header-tools.quiet .btn.ask {
-  width: auto;
-}
-.header-tools.quiet .btn.ask .kbd {
-  display: inline;
-}
-.header-tools.quiet .more {
-  position: relative;
-}
-.header-tools.quiet .more-menu {
-  top: 44px;
-  right: 0;
-  z-index: 40;
-}
 /* The Create menu has no button of its own: it opens under ⋯, from its key
    or ⋯'s Create item (features/create). */
 .header.quiet {
@@ -75,17 +29,6 @@
     display: none;
   }
 }
-@media (max-width: 960px) {
-  .header-tools.quiet .btn.ask .ask-label,
-  .header-tools.quiet .btn.ask .kbd {
-    display: none;
-  }
-  .header-tools.quiet .btn.ask {
-    min-width: 36px;
-    padding: 0 9px;
-    justify-content: center;
-  }
-}
 
 /* Phone: the arrows go (← → and the calendar sheet step instead), the period
    shows its short form with ⌄, and the site gives up width first. */
@@ -94,24 +37,6 @@
     gap: 4px;
   }
   /* The tools take what they need; the site the rest, down to its mark. */
-  
-  
-  .header.quiet > .header-tools.quiet {
-    flex: 0 0 auto;
-    gap: 2px;
-  }
-  .header-tools.quiet > .spacer {
-    display: none;
-  }
-  .header-tools.quiet .btn.ask {
-    display: inline-flex;
-  }
-  .header-tools.quiet .btn.ask,
-  .header-tools.quiet .btn.icon.ghost {
-    width: 30px;
-    min-width: 30px;
-    padding: 0;
-  }
 }
 
 /* The site and its settings are one hairline card: the name and ⌄, a thin
@@ -119,9 +44,6 @@
    capsules of the row under it (ControlRow.css); a phone has its own sizes. */
 
 /* The switcher hangs a little under the card (a phone has its own sheet). */
-@media (min-width: 641px) {
-  
-}
 
 /* ---- The second row: what the numbers are ----------------------------------
    Live/Data on the left, the two capsules (ControlRow.css) on the right. One
@@ -133,21 +55,7 @@
   min-height: 40px;
   margin-top: -8px;
 }
-.subbar .view-switch {
-  margin: 0;
-  flex: none;
-}
 /* A desktop has Live/Data in the header's right group, as tall as the site's card (--hdr-h), with its corner. */
-.header-tools .view-switch {
-  border-radius: 12px;
-}
-.header-tools .view-switch .view-pill,
-.header-tools .view-switch button {
-  border-radius: 8px;
-}
-.header-tools .view-switch button {
-  height: calc(var(--hdr-h) - 8px);
-}
 /* A shared link on a desktop has this row in the header's own row. */
 .header > .subbar {
   order: 3;
@@ -190,46 +98,16 @@ html {
 
 .hdr-band .header.quiet .site-zone .btn.site-btn:hover,
 .hdr-band .header.quiet .site-zone .btn.site-btn[aria-expanded='true'],
-.hdr-band .site-zone .btn.gear:hover,
-.hdr-band .header-tools.quiet .btn.ghost:hover,
-.hdr-band .header-tools.quiet .btn.ghost[aria-expanded='true'] {
+.hdr-band .site-zone .btn.gear:hover {
   background: color-mix(in srgb, var(--text) 7%, transparent);
 }
 /* Ask, the bell and the avatar: no outline of their own. */
-.hdr-band .header-tools.quiet .btn,
-.hdr-band .header-tools.quiet .btn.account-btn {
-  border: 0;
-  box-shadow: none;
-  outline-color: transparent;
-}
-.hdr-band .header-tools.quiet .btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
 .hdr-band .account-btn .avatar {
   box-shadow: none;
   border: 0;
 }
-.hdr-band .view-switch {
-  border-color: transparent;
-  background: transparent;
-}
 
 /* Peek: its key is dim text, not a box. */
-.hdr-band .header-tools.quiet .btn.ask .kbd {
-  border: 0;
-  padding: 0;
-  font-size: 12px;
-  color: var(--text-3);
-}
 
 /* The breadcrumb: a muted slash before the site, plain text, no boxes. */
-
-@media (min-width: 641px) {
-  
-}
-
-@media (max-width: 640px) {
-  
-}
 

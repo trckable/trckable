@@ -201,9 +201,6 @@ export default {
   'crawlers.folded': (n: string) => `${n} accesos contados sin su página (uso razonable)`,
 
   // header
-  'header.ask': 'Peek',
-  'header.askTitle': (key: string) => `Peek (${key})`,
-  'header.filter': 'Filtro',
   'domains.label': 'Dominio',
   'domains.all': 'Todos',
   'domains.allDomains': 'Todos los dominios',
@@ -211,15 +208,6 @@ export default {
   'domains.search': 'Buscar dominio',
   'domains.noMatch': (q: string) => `Ningún dominio coincide con «${q}».`,
   'domains.visitors': (host: string, n: string) => `${host}: ${n} personas en este periodo`,
-  'header.settingsFor': (domain: string) => `Ajustes de ${domain}`,
-  'header.previous': 'Periodo anterior',
-  'header.next': 'Periodo siguiente',
-  'header.cmpTag.previous': 'vs antes',
-  'header.cmpTag.year': 'vs año pasado',
-  'header.cmpTag.custom': 'vs otro',
-  'header.collapse': 'Contraer',
-  'header.expand': 'Expandir',
-  'header.filterNote': (n: number) => `· ${n} ${n === 1 ? 'filtro' : 'filtros'}`,
 
   // exclude
   'exclude.leave': 'Excluir este navegador',
@@ -292,7 +280,6 @@ export default {
   // create
 
   // header
-  'header.filterCount': (n: number) => `Filtro, ${n} activo(s)`,
   'header.row.add': 'Añadir un filtro',
   'header.row.active': 'Filtros activos',
   'header.row.is': 'es',
@@ -314,11 +301,7 @@ export default {
   // create
 
   // live
-  'live.entry.switchLabel': 'Vista',
   'live.entry.live': 'En vivo',
-  'live.entry.data': 'Datos',
-  'live.entry.switchTitle': (key: string) => `En vivo muestra el sitio ahora mismo; Datos muestra el periodo (${key})`,
-  'live.entry.liveOnline': (n: number) => (n === 1 ? 'En vivo, 1 persona en línea' : `En vivo, ${n.toLocaleString()} en línea`),
   'live.entry.onlineNow': 'En línea ahora',
 
   // milestones
@@ -2314,7 +2297,6 @@ export default {
   'verified.mixedPayments': 'No se cuenta: incluye ingresos escritos a mano o de un segundo proveedor',
   'badgelink.label': 'La insignia enlaza a',
   'badgelink.home': 'trckable.com',
-  'live.entry.briefing': 'Briefing',
 
   // the walkthrough screens (v2)
   'v2.today': 'Hoy',
