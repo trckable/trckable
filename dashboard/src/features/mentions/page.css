@@ -625,16 +625,6 @@
 .mp-tiplist .num {
   flex: none;
 }
-.mp-talked {
-  margin-left: 8px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
 @media (max-width: 640px) {
   .mp-hero-main {
     grid-template-columns: auto minmax(0, 1fr);

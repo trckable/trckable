@@ -777,7 +777,6 @@ export default {
   'error.code.dodo_unreachable': 'Impossibile raggiungere Dodo Payments. Riprova tra un minuto.',
 
   // dates
-  'pageName.home': 'Home',
   'dates.period.now': 'Ora',
   'dates.period.today': 'Oggi',
   'dates.period.yesterday': 'Ieri',
@@ -2258,7 +2257,6 @@ export default {
   'mentionsPage.sample': 'Un esempio',
   'mentionsPage.sampleTag': 'esempio',
   'mentionsPage.sampleTitle': 'Show HN: Il tuo prodotto, analytics rispettosi della privacy',
-  'mentionsPage.talked': 'Se ne parla',
   'mentionsPage.all30': 'Tutte le menzioni',
   'mentionsPage.pinMany': (n: number) => `${count(n, 'menzione', 'menzioni')} in questo giorno`,
   'mentionsPage.pinsGroup': 'Menzioni sul grafico',
@@ -2309,7 +2307,6 @@ export default {
   'verified.checked': (when: string) => `Ultimo controllo ${when}`,
   'verified.badge': (what: string) => `${what}: confrontato con la fonte stessa`,
   'verified.mixedPayments': 'Non conteggiato: include ricavi inseriti a mano o di un secondo fornitore',
-  'verified.seal': 'Verificato da trckable',
   'badgelink.label': 'Il badge porta a',
   'badgelink.home': 'trckable.com',
   'live.entry.briefing': 'Briefing',

@@ -770,7 +770,6 @@ export default {
   'error.code.dodo_unreachable': 'Dodo Payments was niet te bereiken. Probeer het over een minuut opnieuw.',
 
   // dates
-  'pageName.home': 'Home',
   'dates.period.now': 'Nu',
   'dates.period.today': 'Vandaag',
   'dates.period.yesterday': 'Gisteren',
@@ -2258,7 +2257,6 @@ export default {
   'mentionsPage.sample': 'Een voorbeeld',
   'mentionsPage.sampleTag': 'voorbeeld',
   'mentionsPage.sampleTitle': 'Show HN: Jouw product, privacyvriendelijke analytics',
-  'mentionsPage.talked': 'Besproken',
   'mentionsPage.all30': 'Alle vermeldingen',
   'mentionsPage.pinMany': (n: number) => `${count(n, 'vermelding', 'vermeldingen')} op deze dag`,
   'mentionsPage.pinsGroup': 'Vermeldingen in de grafiek',
@@ -2309,7 +2307,6 @@ export default {
   'verified.checked': (when: string) => `Laatst gecontroleerd ${when}`,
   'verified.badge': (what: string) => `${what}: vergeleken met de bron zelf`,
   'verified.mixedPayments': 'Niet meegeteld: bevat met de hand ingevoerde omzet of die van een tweede aanbieder',
-  'verified.seal': 'Geverifieerd door trckable',
   'badgelink.label': 'Badge linkt naar',
   'badgelink.home': 'trckable.com',
   'live.entry.briefing': 'Briefing',

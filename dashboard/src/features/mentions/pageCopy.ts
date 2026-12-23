@@ -53,7 +53,6 @@ export const page = defineCopy('mentionsPage', {
   sampleTag: 'sample',
   sampleTitle: 'Show HN: Your product, privacy-friendly analytics',
   // Elsewhere
-  talked: 'Talked about',
   all30: 'All mentions',
   pin: (title: string, visitors: number) => `${title}: ${count(visitors, 'person', 'people')}`,
   pinMany: (n: number) => `${count(n, 'mention', 'mentions')} on this day`,

@@ -780,7 +780,6 @@ export default {
   'error.code.dodo_unreachable': 'Dodo Payments war nicht erreichbar. Versuche es in einer Minute noch einmal.',
 
   // dates
-  'pageName.home': 'Startseite',
   'dates.period.now': 'Jetzt',
   'dates.period.today': 'Heute',
   'dates.period.yesterday': 'Gestern',
@@ -2261,7 +2260,6 @@ export default {
   'mentionsPage.sample': 'Ein Beispiel',
   'mentionsPage.sampleTag': 'Beispiel',
   'mentionsPage.sampleTitle': 'Show HN: Dein Produkt, datenschutzfreundliche Analytics',
-  'mentionsPage.talked': 'Im Gespräch',
   'mentionsPage.all30': 'Alle Erwähnungen',
   'mentionsPage.pinMany': (n: number) => `${count(n, 'Erwähnung', 'Erwähnungen')} an diesem Tag`,
   'mentionsPage.pinsGroup': 'Erwähnungen im Diagramm',
@@ -2312,7 +2310,6 @@ export default {
   'verified.checked': (when: string) => `Zuletzt geprüft ${when}`,
   'verified.badge': (what: string) => `${what}: mit der Quelle selbst abgeglichen`,
   'verified.mixedPayments': 'Nicht gezählt: enthält von Hand eingetragene Einnahmen oder die eines zweiten Anbieters',
-  'verified.seal': 'Von trckable geprüft',
   'badgelink.label': 'Das Abzeichen führt zu',
   'badgelink.home': 'trckable.com',
   'live.entry.briefing': 'Briefing',
