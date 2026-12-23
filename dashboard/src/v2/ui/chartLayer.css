@@ -20,19 +20,10 @@
 /* A line that only says what a label is must not take the pointer from it (a nudged label can end up under its own line). */
 .mk .chlay-in .mp-tip:not(.kept),.mk .chlay-in .sm-tip,.mk .chlay-in .moment-tip{pointer-events:none}
 
-/* The stretches above or below usual glow a little, so the eye goes there first. */
-.chart .chhot{filter:drop-shadow(0 0 5px currentColor)}
-.chart .chhot[stroke*=lime]{color:color-mix(in srgb,var(--mk-lime) 55%,transparent)}
-.chart .chhot[stroke*=red]{color:color-mix(in srgb,var(--mk-red) 50%,transparent)}
-
-/* What the plot shows (people, the outcome's bars, the faces), named in its top right corner; it has no height of its own. */
-.mk .chout{position:absolute;top:2px;left:36px;z-index:1;display:flex;gap:var(--mk-s3);font-size:12px;white-space:nowrap;color:var(--mk-muted);pointer-events:none}
-.mk .chout span{display:inline-flex;align-items:center;gap:6px}
-.mk .chout span::before{content:'';flex:none}
-.mk .chout [data-mark=line]::before{width:14px;border-top:2px solid var(--mk-text);opacity:.55}
-.mk .chout [data-mark=bar]::before{width:8px;height:10px;border-radius:2px;background:var(--mk-amber);opacity:.6}
-.mk .chout [data-mark=bar][data-kind=views]::before{background:var(--mk-text);opacity:.2}
-.mk .chout [data-mark=face]::before{width:10px;height:10px;border-radius:50%;background:var(--mk-card2);border:1px solid var(--mk-amber)}
-@container (--pane-max-600){.mk .chout{gap:8px;font-size:11px;left:8px;top:24px}}
 /* A face's disc, under the drawn face. */
 .mk .chface-bg{fill:var(--mk-card2)}
+
+/* The chart's wrap and plot: the plot is the box the tip and the layer are placed in. A series' name sits on a halo of the card's colour, so a line that passes behind it never runs through the letters. */
+.mk .chwrap { margin-top: var(--mk-s4); }
+.mk .chplot { position: relative; }
+.mk .chplot text.lbl-halo { paint-order: stroke; stroke: var(--mk-card); stroke-width: 4px; stroke-linejoin: round; }

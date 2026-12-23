@@ -36,7 +36,6 @@
 .mk .up .rng b{background:var(--mk-lime)}
 .mk .dn .v{color:var(--mk-red)}
 .mk .dn .rng b{background:var(--mk-red)}
-.mk .ch-top{display:flex;align-items:center;gap:10px;font-weight:600;min-height:28px}
 .mk .mk-quiet{color:var(--mk-muted);font-weight:500;font-size:13px}
 .mk svg text{font-family:inherit;font-variant-numeric:tabular-nums}
 .mk #chart{width:100%;height:290px;display:block;cursor:crosshair}
@@ -160,7 +159,6 @@
 .mk .moments{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
 .mk .mom{font-size:13px;color:var(--mk-lime);border:1px solid var(--mk-limeL);background:var(--mk-limeF);border-radius:999px;padding:3px 11px}
 .mk .mline{color:var(--mk-muted);font-size:13px}
-.mk .hero .ch-top{margin-top:14px;min-height:20px}
 .mk .hero .chart{height:250px}
 .mk .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--mk-line);margin:8px -28px 0}
 .mk .deep{margin-left:auto;color:var(--mk-muted);font-size:13px;padding:2px 9px;border-radius:8px;white-space:nowrap;margin-top:-2px}
@@ -332,7 +330,6 @@ html:has(.mk),body:has(.mk){overflow-x:clip}
 .mk .brief,.mk .cards{gap:var(--mk-s4);--brief-gap:var(--mk-s4)}
 .mk .hero{padding:var(--mk-s6) var(--mk-s6) var(--mk-s2)}
 .mk .facts{margin:var(--mk-s2) calc(var(--mk-s6) * -1) 0}
-.mk .hero .ch-top{margin-top:var(--mk-s4)}
 .mk .act{padding:var(--mk-s4) var(--mk-s5);gap:var(--mk-s4)}
 .mk .lhead{padding:var(--mk-s5) var(--mk-s5) 0}
 .mk .lfig{padding:var(--mk-s4) var(--mk-s5) 0}
@@ -460,8 +457,6 @@ html:has(.mk),body:has(.mk){overflow-x:clip}
 .mk .chips .focus{height:32px}
 .mk .brief{gap:var(--mk-s3);--brief-gap:var(--mk-s3)}
 .mk .hero{padding:var(--mk-s5) var(--mk-s4) var(--mk-s4);border-radius:24px}
-.mk .hero .ch-top{margin-top:var(--mk-s4);min-height:44px;align-items:flex-start}
-.mk #chNote{font-size:15px;color:var(--mk-text);font-weight:600;line-height:1.3}
 .mk #chart, .mk .hero .chart, .mk .chart{height:168px;touch-action:pan-y}
 .mk .facts{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:var(--mk-s2);margin:var(--mk-s4) calc(var(--mk-s4) * -1) 0;padding:0 var(--mk-s4) var(--mk-s1);border-top:0;scroll-padding:0 var(--mk-s4);scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .mk .facts::-webkit-scrollbar{display:none}
@@ -587,8 +582,6 @@ html:has(.mk),body:has(.mk){overflow-x:clip}
 .mk .hd .pill #perTxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .mk .hd .mk-seg button{padding:0 var(--mk-s2)}
 }
-.mk .nbtn{margin-left:var(--mk-s3)}
-.mk .hero .ch-top{display:flex;align-items:center;justify-content:space-between}
 .mk .bdot{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:var(--mk-lime);color:var(--mk-on-lime);font-size:12px;font-style:normal;font-weight:700;display:grid;place-items:center;padding:0 4px;line-height:1}
 .mk .ib.bell{position:relative}
 /* A row's ⋯ at its right: shown on hover or focus, always where there is no hover (a phone). Its choices open right under the row. */
@@ -809,12 +802,6 @@ body:has(.mk-menu.on) .tabbar{visibility:hidden}
 .mk .ldots i.on{background:var(--mk-lime)}
 @container (--pane-min-601){
 .mk .chwrap{position:relative;margin-top:var(--mk-s2)}
-.mk .chwrap .ch-top{justify-content:space-between;align-items:center;gap:var(--mk-s3);margin:0 0 var(--mk-s1);min-height:28px;padding-left:44px}
-.mk .chwrap #chCall{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;font-weight:500;color:var(--mk-muted)}
-.mk .chwrap #chCall:empty{display:none}
-.mk .chwrap .ch-top:has(#chCall:not(:empty)) #chNote{flex:0 1 auto}
-.mk .chwrap #chNote{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mk .chwrap .ch-top>:not(#chNote):not(#chCall){flex:none}
 .mk .hero .chart, .mk #chart, .mk .chart{height:180px}
 .mk .chwrap #chart{height:270px}
 .mk .hero{padding-bottom:0}
@@ -888,8 +875,6 @@ body:has(#xscrim.on) .mk .xscrim:has(+ .cd){background:color-mix(in srgb,var(--m
 .mk .mom{border:0;background:none;padding:0;height:auto;min-height:0;font-size:12px;color:var(--mk-lime)}
 .mk .mline{display:none}
 .mk .chwrap{margin-top:var(--mk-s3)}
-.mk .chwrap .ch-top{margin:0 0 var(--mk-s1);min-height:16px;align-items:flex-start}
-.mk #chNote{font-size:12px;color:var(--mk-muted);font-weight:500;line-height:1.3}
 .mk #chart, .mk .hero .chart, .mk .chart{height:120px}
 .mk .chwrap #chart{height:140px}
 .mk .facts{display:grid;grid-template-columns:1fr 1fr;gap:var(--mk-s4);margin:var(--mk-s4) 0 0;padding:0;border:0;overflow:visible}
@@ -1062,10 +1047,6 @@ body:has(#xscrim.on) .mk .xscrim:has(+ .cd){background:color-mix(in srgb,var(--m
 /* Round 11: the phone hero and the chart header, as the walkthrough has them. */
 @container (--pane-max-600){
  .mk .chwrap{margin-top:var(--mk-s3)}
- .mk .chwrap .ch-top{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:var(--mk-s2);margin:0;min-height:32px}
- .mk .chwrap #chNote{flex:1 1 auto;min-width:0;font-size:12px;font-weight:500;color:var(--mk-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- .mk .chwrap .nbtn{flex:none;margin:0;height:28px;padding:0 var(--mk-s3);border:1px solid var(--mk-line);border-radius:999px;font-size:12px;color:var(--mk-muted);position:relative}
- .mk .chwrap .nbtn::after{content:"";position:absolute;inset:-8px -4px}
  .mk .chwrap .chart{display:block;margin:0}
 }
 
@@ -1076,7 +1057,6 @@ body:has(#xscrim.on) .mk .xscrim:has(+ .cd){background:color-mix(in srgb,var(--m
  .mk .hd .account-btn{margin-left:0}
  .mk .hd .bellw .ib.bell,.mk .hd .account-btn{width:44px;height:44px}
  .mk .chwrap{margin-top:var(--mk-s3)}
- .mk .chwrap .nbtn{margin-left:auto}
 }
 
 /* The person's menu in the page header is today's account menu (components/AccountMenu), kept as it is: it hangs from the

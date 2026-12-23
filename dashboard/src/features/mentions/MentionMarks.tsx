@@ -13,7 +13,6 @@ import { page } from './pageCopy'
 import { safeURL } from './model'
 import { periodFor } from './periodFor'
 import { SourceMark } from './SourceMark'
-import { useLit } from './lit'
 import { useMentions } from './useMentions'
 import './page.css'
 
@@ -63,7 +62,6 @@ export default function MentionMarks({ g, site, labels, bucket, taken }: { g: Ch
     }
     return [...by].sort((a, b) => a[0] - b[0])
   }, [got, labels, bucket, site.timezone])
-  const lit = useLit()
   const [shown, setShown] = useState<number | null>(null)
   const [kept, setKept] = useState<number | null>(null)
   const id = useId()
@@ -92,7 +90,7 @@ export default function MentionMarks({ g, site, labels, bucket, taken }: { g: Ch
         <button
           key={i}
           type="button"
-          className={'mp-pin' + (list.length > 1 ? ' many' : '') + (lit ? ' lit' : '')}
+          className={'mp-pin' + (list.length > 1 ? ' many' : '')}
           style={{ left: `clamp(11px, ${clear(g.x(i), taken, 36)}px, calc(100% - 11px))`, top }}
           data-rv={g.x(i)}
           aria-label={list.length > 1 ? page.pinMany(list.length) : page.pin(titleOf(list[0]), list[0].visitors)}

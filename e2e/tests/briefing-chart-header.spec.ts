@@ -1,4 +1,4 @@
-// The chart header on What changed: the line of words and the moments' labels
+// The chart on the one page: the chart's labels and the moments' markers
 // are each their own box, none on top of another, on a quiet site and a busy one, on a wide screen and a phone.
 import { expect, test, type Page } from './fixtures'
 import { execFileSync } from 'node:child_process'
@@ -44,7 +44,7 @@ test.beforeAll(async () => {
 
 type Box = { name: string; x: number; y: number; w: number; h: number }
 
-// Every box that should stand alone: the words and each label inside the chart.
+// Every box that should stand alone: each label inside the chart and each moment's marker.
 async function boxes(page: Page): Promise<Box[]> {
   return page.evaluate(() => {
     const out: Box[] = []
@@ -52,8 +52,6 @@ async function boxes(page: Page): Promise<Box[]> {
       const r = el.getBoundingClientRect()
       if (r.width > 0 && r.height > 0) out.push({ name, x: r.x, y: r.y, w: r.width, h: r.height })
     }
-    const note = document.querySelector('#chNote')
-    if (note) add('note', note)
     document.querySelectorAll('svg#chart text').forEach((el) => add(`label: ${el.textContent?.trim()}`, el))
     document.querySelectorAll('.chwrap .moment-mark').forEach((el, i) => add(`mark ${i}`, el))
     return out

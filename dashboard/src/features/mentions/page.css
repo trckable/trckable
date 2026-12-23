@@ -522,9 +522,6 @@
   border-radius: 8px;
   box-shadow: 0 0 0 2px var(--surface);
 }
-.mp-pin.lit .mention-mark {
-  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
-}
 .mp-n {
   position: absolute;
   top: -6px;
@@ -540,35 +537,6 @@
   font-weight: 700;
   line-height: 16px;
   text-align: center;
-}
-.mp-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 28px;
-  padding: 0 10px 0 4px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: none;
-  color: var(--text-2);
-  font: inherit;
-  font-size: 12.5px;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.mp-chip:hover {
-  border-color: var(--accent);
-  color: var(--text);
-}
-.mp-chip .mention-mark {
-  width: 18px;
-  height: 18px;
-  border-radius: 5px;
-}
-@media (max-width: 640px) {
-  .mp-chip {
-    min-height: 44px;
-  }
 }
 .mp-tip {
   position: absolute;
@@ -673,8 +641,3 @@
 .mentions-rules { display: grid; gap: 12px; margin-top: 16px; }
 .mentions-rules h4 { margin: 0; }
 .mentions-rule { display: grid; gap: 6px; }
-
-/* Inside the Explore sheet the chip stays borderless, as the sheet's old button reset drew it. */
-.mk .mp-chip {
-  border: 0;
-}

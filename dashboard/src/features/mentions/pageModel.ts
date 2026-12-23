@@ -6,7 +6,7 @@ export type Filter = 'all' | Source
 export const FILTERS: Filter[] = ['all', 'ref', 'hn', 'ph', 'news']
 
 /** A mention younger than this is "talked about now". */
-export const FRESH = 24 * 3600
+const FRESH = 24 * 3600
 
 export const filterOf = (list: Mention[], f: Filter): Mention[] => (f === 'all' ? list : list.filter((m) => m.source === f))
 

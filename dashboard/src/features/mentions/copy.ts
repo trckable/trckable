@@ -7,7 +7,6 @@ import { count } from '../../i18n/helpers'
 
 export const copy = defineCopy('mentions', {
   title: 'Mentions',
-  chipCount: (n: number) => `Mentions · ${n}`,
   tabCount: (n: number) => `Mentions ${n}`,
   jumpTag: (name: string, n: number) => `${name} mention · +${n}`,
   name: { hn: 'Hacker News', ph: 'Product Hunt', news: 'News & blogs', ref: 'Confirmed pages' },
