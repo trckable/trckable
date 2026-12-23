@@ -10,6 +10,25 @@ under Unreleased, into the release section.
 
 ## Unreleased
 
+## 0.12.0 (23 Dec 2026)
+
+- The chart's hover card is easier to read: the change as a tag, a bar against the same day before, and icons for signups and sales.
+- The chart's hover card waits for the mouse: point at a day, move to the card and click it to open that day.
+- Explore's chart writes money in your currency: with Money chosen, its scale showed cents, so $2,500 read as 250k.
+- The Money chart writes $0 once on its scale when nothing was sold; it was there twice.
+- Explore's Money and Signed up charts draw the days without a sale or a signup as 0, from the first day with visitors; they were left empty before.
+- Hover over Explore's chart for that hour or day, and click it to see where those people came from, their countries, pages and devices.
+- The shortcuts list says Explore where it said Briefing, and no longer lists the Replay key, which did nothing.
+- Customers are a tab of Explore's Goals card: the five who paid most. A click opens that customer, and Details lists everyone.
+- Explore's numbers keep their size on a site with only two or three of them, instead of stretching across the page.
+- Explore is one page: four numbers, a chart and four cards with tabs. Click a row to filter everything, Details for the full list (with a world map for countries and cities), More for the other tables. Every old address still opens the right table.
+- The Explore button always opens the one page, notes work there on a site without a visit yet, and on a phone the date button is clear of the header.
+- One sentence above Explore's numbers says the change most worth knowing, and says nothing when there is none.
+- The funnel editor removes any step, the suggested ones too, while two are left, and steps you add are kept when you save the funnel.
+- Explore is one page: "See it in Explore" from a busy moment, and old What changed links, open it with the moment marked on the chart.
+- The server's and the dashboard's packages are up to date.
+- The Wrapped chip in the header has the same size and look as the Share and Search buttons.
+
 ## 0.11.0 (16 Dec 2026)
 
 - The Add a site dialog is shorter, 620 px instead of 680 px, with less empty space; every step and every install tab still fits without scrolling.
