@@ -32,7 +32,7 @@ describe('an address lands on the right thing', () => {
     ['hours', 'window'],
     ['regions', 'window'],
   ] as const)('%s is the %s', (tab, where) => {
-    expect(landing(tab as Tab)).toBe(where)
+    expect(landing(tab)).toBe(where)
   })
 
   it("Google's old Search is the Keyword tab", () => {
@@ -41,7 +41,7 @@ describe('an address lands on the right thing', () => {
 
   it('every table of every card lands on its card or in the window, never on the page', () => {
     for (const t of [...Object.values(MORE).flat(), ...CHART_MORE]) expect(landing(t)).toBe('window')
-    for (const c of CARDS) for (const t of c.tabs) if (t !== 'keyword') expect(landing(t as Tab)).toBe('card')
+    for (const c of CARDS) for (const t of c.tabs) if (t !== 'keyword') expect(landing(t)).toBe('card')
   })
 })
 
