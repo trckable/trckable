@@ -11,7 +11,7 @@ and revenue from your payment provider: one open-source tool for your whole team
 Cookieless, open source (AGPL-3.0) and self-hosted in one container.<br>
 Self-host it free with every feature, or let [trckable Cloud](https://cloud.trckable.com) run it.
 
-[![Version](https://img.shields.io/badge/version-0.12.0-b8ff3c?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.12.1-b8ff3c?style=flat-square)](CHANGELOG.md)
 [![License: AGPL-3.0](https://img.shields.io/badge/server-AGPL--3.0-0b0d10?style=flat-square)](LICENSE)
 [![Tracker: MIT](https://img.shields.io/badge/tracker-MIT-0b0d10?style=flat-square)](packages/trckable/LICENSE)
 [![Go](https://img.shields.io/badge/go-1.27-00ADD8?style=flat-square&logo=go&logoColor=white)](server/go.mod) <!--f:badge_tracker--><a href="https://docs.trckable.com/benchmarks/"><img src="https://img.shields.io/badge/tracker-2637_B_gzip-b8ff3c?style=flat-square" alt="Tracker size: 2637 B gzip"></a><!--/f--> <!--f:badge_memory--><a href="https://docs.trckable.com/benchmarks/"><img src="https://img.shields.io/badge/idle_memory-27_MB-b8ff3c?style=flat-square" alt="Idle memory: 27 MB"></a><!--/f-->
