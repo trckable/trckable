@@ -10,7 +10,8 @@ const SHOTS = process.env.SR_SHOTS
 const SCHEME = process.env.SR_SCHEME === 'light' ? 'light' : 'dark'
 const DOMAIN = `ring-${Date.now()}.example.org`
 
-test.use({ colorScheme: SCHEME })
+// Motion off: CI's WebKit draws without a graphics chip, and a new site's moving light left it 14 frames in 30 seconds, so a click never landed.
+test.use({ colorScheme: SCHEME, contextOptions: { reducedMotion: 'reduce' } })
 test.describe.configure({ mode: 'serial' })
 
 let cookie = ''

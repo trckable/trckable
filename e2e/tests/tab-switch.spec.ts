@@ -83,7 +83,8 @@ async function watch(page: Page) {
 }
 
 async function report(page: Page) {
-  await page.waitForFunction(() => !document.querySelector('#main .skl'), undefined, { timeout: 20_000 })
+  // Read to the end, by the same marks the frames are named with: a screen still loading here would be counted against the next switch.
+  await page.waitForFunction(() => !document.querySelector('#main .view-pane:not([hidden]) :is(.sk, .skl)'), undefined, { timeout: 20_000 })
   await page.waitForTimeout(900)
   return page.evaluate(() => {
     const w = window as unknown as { __f: string[]; __h: number[]; __cls: number; __why: string[]; __stop: () => void }
@@ -102,6 +103,8 @@ async function ready(page: Page, width: number) {
   await page.context().addCookies([{ name: 'trckable_session', value: cookie, url: API }])
   await page.goto(`${API}/${HISTORY_DOMAIN}?view=live&v=`)
   await expect(page.locator('.liveview')).toBeVisible()
+  // Live counts as seen once it is read: one left while loading rightly comes back loading.
+  await page.waitForFunction(() => document.querySelector('.lhc') && !document.querySelector('.view-pane:not([hidden]) :is(.sk, .skl)'), undefined, { timeout: 20_000 })
   await slow(page)
 }
 

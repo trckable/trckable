@@ -61,6 +61,24 @@ for (const size of SIZES) {
       await lastIsReachable(page, '.modal-back [role=dialog]')
     })
 
+    test('a card\'s More stays open while the page behind it still fills in', async ({ page }) => {
+      await go(page, '?view=briefing&period=7d&x=overview')
+      const audience = page.locator('.xop-card[data-xone="audience"]')
+      await expect(audience.locator('.xop-foot')).toBeVisible({ timeout: 20_000 })
+      await audience.getByRole('button', { name: /^More/ }).click()
+      const menu = page.getByRole('menu', { name: /^More/ })
+      await expect(menu).toBeVisible()
+      await page.waitForTimeout(400) // past the moment a scroll under way is forgiven
+      await page.evaluate(() => {
+        document.querySelector<HTMLElement>('.xop-top')!.style.paddingBottom = '160px'
+        window.scrollBy(0, 60)
+      })
+      await page.waitForTimeout(300)
+      await expect(menu).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(menu).toHaveCount(0)
+    })
+
     test('the menus: sites, notifications, account', async ({ page }) => {
       await go(page)
       await page.getByRole('button', { name: /^history\.example/ }).first().click()
