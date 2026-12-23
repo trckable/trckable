@@ -165,7 +165,9 @@ test('a phone stacks the map, the Rooms and the Activity; a laptop puts Rooms be
   for (const [w, h, side] of [[390, 844, false], [1440, 900, true]] as const) {
     await page.setViewportSize({ width: w, height: h })
     await open(page)
-    await expect(page.locator('.groomcard')).toBeVisible({ timeout: 10_000 })
+    // While the globe's chunk loads, three empty cards of the same names stand in for it (GlobeHold): the 3D/2D switch is the globe's own.
+    await expect(page.locator('.gmode')).toBeVisible({ timeout: 10_000 })
+    await expect(page.locator('.groomcard')).toBeVisible()
     await expect(page.locator('.gactcard')).toBeVisible()
     const a = (await page.locator('.gcard').boundingBox())!
     const b = (await page.locator('.groomcard').boundingBox())!
