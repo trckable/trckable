@@ -56,12 +56,14 @@ describe('a ring cut at the horizon', () => {
     expect(points(m).some(onRim)).toBe(false)
   })
 
-  it('never fills the whole ball: a country on the rim is closed the short way, from every side', () => {
+  // Every side, in four bands: together it is seconds of sums, and a busy machine gives one test only five.
+  it.each([[-80, -44], [-40, -4], [0, 36], [40, 80]])('never fills the whole ball: a country on the rim is closed the short way, seen from latitude %i to %i', (south, north) => {
     const rings = sphereRings()
-    for (let lat = -80; lat <= 80; lat += 4) {
+    for (let lat = south; lat <= north; lat += 4) {
       for (let lon = -180; lon < 180; lon += 4) {
+        const from = view(lat, lon)
         for (const r of rings) {
-          const m = clipRing(r, view(lat, lon))
+          const m = clipRing(r, from)
           let a = 0
           for (let k = 0; k < m; k++) {
             const j = (k + 1) % m
