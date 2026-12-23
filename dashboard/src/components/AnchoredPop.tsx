@@ -119,6 +119,8 @@ export function AnchoredPop({
     // The page's own scroll counts once it has moved a little: a clamp when the page gets shorter, or a late event for a scroll that came before the popover, is not the reader.
     const y0 = window.scrollY
     const scrolled = (e: Event) => {
+      // A phone's sheet hangs on the screen's edge, not on its button: the page moving behind it (a card above filling in) is no reason to close.
+      if (sheet) return
       if (performance.now() - openedAt.current < 250) return
       if (e.target === document && Math.abs(window.scrollY - y0) < 40) return
       const was = placedAt.current
@@ -136,7 +138,7 @@ export function AnchoredPop({
       window.removeEventListener('resize', resized)
       window.removeEventListener('scroll', scrolled, true)
     }
-  }, [anchor, onClose])
+  }, [anchor, onClose, sheet])
 
   const keys = (e: KeyboardEvent<HTMLDivElement>) => {
     const el = box.current
