@@ -95,6 +95,9 @@ type Server struct {
 	started   time.Time
 	// readyzLogged is when /readyz last logged a failure (unix nanoseconds).
 	readyzLogged atomic.Int64
+	// lastReport is when a report last asked for the analytics store (unix
+	// nanoseconds); memory is given back after a quiet spell.
+	lastReport   atomic.Int64
 	collectCache collectCache
 	// remote is the bucket backups are copied to (TRCKABLE_BACKUP_S3), and
 	// offsite how the last copy went.
@@ -260,6 +263,7 @@ func New(ctx context.Context, cfg config.Config) (*Server, error) {
 		Locate:  s.place,
 		Revenue: s.revenue, BaseURL: cfg.BaseURL, ReservedHosts: cfg.ReservedHosts, ShareDomainSkipVerify: cfg.ShareDomainSkipVerify, ShareDomainAskOpen: cfg.ShareDomainAskOpen, Box: box, Version: Version, UpdateCheck: cfg.UpdateCheck,
 		Query: func() *query.Q {
+			s.noteReport()
 			st, w := s.duck.Load(), s.writer.Load()
 			if st == nil || w == nil || !w.Ready() {
 				return nil
@@ -522,6 +526,7 @@ func (s *Server) Run(ctx context.Context) error {
 	// The team's social accounts, read once a day.
 	s.goGuarded("channels", func() { s.api.Channels.Run(wctx, s.cfg.ChannelsEvery) })
 	s.goGuarded("log retry", func() { s.runLogRetry(wctx) }) // events again once a full disk has room
+	s.goGuarded("release memory", func() { s.runReleaseMemory(wctx) })
 
 	select {
 	case <-ctx.Done():

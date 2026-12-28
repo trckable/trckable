@@ -16,6 +16,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 
 	duckdb "github.com/duckdb/duckdb-go/v2"
 )
@@ -38,6 +39,12 @@ var ErrNeedsUpgrade = errors.New("the analytics store is from an older trckable 
 type Store struct {
 	DB   *sql.DB // read pool
 	path string
+
+	gate      *gate      // new connections wait here while Release runs
+	limit     string     // the configured memory limit, put back after a Release
+	squeeze   string     // the limit Release holds DuckDB to for a moment
+	squeezed  func()     // test hook: runs while the squeeze is on
+	releasing sync.Mutex // one Release at a time
 }
 
 // Open opens (creating if needed) the DuckDB file at path and runs migrations.
@@ -103,14 +110,15 @@ func OpenUnmigrated(path string, opts Options) (*Store, error) {
 	if err != nil {
 		return nil, err
 	}
-	db := sql.OpenDB(connector)
+	g := &gate{Connector: connector}
+	db := sql.OpenDB(g)
 	// sql.OpenDB connects lazily: connect now, so a file another process
 	// holds is an error here and not at the first query.
 	if err := db.PingContext(context.Background()); err != nil {
 		db.Close()
 		return nil, err
 	}
-	return &Store{DB: db, path: path}, nil
+	return &Store{DB: db, path: path, gate: g, limit: opts.MemoryLimit, squeeze: squeezeLimit}, nil
 }
 
 // Migrations is how many migrations this binary knows.
